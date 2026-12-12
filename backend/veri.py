@@ -57,6 +57,18 @@ def tarife_oku(satir):
     return tarife
 
 
+def calisma_saatleri_oku(satir):
+    """CSV'de saat sütunları yoksa her gün 24 saat açık kabul edilir."""
+    acilis = satir.get("acilis_saati") or "00:00"
+    kapanis = satir.get("kapanis_saati") or "24:00"
+    return {
+        "acilis": acilis,
+        "kapanis": kapanis,
+        "hafta_sonu_acik": (satir.get("hafta_sonu") or "acik") == "acik",
+        "yirmi_dort_saat": acilis == "00:00" and kapanis == "24:00",
+    }
+
+
 def otoparklari_yukle():
     """Tüm bölge CSV'lerini okur. Her otoparka plaka + sıra numarasından bir id verilir (ör. 16003)."""
     otoparklar = []
@@ -77,6 +89,7 @@ def otoparklari_yukle():
                     "profil": satir["profil"],
                     "ucretsiz_dakika": int(satir["ucretsiz_dakika"]),
                     "tarife": tarife_oku(satir),
+                    "calisma_saatleri": calisma_saatleri_oku(satir),
                 })
 
     sayac = {}

@@ -10,6 +10,7 @@ PostgreSQL şema dosyaları (`.sql`), otopark listeleri (seed) ve **canlı araç
 - **sehirler**: plaka (id), ad, bolge_id, veri_kaynagi (`api` / `simulasyon`)
 - **otoparklar**: id, sehir_id, ad, ilce, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
   ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi,
+  acilis_saati, kapanis_saati, hafta_sonu,
   **dolu_sayisi, son_guncelleme** (canlı veri — backend bu ikisini okur)
 - **arac_hareketleri**: id, otopark_id, tip (`giris` / `cikis`), zaman
 

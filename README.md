@@ -45,8 +45,8 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 
 - [x] Repo, klasör yapısı, çalışma kuralları
 - [x] Otopark listeleri: **Marmara, Ege, Akdeniz, Doğu Anadolu** — 39 il, 296 otopark
-- [x] Fiyat tarifeleri (296 otoparkın hepsi)
-- [x] Backend iskeleti: otopark listelerini API olarak sunuyor → [backend/README.md](backend/README.md)
+- [x] Fiyat tarifeleri ve çalışma saatleri (296 otoparkın hepsi)
+- [x] Backend iskeleti: otopark listelerini API olarak sunuyor, "şu an açık mı" hesaplıyor → [backend/README.md](backend/README.md)
 
 ### Yapılacaklar
 
@@ -54,8 +54,10 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 - [ ] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
 - [ ] **Veritabanı ekibi:** PostgreSQL tabloları → taslak [database/README.md](database/README.md)
 - [ ] **Veritabanı ekibi:** Canlı araç giriş/çıkış verisi
-- [ ] **Backend:** İstanbul, İzmir, Gaziantep API entegrasyonu; CSV yerine veritabanından okuma
-- [ ] **Frontend:** Mobil uyumlu Türkiye haritası
+- [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
+- [ ] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
+  otopark listesi hazırlanacak (**Berk**, `guneydogu.csv` içine)
+- [ ] **Frontend:** Aşağıdaki [Site özellikleri](#site-özellikleri)
 
 ### Veriler nasıl?
 
@@ -67,6 +69,8 @@ Hazırlama kuralları, profiller, tarife tablosu ve bölge/il listesi: **[docs/v
 - **Konumlar gerçek** (OpenStreetMap). **Kapasiteler tahmini** (otopark türüne göre).
 - **Tarifeler:** 1/2/4 saat, günlük ve aylık abonman ücreti. 2 gerçek, 43 ücretsiz, gerisi gerçek
   tarifelerden türetilmiş tahmini fiyat (`tarife_kaynagi` sütunu hangisi olduğunu gösterir).
+- **Çalışma saatleri:** Otopark türüne göre (tahmini). Hastane/otogar/havalimanı 24 saat;
+  belediye binası/adliye hafta içi 08:00–18:00; üniversite 07:00–22:00; belediye otoparkı 07:00–23:00.
 - **Profil:** Her otoparkın bir profili var (`hastane`, `carsi`, `is_merkezi`, `universite`,
   `otogar_havalimani`, `konut`). Canlı veride araçların ne zaman gelip ne kadar kalacağını profil belirler.
 
@@ -74,7 +78,8 @@ CSV sütunları:
 
 ```
 plaka, ad, ilce, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
-ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi
+ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik,
+acilis_saati, kapanis_saati, hafta_sonu, tarife_kaynagi
 ```
 
 ### Canlı veri ve backend bağlantısı
@@ -82,6 +87,72 @@ ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kayna
 - Her araç girişi/çıkışı `arac_hareketleri` tablosuna yazılır.
 - `otoparklar.dolu_sayisi` ve `otoparklar.son_guncelleme` güncellenir — **backend doluluğu bu iki alandan okur.**
 - Tablo/sütun adlarını değiştirirseniz backend'e (Muratcan) haber verin.
+
+### Gerçek veri API'leri
+
+| Şehir     | API                                                                 | Durum |
+|-----------|---------------------------------------------------------------------|-------|
+| İstanbul  | `https://api.ibb.gov.tr/ispark/Park`                                | ✅ 233 otopark, anlık boş yer |
+| İzmir     | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar`              | ✅ ~80 otopark, anlık doluluk sadece 7'sinde (yavaş, zaman aşımı olabiliyor) |
+| Gaziantep | `https://acikveriapi.gaziantep.bel.tr/api/Ulasim/OtoparkDolulukDurumu` | ❌ Belediye tarafında hata (12.12.2026). Aynı sunucunun diğer servisleri çalışıyor. |
+
+Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 lisanslı, kaynak göstermek zorunlu).
+
+## Site özellikleri
+
+Site **mobil uyumlu** olacak (önce telefon için tasarlanır). Sol üstte logo yok, sadece "Otopark Bilgi Sistemi" yazısı.
+
+### 1. Konum ve uzaklık
+
+- Siteye girince tarayıcı **konum izni** ister. İzin verilmezse site yine çalışır, sadece uzaklık gösterilmez.
+- Her otoparkın yanında kullanıcıya **kuş uçuşu uzaklık** yazar:
+
+  | Uzaklık        | Gösterim  |
+  |----------------|-----------|
+  | 1 km'den az    | `400 m`   |
+  | 1–10 km        | `2,4 km`  |
+  | 10 km ve üstü  | `614 km`  |
+
+- Uzaklık **tarayıcıda** hesaplanır, kullanıcının konumu sunucuya **gönderilmez** (KVKK).
+
+### 2. "Konuma git" butonu
+
+Butona basınca otoparka yol tarifi, cihaza göre doğru harita uygulamasında açılır:
+
+| Cihaz           | Açılan uygulama   | Link                                                          |
+|-----------------|-------------------|---------------------------------------------------------------|
+| iPhone / iPad   | **Apple Haritalar** (Google'a gitmez) | `maps://?daddr=ENLEM,BOYLAM&dirflg=d`            |
+| Android         | Google Maps       | `https://www.google.com/maps/dir/?api=1&destination=ENLEM,BOYLAM` |
+| Bilgisayar      | Google Maps (yeni sekme) | aynı Google Maps linki                                 |
+
+> Yeni iPad'ler kendini "Mac" olarak tanıtıyor; dokunmatik ekranlı "Mac" de iPad sayılacak.
+
+### 3. Sıralama
+
+| Sıralama          | Kural                                                                                   |
+|-------------------|-----------------------------------------------------------------------------------------|
+| **Uzaklık**       | Yakından uzağa. (Konum izni yoksa bu seçenek kapalı.)                                    |
+| **Doluluk**       | En boştan en doluya. Doluluğu eşitse → yakın olan önce. Doluluğu bilinmeyenler en sonda. |
+| **Fiyat**         | 1 saatlik ücret ucuzdan pahalıya (ücretsizler en başta). 1 saatlik ücret eşitse → günlük ücret; o da eşitse → **yakın olan önce**. |
+
+Konum izni yoksa eşitliklerde otopark adına göre (A→Z) sıralanır.
+
+### 4. Filtreler
+
+- **Mesafe:** 1 km, 5 km, 10 km, 50 km içinde / tümü
+- **Doluluk:** sadece boş yeri olanlar, %50'den az dolu, %80'den az dolu
+- **Fiyat:** sadece ücretsiz / 1 saat ücreti en fazla … TL
+- **Şu an açık olanlar**
+- **İl / bölge**, **otopark türü** (açık, kapalı, yol üstü), **profil** (hastane, otogar, üniversite…)
+
+### 5. Açık / kapalı ve çalışma saatleri
+
+Backend her otopark için `acik_mi` alanını (Türkiye saatine göre) ve `calisma_saatleri` bilgisini gönderir.
+Ekranda şöyle görünür:
+
+- `24 saat açık`
+- `Açık · 07:00–23:00`
+- `Kapalı · 08:00'de açılır` / `Kapalı · Hafta sonu kapalı`
 
 ## Çalışma kuralları
 

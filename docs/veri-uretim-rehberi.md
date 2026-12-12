@@ -38,7 +38,21 @@ Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgeni
 | `ucret_4saat`    | 170                     | 0–4 saat ücreti (TL)                                     |
 | `ucret_gunluk`   | 250                     | Gün boyu ücreti (TL)                                     |
 | `abonman_aylik`  | 2500                    | Aylık abonman (TL). Yoksa `0`                            |
+| `acilis_saati`   | 07:00                   | Açılış saati (`SS:DD`). 24 saat açıksa `00:00`            |
+| `kapanis_saati`  | 23:00                   | Kapanış saati. 24 saat açıksa `24:00`                    |
+| `hafta_sonu`     | acik                    | Hafta sonu açık mı: `acik` / `kapali`                    |
 | `tarife_kaynagi` | tahmini                 | `gercek` (belediyenin yayınladığı tarife) ya da `tahmini` |
+
+### Çalışma saatleri
+
+Gerçek saat bilinmiyorsa profile göre:
+
+| Profil                        | Açılış | Kapanış | Hafta sonu |
+|-------------------------------|--------|---------|------------|
+| `hastane`, `otogar_havalimani`, `konut` | 00:00 | 24:00 | acik |
+| `is_merkezi` (belediye binası, adliye)  | 08:00 | 18:00 | kapali |
+| `universite`                  | 07:00  | 22:00   | acik       |
+| `carsi` (belediye otoparkı)   | 07:00  | 23:00   | acik       |
 
 ### Tarifeler
 

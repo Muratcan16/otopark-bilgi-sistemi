@@ -57,6 +57,11 @@ Tarayıcıda **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deney
     "ucret_gunluk": 90, "abonman_aylik": 1000,
     "ucretsiz": false, "kaynak": "tahmini"
   },
+  "calisma_saatleri": {
+    "acilis": "00:00", "kapanis": "24:00",
+    "hafta_sonu_acik": true, "yirmi_dort_saat": true
+  },
+  "acik_mi": true,
   "dolu_sayisi": null,
   "doluluk_orani": null,
   "son_guncelleme": null

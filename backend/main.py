@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -21,8 +23,24 @@ def doluluk_orani(otopark):
     return round(otopark["dolu_sayisi"] / otopark["kapasite"] * 100, 1)
 
 
+# Türkiye 2016'dan beri yaz/kış saati uygulamıyor, her zaman UTC+3
+TURKIYE_SAATI = timezone(timedelta(hours=3))
+
+
+def acik_mi(saatler, simdi=None):
+    simdi = simdi or datetime.now(TURKIYE_SAATI)
+    if simdi.weekday() >= 5 and not saatler["hafta_sonu_acik"]:
+        return False
+    if saatler["yirmi_dort_saat"]:
+        return True
+    saat = simdi.strftime("%H:%M")
+    if saatler["acilis"] <= saatler["kapanis"]:
+        return saatler["acilis"] <= saat < saatler["kapanis"]
+    return saat >= saatler["acilis"] or saat < saatler["kapanis"]  # gece yarısını geçen saatler (ör. 18:00–02:00)
+
+
 def otopark_cikti(otopark):
-    return {**otopark, "doluluk_orani": doluluk_orani(otopark)}
+    return {**otopark, "doluluk_orani": doluluk_orani(otopark), "acik_mi": acik_mi(otopark["calisma_saatleri"])}
 
 
 @app.get("/")
