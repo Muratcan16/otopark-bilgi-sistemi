@@ -133,7 +133,7 @@ Butona basınca otoparka yol tarifi, cihaza göre doğru harita uygulamasında a
 | Sıralama          | Kural                                                                                   |
 |-------------------|-----------------------------------------------------------------------------------------|
 | **Uzaklık**       | Yakından uzağa. (Konum izni yoksa bu seçenek kapalı.)                                    |
-| **Doluluk**       | En boştan en doluya. Doluluğu eşitse → yakın olan önce. Doluluğu bilinmeyenler en sonda. |
+| **Doluluk**       | En boştan en doluya. Doluluğu eşitse → yakın olan önce. Kapalı otoparklar en sonda. |
 | **Fiyat**         | 1 saatlik ücret ucuzdan pahalıya (ücretsizler en başta). 1 saatlik ücret eşitse → günlük ücret; o da eşitse → **yakın olan önce**. |
 
 Konum izni yoksa eşitliklerde otopark adına göre (A→Z) sıralanır.
@@ -141,17 +141,25 @@ Konum izni yoksa eşitliklerde otopark adına göre (A→Z) sıralanır.
 ### 4. Filtreler
 
 - **Mesafe:** 1 km, 5 km, 10 km, 50 km içinde / tümü
-- **Doluluk:** sadece boş yeri olanlar, %50'den az dolu, %80'den az dolu
+- **Doluluk:** renge göre — 🟢 boş (%60 altı), 🟡 dolmak üzere (%60–%89), 🔴 dolu (%90+)
 - **Fiyat:** sadece ücretsiz / 1 saat ücreti en fazla … TL
 - **Şu an açık olanlar**
 - **İl / bölge**, **otopark türü** (açık, kapalı, yol üstü), **profil** (hastane, otogar, üniversite…)
 
 ### 5. İl haritası
 
-- Kullanıcı bir **il seçince** harita sadece o ili gösterir: harita ilin sınırlarına yakınlaşır,
-  **il sınırı çizilir, il dışı gri/soluk** kalır ve harita il dışına kaydırılamaz.
-- O ilin otoparkları haritada **konum işaretleriyle** (pin) gösterilir. İşaretin rengi doluluğa göre:
-  yeşil (boş), sarı (dolmak üzere), kırmızı (dolu), gri (doluluk bilinmiyor / kapalı).
+- Kullanıcı bir **il seçince** sitede **sadece o ilin haritası** görünür: harita ilin şekline göre kesilir,
+  il dışında komşu iller, deniz vb. **hiçbir şey görünmez** (sayfanın arka planı). Harita il dışına kaydırılamaz.
+- O ilin otoparkları haritada **konum işaretleriyle** (pin) gösterilir. İşaretin rengi:
+
+  | Renk       | Anlamı                     |
+  |------------|----------------------------|
+  | 🟢 Yeşil   | Boş — doluluk **%60'ın altında** |
+  | 🟡 Sarı    | Dolmak üzere — doluluk **%60–%89** |
+  | 🔴 Kırmızı | Dolu — doluluk **%90 ve üstü**   |
+  | ⚪ Gri     | Otopark **şu an kapalı**          |
+
+  Her otoparkın doluluğu her zaman bilinir ("bilinmiyor" durumu yok).
 - İşarete tıklayınca otoparkın kısa bilgisi, oradan da detay ekranı açılır.
 - İl sınırları için 81 ilin sınır verisi (GeoJSON) kullanılacak (OpenStreetMap kaynaklı).
 
