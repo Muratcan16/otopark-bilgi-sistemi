@@ -101,17 +101,27 @@ button, input, select { font: inherit; color: inherit; }
   justify-content: center;
 }
 .tema-dugme:hover { border-color: var(--yazi); }
-/* Far simgesi: gündüz sönük, gece göstergedeki gibi yeşil yanar */
-.tema-simge { display: block; overflow: visible; }
-.far-lamba { fill: none; transition: fill .25s, color .25s; }
-.far-isik { opacity: .35; transition: opacity .25s; }
-.tema-dugme { color: var(--ikincil); }
-.tema-dugme:hover { color: var(--yazi); }
-.tema-dugme[aria-pressed="true"] { color: #3ddc6f; border-color: #2f6b45; }
-.tema-dugme[aria-pressed="true"] .far-lamba { fill: currentColor; }
-.tema-dugme[aria-pressed="true"] .far-isik { opacity: 1; }
-.tema-dugme[aria-pressed="true"] .tema-simge { filter: drop-shadow(0 0 3px rgba(61, 220, 111, .75)); }
-.tema-dugme[aria-pressed="true"] .tema-yazi { color: var(--yazi); }
+/* Güneş tutulması düğmesi */
+.tutulma { display: block; overflow: hidden; }
+.tutulma .isinlar { transition: opacity .35s ease .15s; }
+.tutulma .gunes { color: #d99a00; transition: color .4s ease, filter .4s ease; }
+.tutulma .ay {
+  fill: var(--beyaz);                      /* düğme zemini: ay sadece güneşin önündeyken görünür */
+  transform: translateX(15px);             /* gündüz: ay görünmeyen yerde, sağda */
+  transition: transform .7s cubic-bezier(.45, .05, .25, 1);
+}
+.tema-dugme { color: var(--yazi); }
+.tema-dugme[aria-pressed="true"] .ay { transform: translateX(0); }
+.tema-dugme[aria-pressed="true"] .isinlar { opacity: 0; transition-delay: 0s; }
+/* Tam tutulma: kenarda parlayan ışık halkası (korona) */
+.tema-dugme[aria-pressed="true"] .gunes {
+  color: #ffe2a0;
+  filter: drop-shadow(0 0 1.5px #ffd479) drop-shadow(0 0 4px rgba(255, 190, 80, .8));
+  transition-delay: .45s;
+}
+.tema-dugme:hover .gunes { color: #c08600; }
+.tema-dugme[aria-pressed="true"]:hover .gunes { color: #fff1c9; }
+@media (prefers-reduced-motion: reduce) { .tutulma * { transition: none !important; } }
 .tema-yazi { display: none; min-width: 3.2em; text-align: left; }
 
 .favori-dugme {

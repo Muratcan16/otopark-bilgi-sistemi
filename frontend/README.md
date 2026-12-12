@@ -12,7 +12,7 @@ Resmî bir devlet sitesi izlenimi vermemek için "T.C." ibaresi, arma veya kurum
 **Dil:** Sol üstteki bayraklar (🇹🇷 / 🇬🇧) ile Türkçe–İngilizce geçilir; seçim tarayıcıda hatırlanır.
 Otopark adları ve adresleri veriden geldiği için çevrilmez. **Favorilerim** sağ üstte.
 
-**Tema:** Sağ üstteki **far düğmesi** ile Gündüz (açık) / Gece (koyu) tema. Simge, araç göstergesindeki "kısa far" işaretidir (ISO 2575); gece modunda göstergedeki gibi yeşil yanar. İlk açılışta cihazın teması kullanılır;
+**Tema:** Sağ üstteki **güneş düğmesi** ile Gündüz (açık) / Gece (koyu) tema. Gece moduna geçince ay kayarak güneşin önüne gelir (güneş tutulması), geriye ışık halkası kalır. İlk açılışta cihazın teması kullanılır;
 kullanıcı düğmeye basarsa seçimi hatırlanır. Renkler `css/style.css` başındaki `:root` (açık) ve
 `:root[data-tema="koyu"]` (koyu) bölümlerindedir. Koyu temada harita görselleri CSS filtresiyle koyulaştırılır.
 
