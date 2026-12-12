@@ -1,6 +1,6 @@
 /* Otopark Bilgi Sistemi — frontend
  * Veriyi backend'den (/api) alır; uzaklık, filtre ve sıralama tarayıcıda yapılır.
- * Kullanıcının konumu sunucuya gönderilmez.
+ * Kullanıcının konumu sunucuya gönderilmez. Metinler js/dil.js içindedir.
  */
 "use strict";
 
@@ -13,18 +13,12 @@ const DEMO = new URLSearchParams(location.search).has("demo");
 const ESIK_SARI = 60;     // %60 ve üstü: dolmak üzere
 const ESIK_KIRMIZI = 90;  // %90 ve üstü: dolu
 
-const PROFIL_ADLARI = {
-  hastane: "Hastane", otogar_havalimani: "Otogar / Havalimanı", universite: "Üniversite",
-  is_merkezi: "Belediye / Adliye", carsi: "Çarşı / Merkez", konut: "Konut",
-};
-const TUR_ADLARI = { acik: "Açık otopark", kapali: "Kapalı otopark", yol_ustu: "Yol üstü" };
-
 const durum = {
   sehirler: [],
   otoparklar: [],
   sinirlar: new Map(),      // plaka -> GeoJSON geometri
   seciliIl: null,           // plaka ya da null (Türkiye geneli)
-  sekme: "otoparklar",
+  favoriGorunumu: false,
   konum: null,              // { enlem, boylam }
   seciliId: null,
   favoriler: new Set(favorileriOku()),
@@ -32,13 +26,16 @@ const durum = {
 
 const $ = (s) => document.querySelector(s);
 const el = {
-  ilSecim: $("#il-secim"), siralama: $("#siralama"), liste: $("#liste"), ozet: $("#liste-ozet"),
+  ilSecim: $("#il-secim"), siralama: $("#siralama"), liste: $("#liste"),
+  ozet: $("#liste-ozet"), listeNot: $("#liste-not"),
   filtreAc: $("#filtre-ac"), filtreler: $("#filtreler"), filtreSayisi: $("#filtre-sayisi"),
   fMesafe: $("#f-mesafe"), fMesafeNot: $("#f-mesafe-not"), fUcretsiz: $("#f-ucretsiz"),
   fMaxFiyat: $("#f-max-fiyat"), fAcik: $("#f-acik"), fTur: $("#f-tur"), fProfil: $("#f-profil"),
   detay: $("#detay"), detayIcerik: $("#detay-icerik"), perde: $("#perde"),
-  favoriSayisi: $("#favori-sayisi"), konumum: $("#konumum"),
+  favoriDugme: $("#favori-dugme"), favoriSayisi: $("#favori-sayisi"), konumum: $("#konumum"),
 };
+
+const YILDIZ_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
 /* ================= Yardımcılar ================= */
 
@@ -46,8 +43,10 @@ function kacis(metin) {
   return String(metin ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-const sayiBicim = new Intl.NumberFormat("tr-TR");
-const ondalikBicim = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const yerel = () => (DIL === "tr" ? "tr-TR" : "en-GB");
+const sayi = (n) => new Intl.NumberFormat(yerel()).format(n);
+const ondalik = (n) => new Intl.NumberFormat(yerel(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+const tl = (n) => `${sayi(n)} ₺`;
 
 /** Kuş uçuşu uzaklık (metre) — Haversine formülü */
 function uzaklikMetre(a, b) {
@@ -62,11 +61,9 @@ function uzaklikYazi(m) {
   const metre = Math.max(10, Math.round(m / 10) * 10);
   if (metre < 1000) return `${metre} m`;
   const km = Math.round(m / 100) / 10;   // önce yuvarla, sonra karar ver (9.999 m → 10 km, "10,0 km" değil)
-  if (km < 10) return `${ondalikBicim.format(km)} km`;
-  return `${sayiBicim.format(Math.round(m / 1000))} km`;
+  if (km < 10) return `${ondalik(km)} km`;
+  return `${sayi(Math.round(m / 1000))} km`;
 }
-
-function tl(deger) { return `${sayiBicim.format(deger)} ₺`; }
 
 /** Otoparkın renk sınıfı: yesil / sari / kirmizi / gri (kapalı) / bekliyor (doluluk henüz yok) */
 function renk(o) {
@@ -76,21 +73,21 @@ function renk(o) {
   if (o.doluluk_orani >= ESIK_SARI) return "sari";
   return "yesil";
 }
-const RENK_KODU = { yesil: "#1e9e5a", sari: "#e0a100", kirmizi: "#d93a3a", gri: "#9aa1ad", bekliyor: "#5b7fb5" };
-const RENK_ADI = { yesil: "Boş", sari: "Dolmak üzere", kirmizi: "Dolu", gri: "Kapalı", bekliyor: "Doluluk verisi bekleniyor" };
+const RENK_KODU = { yesil: "#1b7f46", sari: "#d49a00", kirmizi: "#c62828", gri: "#8c8c88", bekliyor: "#4a5a70" };
+const renkAdi = (r) => ({ yesil: t("bos"), sari: t("dolmakUzere"), kirmizi: t("dolu"), gri: t("kapali"), bekliyor: t("dolulukBekleniyor") }[r]);
 
 function saatYazi(o) {
   const s = o.calisma_saatleri;
-  if (o.acik_mi) return s.yirmi_dort_saat ? "24 saat açık" : `Açık · ${s.acilis}–${s.kapanis}`;
-  const gun = new Date().getDay(); // 0 pazar, 6 cumartesi (kullanıcının saatine göre)
-  if ((gun === 0 || gun === 6) && !s.hafta_sonu_acik) return "Kapalı · Hafta sonu kapalı";
-  return `Kapalı · Açılış ${s.acilis}`;
+  if (o.acik_mi) return s.yirmi_dort_saat ? t("acik24") : t("acikSaat", { a: s.acilis, k: s.kapanis });
+  const gun = new Date().getDay(); // 0 pazar, 6 cumartesi
+  if ((gun === 0 || gun === 6) && !s.hafta_sonu_acik) return t("kapaliHaftaSonu");
+  return t("kapaliAcilis", { a: s.acilis });
 }
 
 function fiyatYazi(o) {
-  if (!o.tarife) return "Fiyat bilgisi yok";
-  if (o.tarife.ucretsiz) return "Ücretsiz";
-  return `1 saat ${tl(o.tarife.ucret_1saat)}`;
+  if (!o.tarife) return t("fiyatYok");
+  if (o.tarife.ucretsiz) return t("ucretsiz");
+  return t("birSaat", { x: tl(o.tarife.ucret_1saat) });
 }
 
 function cihazIOS() {
@@ -127,11 +124,13 @@ function noktaIcinde(boylam, enlem, geometri) {
   return poligonlar.some((p) => halkadaMi(p[0]) && !p.slice(1).some(halkadaMi));
 }
 
+const ilAdiBul = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.ad ?? "";
+
 /* ================= Demo doluluk (sadece ?demo ile) ================= */
 
 function demoDoluluk(o) {
   // Otoparka ve 10 dakikalık zaman dilimine göre sabit, sayfa yenilenince değişmeyen rastgele değer
-  let x = (o.id * 9301 + Math.floor(Date.now() / 600000) * 49297) % 233280;
+  const x = (o.id * 9301 + Math.floor(Date.now() / 600000) * 49297) % 233280;
   const oran = Math.round((x / 233280) * 100);
   o.dolu_sayisi = Math.round((o.kapasite * oran) / 100);
   o.doluluk_orani = oran;
@@ -144,6 +143,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(harita);
+harita.attributionControl.setPrefix(false);
 harita.createPane("maske").style.zIndex = 350;   // karolar (200) ile işaretler (600) arası
 const maskeCizici = L.svg({ pane: "maske", padding: 1.5 });
 harita.setView([39.0, 35.2], 5.5);
@@ -153,10 +153,10 @@ const isaretler = new Map(); // otopark id -> L.marker
 
 function pinIkonu(o, secili) {
   const r = RENK_KODU[renk(o)];
-  const svg = `<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true">
-    <path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 39 15 39s14-13.7 14-24.1C29 7.2 22.7 1 15 1z" fill="${r}" stroke="#fff" stroke-width="2"/>
-    <text x="15" y="19.5" text-anchor="middle" font-size="13" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">P</text></svg>`;
-  return L.divIcon({ html: svg, className: `pin${secili ? " secili" : ""}`, iconSize: [30, 40], iconAnchor: [15, 39], tooltipAnchor: [0, -34] });
+  const svg = `<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">
+    <path d="M14 1C6.8 1 1 6.7 1 13.9 1 23.6 14 37 14 37s13-13.4 13-23.1C27 6.7 21.2 1 14 1z" fill="${r}" stroke="#fff" stroke-width="2"/>
+    <text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="#fff">P</text></svg>`;
+  return L.divIcon({ html: svg, className: `pin${secili ? " secili" : ""}`, iconSize: [28, 38], iconAnchor: [14, 37], tooltipAnchor: [0, -32] });
 }
 
 function haritaIsaretleriniCiz(otoparklar) {
@@ -171,7 +171,7 @@ function haritaIsaretleriniCiz(otoparklar) {
   }
 }
 
-/** Seçilen ilin dışını sayfa arka planıyla örter: haritada sadece il görünür. */
+/** Seçilen ilin dışını sayfa zemin rengiyle örter: haritada sadece il görünür. */
 function ilHaritasiniGoster(plaka) {
   if (katmanlar.maske) harita.removeLayer(katmanlar.maske);
   if (katmanlar.sinir) harita.removeLayer(katmanlar.sinir);
@@ -183,7 +183,7 @@ function ilHaritasiniGoster(plaka) {
   const geo = plaka ? durum.sinirlar.get(plaka) : null;
   if (!geo) {
     const liste = gorunenOtoparklar();
-    if (liste.length && durum.sekme === "favoriler") harita.fitBounds(L.latLngBounds(liste.map((o) => [o.enlem, o.boylam])).pad(0.2), { maxZoom: 14 });
+    if (liste.length && durum.favoriGorunumu) harita.fitBounds(L.latLngBounds(liste.map((o) => [o.enlem, o.boylam])).pad(0.2), { maxZoom: 14 });
     else harita.setView([39.0, 35.2], window.innerWidth < 600 ? 5 : 6);
     return;
   }
@@ -191,11 +191,11 @@ function ilHaritasiniGoster(plaka) {
   const poligonlar = geo.type === "Polygon" ? [geo.coordinates] : geo.coordinates;
   const dunya = [[85, -180], [85, 180], [-85, 180], [-85, -180]];
   const delikler = poligonlar.map((p) => p[0].map(([x, y]) => [y, x]));
-  const arka = getComputedStyle(document.documentElement).getPropertyValue("--arka").trim() || "#f4f5f7";
+  const zemin = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim() || "#f2f2f0";
   katmanlar.maske = L.polygon([dunya, ...delikler], {
-    pane: "maske", renderer: maskeCizici, stroke: false, fillColor: arka, fillOpacity: 1, interactive: false,
+    pane: "maske", renderer: maskeCizici, stroke: false, fillColor: zemin, fillOpacity: 1, interactive: false,
   }).addTo(harita);
-  katmanlar.sinir = L.geoJSON(geo, { pane: "maske", renderer: maskeCizici, style: { color: "#1f5fbf", weight: 2, fill: false }, interactive: false }).addTo(harita);
+  katmanlar.sinir = L.geoJSON(geo, { pane: "maske", renderer: maskeCizici, style: { color: "#1a1a1a", weight: 1.5, fill: false }, interactive: false }).addTo(harita);
 
   const sinirlar = katmanlar.sinir.getBounds();
   harita.fitBounds(sinirlar, { padding: [12, 12] });
@@ -207,7 +207,7 @@ function benimKonumumuCiz() {
   if (!durum.konum) return;
   if (katmanlar.ben) harita.removeLayer(katmanlar.ben);
   katmanlar.ben = L.marker([durum.konum.enlem, durum.konum.boylam], {
-    icon: L.divIcon({ className: "", html: '<div class="ben"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+    icon: L.divIcon({ className: "", html: '<div class="ben"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
     interactive: false, zIndexOffset: 1000,
   }).addTo(harita);
   el.konumum.hidden = false;
@@ -265,7 +265,7 @@ const SIRALAMALAR = {
 
 function gorunenOtoparklar() {
   const f = filtreDegerleri();
-  let liste = durum.sekme === "favoriler"
+  let liste = durum.favoriGorunumu
     ? durum.otoparklar.filter((o) => durum.favoriler.has(o.id))
     : durum.otoparklar.filter((o) => durum.seciliIl == null || o.plaka === durum.seciliIl);
   liste = liste.filter((o) => filtreyeUyar(o, f));
@@ -275,25 +275,26 @@ function gorunenOtoparklar() {
 
 /* ================= Liste ================= */
 
-function kartHTML(o) {
-  const r = renk(o);
+function yildizDugmesi(o) {
   const fav = durum.favoriler.has(o.id);
-  const doluluk = o.doluluk_orani == null
-    ? `<span>Doluluk verisi bekleniyor</span>`
-    : `<span><b>%${Math.round(o.doluluk_orani)}</b> dolu · ${sayiBicim.format(o.kapasite - o.dolu_sayisi)} boş yer</span>`;
-  const ilAdi = durum.seciliIl == null ? ` · ${kacis(ilAdiBul(o.plaka))}` : "";
-  return `<li class="kart ${r}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${RENK_ADI[r]}">
-    <h3 class="kart-ad">${kacis(o.ad)}</h3>
-    <button class="yildiz" data-favori="${o.id}" aria-pressed="${fav}" aria-label="${fav ? "Favorilerden çıkar" : "Favorilere ekle"}">${fav ? "★" : "☆"}</button>
-    <div class="kart-alt">${o._uzaklik != null ? `<b>${uzaklikYazi(o._uzaklik)}</b>` : ""}<span>${kacis(o.ilce)}${ilAdi}</span></div>
-    ${o.doluluk_orani == null ? "" : `<div class="bar ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></div>`}
-    <div class="kart-alt">${doluluk}</div>
-    <div class="kart-alt"><span class="durum ${o.acik_mi ? "acik" : "kapali"}">${saatYazi(o)}</span><span>${fiyatYazi(o)}</span></div>
-  </li>`;
+  return `<button class="yildiz" data-favori="${o.id}" aria-pressed="${fav}" aria-label="${fav ? t("favoriCikar") : t("favoriEkle")}" title="${fav ? t("favoriCikar") : t("favoriEkle")}">${YILDIZ_SVG}</button>`;
 }
 
-function ilAdiBul(plaka) {
-  return durum.sehirler.find((s) => s.plaka === plaka)?.ad ?? "";
+function kartHTML(o) {
+  const r = renk(o);
+  const yer = durum.seciliIl == null ? `${o.ilce}, ${ilAdiBul(o.plaka)}` : o.ilce;
+  const doluluk = o.doluluk_orani == null
+    ? `<span>${t("dolulukBekleniyor")}</span>`
+    : `<span class="olcek ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></span>
+       <span class="metin-dol">${t("yuzdeDolu", { d: Math.round(o.doluluk_orani) })}</span>
+       <span>${t("bosYer", { b: sayi(o.kapasite - o.dolu_sayisi) })}</span>`;
+  return `<li class="kart${o.id === durum.seciliId ? " secili" : ""}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${renkAdi(r)}">
+    <h3 class="kart-ad">${kacis(o.ad)}</h3>
+    <div class="kart-uzaklik">${yildizDugmesi(o)}${o._uzaklik != null ? `<b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
+    <div class="kart-yer">${kacis(yer)}</div>
+    <div class="kart-durum"><i class="kare ${r === "bekliyor" ? "" : r}" style="background:${RENK_KODU[r]}"></i>${doluluk}</div>
+    <div class="kart-alt"><span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatYazi(o)}</span><span>${fiyatYazi(o)}</span></div>
+  </li>`;
 }
 
 function listeyiCiz() {
@@ -303,18 +304,17 @@ function listeyiCiz() {
   el.filtreSayisi.hidden = fs === 0;
   el.filtreSayisi.textContent = fs;
 
-  let baslik;
-  if (durum.sekme === "favoriler") baslik = `${liste.length} favori otopark`;
-  else if (durum.seciliIl == null) baslik = `Türkiye genelinde ${liste.length} otopark`;
-  else baslik = `${ilAdiBul(durum.seciliIl)}: ${liste.length} otopark`;
-  if (fs) baslik += " (filtreli)";
-  if (el.siralama.value === "uzaklik" && !durum.konum) baslik += " · Uzaklığa göre sıralamak için konum izni gerekiyor";
-  el.ozet.textContent = baslik;
+  const kapsam = durum.favoriGorunumu ? t("ozetFavori") : durum.seciliIl == null ? t("ozetTurkiye") : ilAdiBul(durum.seciliIl);
+  el.ozet.textContent = `${kapsam} · ${t("otoparkSayisi", { n: liste.length })}`;
+  const notlar = [];
+  if (fs) notlar.push(t("filtreli"));
+  if (el.siralama.value === "uzaklik" && !durum.konum) notlar.push(t("konumGerek"));
+  el.listeNot.textContent = notlar.join(" · ");
 
   if (!liste.length) {
-    let mesaj = "Filtrelere uyan otopark yok.";
-    if (durum.sekme === "favoriler" && !durum.favoriler.size) mesaj = "Henüz favori otoparkın yok. Bir otoparktaki ☆ işaretine dokunarak ekleyebilirsin.";
-    else if (durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = "Bu ilin otopark verisi henüz eklenmedi.";
+    let mesaj = t("bosFiltre");
+    if (durum.favoriGorunumu && !durum.favoriler.size) mesaj = t("bosFavori");
+    else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = t("bosIl");
     el.liste.innerHTML = `<li class="bos-mesaj">${mesaj}</li>`;
   } else {
     el.liste.innerHTML = liste.map(kartHTML).join("");
@@ -327,61 +327,71 @@ function listeyiCiz() {
 function detayAc(id) {
   const o = durum.otoparklar.find((x) => x.id === id);
   if (!o) return;
+  const oncekiId = durum.seciliId;
   durum.seciliId = id;
   const r = renk(o);
   const fav = durum.favoriler.has(o.id);
-  const t = o.tarife;
+  const tr = o.tarife;
   const s = o.calisma_saatleri;
 
   const dolulukHTML = o.doluluk_orani == null
-    ? `<div class="doluluk-kutu"><b>Doluluk verisi bekleniyor</b><div class="kaynak-not">Kapasite: ${sayiBicim.format(o.kapasite)} araç</div></div>`
-    : `<div class="doluluk-kutu">
-        <div class="buyuk-sayi" style="color:${RENK_KODU[r]}">${sayiBicim.format(o.kapasite - o.dolu_sayisi)} <small style="font-size:15px;color:var(--soluk);font-weight:600">boş yer</small></div>
-        <div class="bar ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></div>
-        <div>%${Math.round(o.doluluk_orani)} dolu · ${sayiBicim.format(o.dolu_sayisi)} / ${sayiBicim.format(o.kapasite)} araç</div>
+    ? `<div class="doluluk-kutu"><b>${t("dolulukBekleniyor")}</b></div>`
+    : `<div class="doluluk-kutu ${r}">
+        <div class="buyuk-sayi" style="color:${RENK_KODU[r]}">${sayi(o.kapasite - o.dolu_sayisi)}<small>${t("bosYerKisa")}</small></div>
+        <div class="olcek ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></div>
+        <div>${t("yuzdeDolu", { d: Math.round(o.doluluk_orani) })} · ${sayi(o.dolu_sayisi)} / ${sayi(o.kapasite)} ${t("arac")}</div>
       </div>`;
 
-  const tarifeHTML = !t ? "<p>Fiyat bilgisi yok.</p>" : t.ucretsiz ? "<p><b>Ücretsiz otopark</b></p>" : `
+  const tarifeHTML = !tr ? `<p>${t("fiyatYok")}</p>` : tr.ucretsiz ? `<p><b>${t("ucretsizOtopark")}</b></p>` : `
     <table class="tablo"><tbody>
-      ${o.ucretsiz_dakika ? `<tr><td>İlk ${o.ucretsiz_dakika} dakika</td><td>Ücretsiz</td></tr>` : ""}
-      <tr><td>1 saate kadar</td><td>${tl(t.ucret_1saat)}</td></tr>
-      <tr><td>2 saate kadar</td><td>${tl(t.ucret_2saat)}</td></tr>
-      <tr><td>4 saate kadar</td><td>${tl(t.ucret_4saat)}</td></tr>
-      <tr><td>Günlük</td><td>${tl(t.ucret_gunluk)}</td></tr>
-      ${t.abonman_aylik ? `<tr><td>Aylık abonman</td><td>${tl(t.abonman_aylik)}</td></tr>` : ""}
+      ${o.ucretsiz_dakika ? `<tr><td>${t("ilkDakika", { n: o.ucretsiz_dakika })}</td><td>${t("ucretsiz")}</td></tr>` : ""}
+      <tr><td>${t("saateKadar", { n: 1 })}</td><td>${tl(tr.ucret_1saat)}</td></tr>
+      <tr><td>${t("saateKadar", { n: 2 })}</td><td>${tl(tr.ucret_2saat)}</td></tr>
+      <tr><td>${t("saateKadar", { n: 4 })}</td><td>${tl(tr.ucret_4saat)}</td></tr>
+      <tr><td>${t("gunluk")}</td><td>${tl(tr.ucret_gunluk)}</td></tr>
+      ${tr.abonman_aylik ? `<tr><td>${t("abonman")}</td><td>${tl(tr.abonman_aylik)}</td></tr>` : ""}
     </tbody></table>
-    <p class="kaynak-not">${t.kaynak === "gercek" ? "Belediyenin/işletmenin yayınladığı tarife." : "Tahmini tarife."}</p>`;
+    <p class="kaynak-not">${tr.kaynak === "gercek" ? t("tarifeGercek") : t("tarifeTahmini")}</p>`;
 
   const saatHTML = s.yirmi_dort_saat
-    ? "Her gün 24 saat açık"
-    : `${s.hafta_sonu_acik ? "Her gün" : "Hafta içi"} ${s.acilis}–${s.kapanis}${s.hafta_sonu_acik ? "" : " · Hafta sonu kapalı"}`;
+    ? t("herGun24")
+    : `${s.hafta_sonu_acik ? t("herGun") : t("haftaIci")} ${s.acilis}–${s.kapanis}${s.hafta_sonu_acik ? "" : ` · ${t("haftaSonuKapali")}`}`;
 
   el.detayIcerik.innerHTML = `
     <h2 id="detay-ad">${kacis(o.ad)}</h2>
     <p class="adres">${kacis(o.adres || `${o.ilce} / ${ilAdiBul(o.plaka)}`)}</p>
-    <div class="detay-rozetler">
-      <span class="etiket ${o.acik_mi ? "acik" : "kapali"}">${saatYazi(o)}</span>
-      ${o._uzaklik != null ? `<span class="etiket">📍 ${uzaklikYazi(o._uzaklik)}</span>` : ""}
-      <span class="etiket">${TUR_ADLARI[o.tur] ?? o.tur}</span>
-      <span class="etiket">${PROFIL_ADLARI[o.profil] ?? o.profil}</span>
+    <div class="bilgi-satiri">
+      <div><small>${t("durum")}</small><b class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${o.acik_mi ? (s.yirmi_dort_saat ? t("acik24") : t("acikSaat", { a: s.acilis, k: s.kapanis }).split(" · ")[0]) : t("kapali")}</b></div>
+      ${o._uzaklik != null ? `<div><small>${t("uzaklik")}</small><b>${uzaklikYazi(o._uzaklik)}</b></div>` : ""}
+      <div><small>${t("tur")}</small><b>${t("tur_" + o.tur)}</b></div>
+      <div><small>${t("kapasite")}</small><b>${sayi(o.kapasite)}</b></div>
     </div>
     ${dolulukHTML}
-    <h3>Çalışma saatleri</h3>
+    <h3>${t("calismaSaatleri")}</h3>
     <p style="margin:0">${saatHTML}</p>
-    <h3>Fiyat tarifesi</h3>
-    ${tarifeHTML}
-    <div class="detay-butonlar">
-      <a class="buton" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">Konuma git</a>
-      <button class="buton ikincil yildiz-buton" data-favori="${o.id}" aria-pressed="${fav}">${fav ? "★ Favoride" : "☆ Favori"}</button>
-    </div>`;
+    <h3>${t("fiyatTarifesi")}</h3>
+    ${tarifeHTML}`;
+
+  // Butonlar kaydırınca da görünsün diye içeriğin dışında, panelin altında
+  el.detay.querySelector(".detay-dugmeler")?.remove();
+  el.detay.insertAdjacentHTML("beforeend", `<div class="detay-dugmeler">
+      <a class="dugme" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
+      <button class="dugme ikincil" data-favori="${o.id}" aria-pressed="${fav}">${YILDIZ_SVG.replace('width="20" height="20"', 'width="18" height="18"')} ${fav ? t("favoride") : t("favoriButon")}</button>
+    </div>`);
 
   el.detay.hidden = false;
   el.perde.hidden = false;
-  el.detay.scrollTop = 0;
-  document.querySelectorAll(".pin.secili").forEach((p) => p.classList.remove("secili"));
+  if (oncekiId !== id) el.detay.scrollTop = 0;
+
+  // Seçili kart ve işaret
+  document.querySelectorAll(".kart.secili").forEach((k) => k.classList.remove("secili"));
+  document.querySelector(`.kart[data-id="${id}"]`)?.classList.add("secili");
+  if (oncekiId != null && oncekiId !== id) {
+    const eski = durum.otoparklar.find((x) => x.id === oncekiId);
+    if (eski) isaretler.get(oncekiId)?.setIcon(pinIkonu(eski, false));
+  }
   isaretler.get(id)?.setIcon(pinIkonu(o, true));
-  harita.panTo([o.enlem, o.boylam], { animate: true });
-  $("#detay-kapat").focus({ preventScroll: true });
+  if (oncekiId !== id) harita.panTo([o.enlem, o.boylam], { animate: true });
 }
 
 function detayKapat() {
@@ -390,6 +400,7 @@ function detayKapat() {
   el.perde.hidden = true;
   const o = durum.otoparklar.find((x) => x.id === durum.seciliId);
   if (o) isaretler.get(o.id)?.setIcon(pinIkonu(o, false));
+  document.querySelectorAll(".kart.secili").forEach((k) => k.classList.remove("secili"));
   durum.seciliId = null;
 }
 
@@ -406,6 +417,15 @@ function favoriDegistir(id) {
 function favoriRozeti() {
   el.favoriSayisi.hidden = durum.favoriler.size === 0;
   el.favoriSayisi.textContent = durum.favoriler.size;
+}
+
+function favoriGorunumuDegistir(acik) {
+  durum.favoriGorunumu = acik;
+  el.favoriDugme.setAttribute("aria-pressed", String(acik));
+  el.ilSecim.disabled = acik;
+  detayKapat();
+  listeyiCiz();
+  ilHaritasiniGoster(acik ? null : durum.seciliIl);
 }
 
 /* ================= Konum ================= */
@@ -432,7 +452,7 @@ function konumIste() {
       }
       listeyiCiz();
     },
-    () => { el.fMesafeNot.textContent = "Konum izni verilmediği için kullanılamıyor."; },
+    () => { /* izin verilmedi: uzaklık gösterilmez */ },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
   );
 }
@@ -449,36 +469,50 @@ function ilSec(plaka) {
   try { plaka ? localStorage.setItem("otopark-il", plaka) : localStorage.removeItem("otopark-il"); } catch { /* yok say */ }
   detayKapat();
   listeyiCiz();
-  ilHaritasiniGoster(durum.sekme === "favoriler" ? null : plaka);
+  ilHaritasiniGoster(durum.favoriGorunumu ? null : plaka);
 }
 
 function ilListesiniDoldur() {
   const bolgeler = new Map();
   for (const s of durum.sehirler) {
-    if (!bolgeler.has(s.bolge)) bolgeler.set(s.bolge, []);
-    bolgeler.get(s.bolge).push(s);
+    if (!bolgeler.has(s.bolge_id)) bolgeler.set(s.bolge_id, []);
+    bolgeler.get(s.bolge_id).push(s);
   }
-  let html = '<option value="">Türkiye geneli — il seçin</option>';
-  for (const [bolge, iller] of bolgeler) {
-    html += `<optgroup label="${kacis(bolge)}">`;
+  let html = `<option value="">${t("ilSecin")}</option>`;
+  for (const [bolgeId, iller] of bolgeler) {
+    html += `<optgroup label="${kacis(t("bolge_" + bolgeId))}">`;
     for (const s of iller.sort((a, b) => a.ad.localeCompare(b.ad, "tr"))) {
-      html += `<option value="${s.plaka}">${kacis(s.ad)} ${s.otopark_sayisi ? `(${s.otopark_sayisi})` : "(veri yok)"}</option>`;
+      html += `<option value="${s.plaka}">${kacis(s.ad)} (${s.otopark_sayisi || t("veriYok")})</option>`;
     }
     html += "</optgroup>";
   }
   el.ilSecim.innerHTML = html;
+  el.ilSecim.value = durum.seciliIl ?? "";
+}
+
+/* ================= Dil ================= */
+
+function dilDegistir(yeni) {
+  DIL = yeni;
+  try { localStorage.setItem("otopark-dil", yeni); } catch { /* yok say */ }
+  sabitMetinleriCevir();
+  if (durum.sehirler.length) ilListesiniDoldur();
+  listeyiCiz();
+  if (!el.detay.hidden && durum.seciliId != null) detayAc(durum.seciliId);
 }
 
 /* ================= Olaylar ================= */
 
 function olaylariBagla() {
+  document.querySelectorAll(".dil").forEach((b) => b.addEventListener("click", () => dilDegistir(b.dataset.dil)));
   el.ilSecim.addEventListener("change", () => ilSec(el.ilSecim.value ? Number(el.ilSecim.value) : null));
   el.siralama.addEventListener("change", listeyiCiz);
+  el.favoriDugme.addEventListener("click", () => favoriGorunumuDegistir(!durum.favoriGorunumu));
 
   el.filtreAc.addEventListener("click", () => {
-    const acik = el.filtreler.hidden;
-    el.filtreler.hidden = !acik;
-    el.filtreAc.setAttribute("aria-expanded", String(acik));
+    const acilacak = el.filtreler.hidden;
+    el.filtreler.hidden = !acilacak;
+    el.filtreAc.setAttribute("aria-expanded", String(acilacak));
   });
   el.filtreler.addEventListener("input", listeyiCiz);
   $("#filtre-temizle").addEventListener("click", () => {
@@ -487,18 +521,6 @@ function olaylariBagla() {
     el.fMaxFiyat.value = "";
     listeyiCiz();
   });
-
-  document.querySelectorAll(".sekme").forEach((b) => b.addEventListener("click", () => {
-    durum.sekme = b.dataset.sekme;
-    document.querySelectorAll(".sekme").forEach((x) => {
-      x.classList.toggle("aktif", x === b);
-      x.setAttribute("aria-selected", String(x === b));
-    });
-    el.ilSecim.disabled = durum.sekme === "favoriler";
-    detayKapat();
-    listeyiCiz();
-    ilHaritasiniGoster(durum.sekme === "favoriler" ? null : durum.seciliIl);
-  }));
 
   // Kart ve yıldız tıklamaları (liste ve detay için tek dinleyici)
   document.addEventListener("click", (e) => {
@@ -520,11 +542,11 @@ function olaylariBagla() {
     if (durum.konum) harita.setView([durum.konum.enlem, durum.konum.boylam], Math.max(harita.getZoom(), 14));
   });
 
-  // Telefonu yan çevirince / pencere boyutu değişince harita boyutunu güncelle
+  // Telefonu yan çevirince / pencere boyutu değişince haritayı yeniden sığdır
   let yenidenBoyut;
   window.addEventListener("resize", () => {
     clearTimeout(yenidenBoyut);
-    yenidenBoyut = setTimeout(() => ilHaritasiniGoster(durum.sekme === "favoriler" ? null : durum.seciliIl), 200);
+    yenidenBoyut = setTimeout(() => ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl), 200);
   });
 
   // Açık/kapalı durumu zamanla değişir: her 5 dakikada veriyi tazele
@@ -535,7 +557,7 @@ function olaylariBagla() {
 
 async function veriyiYenile() {
   const yanit = await fetch(`${API}/api/otoparklar`);
-  if (!yanit.ok) throw new Error(`API hatası: ${yanit.status}`);
+  if (!yanit.ok) throw new Error(`API: ${yanit.status}`);
   durum.otoparklar = await yanit.json();
   if (DEMO) durum.otoparklar.forEach(demoDoluluk);
   uzakliklariHesapla();
@@ -543,6 +565,7 @@ async function veriyiYenile() {
 }
 
 async function basla() {
+  sabitMetinleriCevir();
   el.fMesafe.disabled = true;
   favoriRozeti();
   olaylariBagla();
@@ -559,13 +582,15 @@ async function basla() {
     await veriyiYenile();
   } catch (hata) {
     el.ozet.textContent = "";
-    el.liste.innerHTML = `<li class="bos-mesaj">Veriler yüklenemedi. Backend çalışıyor mu? (<code>uvicorn main:app</code>)<br><small>${kacis(hata.message)}</small></li>`;
+    el.liste.innerHTML = `<li class="bos-mesaj">${t("yuklenemedi")}<br><small>${kacis(hata.message)}</small></li>`;
     return;
   }
 
   const il = kayitliIl();
   ilSec(il && durum.sehirler.some((s) => s.plaka === il) ? il : null);
   konumIste();
+  // Yazı tipleri yüklenince sayfa düzeni biraz değişebilir: haritayı bir kez daha sığdır
+  document.fonts?.ready.then(() => ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl));
 }
 
 basla();

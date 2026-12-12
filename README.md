@@ -104,7 +104,9 @@ Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 l
 **Siteyi açmak:** `backend` klasöründe `uvicorn main:app --reload` → **http://127.0.0.1:8000**
 (canlı veri gelene kadar test için **http://127.0.0.1:8000/?demo**)
 
-Site **mobil uyumlu** olacak (önce telefon için tasarlanır). Sol üstte logo yok, sadece "Otopark Bilgi Sistemi" yazısı.
+Site **mobil uyumlu** (önce telefon için tasarlandı). Logo yok.
+Üstte: sol üstte **Türk ve İngiliz bayrağı** (Türkçe / İngilizce dil seçimi), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte **Favorilerim**.
+Kurumsal kamu sitesi düzeni (kırmızı-beyaz, sade); "T.C." ibaresi veya arma kullanılmaz.
 
 ### 1. Konum ve uzaklık
 
