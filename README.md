@@ -8,7 +8,7 @@ Programlama 2 dersi grup projesi.
 ## Veri kaynakları
 
 - **İstanbul, İzmir, Gaziantep:** Belediyelerin açık veri API'lerinden gerçek veri
-- **Diğer iller:** Üretilmiş veri + canlı simülasyon (araç giriş/çıkışı sürekli değişir)
+- **Diğer iller:** Kamu otoparklarının gerçek konumları + canlı üretilen araç giriş/çıkış verisi
 
 ## Teknolojiler
 
@@ -38,6 +38,50 @@ docs/       → API sözleşmesi ve notlar
 
 Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludur.
 İstanbul, İzmir ve Gaziantep'in verisi API'den gelir, üretilmez.
+
+## Proje durumu
+
+### Bitenler
+
+- [x] Repo, klasör yapısı, çalışma kuralları
+- [x] Otopark listeleri: **Marmara, Ege, Akdeniz, Doğu Anadolu** — 39 il, 296 otopark
+- [x] Fiyat tarifeleri (296 otoparkın hepsi)
+- [x] Backend iskeleti: otopark listelerini API olarak sunuyor → [backend/README.md](backend/README.md)
+
+### Yapılacaklar
+
+- [ ] **İrfan:** `database/seed/karadeniz.csv` (18 il)
+- [ ] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
+- [ ] **Veritabanı ekibi:** PostgreSQL tabloları → taslak [database/README.md](database/README.md)
+- [ ] **Veritabanı ekibi:** Canlı araç giriş/çıkış verisi
+- [ ] **Backend:** İstanbul, İzmir, Gaziantep API entegrasyonu; CSV yerine veritabanından okuma
+- [ ] **Frontend:** Mobil uyumlu Türkiye haritası
+
+### Veriler nasıl?
+
+Hazırlama kuralları, profiller, tarife tablosu ve bölge/il listesi: **[docs/veri-uretim-rehberi.md](docs/veri-uretim-rehberi.md)**
+Örnek dosya: [database/seed/ornek.csv](database/seed/ornek.csv)
+
+- **Sadece kamu otoparkları:** devlet hastaneleri, devlet üniversiteleri, otogarlar, havalimanları,
+  belediye binaları, adliyeler, belediye otoparkları. AVM, özel hastane vb. **yok**.
+- **Konumlar gerçek** (OpenStreetMap). **Kapasiteler tahmini** (otopark türüne göre).
+- **Tarifeler:** 1/2/4 saat, günlük ve aylık abonman ücreti. 2 gerçek, 43 ücretsiz, gerisi gerçek
+  tarifelerden türetilmiş tahmini fiyat (`tarife_kaynagi` sütunu hangisi olduğunu gösterir).
+- **Profil:** Her otoparkın bir profili var (`hastane`, `carsi`, `is_merkezi`, `universite`,
+  `otogar_havalimani`, `konut`). Canlı veride araçların ne zaman gelip ne kadar kalacağını profil belirler.
+
+CSV sütunları:
+
+```
+plaka, ad, ilce, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
+ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi
+```
+
+### Canlı veri ve backend bağlantısı
+
+- Her araç girişi/çıkışı `arac_hareketleri` tablosuna yazılır.
+- `otoparklar.dolu_sayisi` ve `otoparklar.son_guncelleme` güncellenir — **backend doluluğu bu iki alandan okur.**
+- Tablo/sütun adlarını değiştirirseniz backend'e (Muratcan) haber verin.
 
 ## Çalışma kuralları
 
