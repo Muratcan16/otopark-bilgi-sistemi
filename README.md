@@ -69,6 +69,7 @@ Hazırlama kuralları, profiller, tarife tablosu ve bölge/il listesi: **[docs/v
 - **Konumlar gerçek** (OpenStreetMap). **Kapasiteler tahmini** (otopark türüne göre).
 - **Tarifeler:** 1/2/4 saat, günlük ve aylık abonman ücreti. 2 gerçek, 43 ücretsiz, gerisi gerçek
   tarifelerden türetilmiş tahmini fiyat (`tarife_kaynagi` sütunu hangisi olduğunu gösterir).
+- **Adres:** Koordinattan bulundu (OpenStreetMap). Mahalle, cadde/sokak, posta kodu, ilçe/il.
 - **Çalışma saatleri:** Otopark türüne göre (tahmini). Hastane/otogar/havalimanı 24 saat;
   belediye binası/adliye hafta içi 08:00–18:00; üniversite 07:00–22:00; belediye otoparkı 07:00–23:00.
 - **Profil:** Her otoparkın bir profili var (`hastane`, `carsi`, `is_merkezi`, `universite`,
@@ -77,7 +78,7 @@ Hazırlama kuralları, profiller, tarife tablosu ve bölge/il listesi: **[docs/v
 CSV sütunları:
 
 ```
-plaka, ad, ilce, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
+plaka, ad, ilce, adres, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
 ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik,
 acilis_saati, kapanis_saati, hafta_sonu, tarife_kaynagi
 ```
@@ -145,7 +146,12 @@ Konum izni yoksa eşitliklerde otopark adına göre (A→Z) sıralanır.
 - **Şu an açık olanlar**
 - **İl / bölge**, **otopark türü** (açık, kapalı, yol üstü), **profil** (hastane, otogar, üniversite…)
 
-### 5. Açık / kapalı ve çalışma saatleri
+### 5. Otopark detay ekranı
+
+Bir otoparka tıklanınca: **ad, adres**, uzaklık, doluluk (dolu/boş/kapasite), açık/kapalı ve çalışma saatleri,
+fiyat tarifesi (1/2/4 saat, günlük, abonman, ücretsiz süre), otopark türü ve **"Konuma git"** butonu.
+
+### 6. Açık / kapalı ve çalışma saatleri
 
 Backend her otopark için `acik_mi` alanını (Türkiye saatine göre) ve `calisma_saatleri` bilgisini gönderir.
 Ekranda şöyle görünür:

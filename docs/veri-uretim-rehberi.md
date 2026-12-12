@@ -27,6 +27,7 @@ Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgeni
 | `plaka`          | 61                      | İlin plaka kodu (aşağıdaki listede var)                  |
 | `ad`             | Meydan Katlı Otoparkı   | Otoparkın adı                                            |
 | `ilce`           | Ortahisar               | İlçe adı                                                 |
+| `adres`          | Kemerkaya Mahallesi, Kahramanmaraş Caddesi, 61030 Ortahisar/Trabzon | Açık adres. Google Maps'te otoparka tıklayınca görünür |
 | `enlem`          | 41.0050                 | Nokta ile, virgül değil                                  |
 | `boylam`         | 39.7262                 | Nokta ile, virgül değil                                  |
 | `kapasite`       | 350                     | Tam sayı. Yol üstü: 20–80, açık: 50–300, katlı: 200–600, şehir hastanesi: 1000+ |

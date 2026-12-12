@@ -46,6 +46,7 @@ Tarayıcıda **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deney
   "plaka": 16,
   "ad": "Yüksek İhtisas Eğitim ve Araştırma Hastanesi Otoparkı",
   "ilce": "Yıldırım",
+  "adres": "…Mahallesi, … Caddesi, 16… Yıldırım/Bursa",
   "enlem": 40.18489,
   "boylam": 29.12881,
   "kapasite": 430,

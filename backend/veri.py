@@ -82,6 +82,7 @@ def otoparklari_yukle():
                     "plaka": plaka,
                     "ad": satir["ad"],
                     "ilce": satir["ilce"],
+                    "adres": satir.get("adres") or None,
                     "enlem": float(satir["enlem"]),
                     "boylam": float(satir["boylam"]),
                     "kapasite": int(satir["kapasite"]),
