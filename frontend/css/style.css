@@ -101,8 +101,17 @@ button, input, select { font: inherit; color: inherit; }
   justify-content: center;
 }
 .tema-dugme:hover { border-color: var(--yazi); }
-.tema-simge { transition: transform .35s ease; }
-.tema-dugme[aria-pressed="true"] .tema-simge { transform: rotate(180deg); }
+/* Far simgesi: gündüz sönük, gece göstergedeki gibi yeşil yanar */
+.tema-simge { display: block; overflow: visible; }
+.far-lamba { fill: none; transition: fill .25s, color .25s; }
+.far-isik { opacity: .35; transition: opacity .25s; }
+.tema-dugme { color: var(--ikincil); }
+.tema-dugme:hover { color: var(--yazi); }
+.tema-dugme[aria-pressed="true"] { color: #3ddc6f; border-color: #2f6b45; }
+.tema-dugme[aria-pressed="true"] .far-lamba { fill: currentColor; }
+.tema-dugme[aria-pressed="true"] .far-isik { opacity: 1; }
+.tema-dugme[aria-pressed="true"] .tema-simge { filter: drop-shadow(0 0 3px rgba(61, 220, 111, .75)); }
+.tema-dugme[aria-pressed="true"] .tema-yazi { color: var(--yazi); }
 .tema-yazi { display: none; min-width: 3.2em; text-align: left; }
 
 .favori-dugme {
