@@ -33,7 +33,7 @@ docs/       → API sözleşmesi ve notlar
 |----------|---------------|------------|-----------------------------------|-----------|
 | Muratcan | Muratcan16    | Backend    | Marmara, Ege                      | 19        |
 | İrfan    | Irfan-SAFAK   | Veritabanı | Karadeniz                         | 18        |
-| Berk     | _eklenecek_   | Veritabanı | İç Anadolu, Güneydoğu Anadolu     | 22        |
+| Berk     | BerkEfendioglu | Veritabanı | İç Anadolu, Güneydoğu Anadolu     | 22        |
 | Tunç     | TuncKn        | Frontend   | Doğu Anadolu, Akdeniz             | 22        |
 
 Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludur.
@@ -146,12 +146,28 @@ Konum izni yoksa eşitliklerde otopark adına göre (A→Z) sıralanır.
 - **Şu an açık olanlar**
 - **İl / bölge**, **otopark türü** (açık, kapalı, yol üstü), **profil** (hastane, otogar, üniversite…)
 
-### 5. Otopark detay ekranı
+### 5. İl haritası
+
+- Kullanıcı bir **il seçince** harita sadece o ili gösterir: harita ilin sınırlarına yakınlaşır,
+  **il sınırı çizilir, il dışı gri/soluk** kalır ve harita il dışına kaydırılamaz.
+- O ilin otoparkları haritada **konum işaretleriyle** (pin) gösterilir. İşaretin rengi doluluğa göre:
+  yeşil (boş), sarı (dolmak üzere), kırmızı (dolu), gri (doluluk bilinmiyor / kapalı).
+- İşarete tıklayınca otoparkın kısa bilgisi, oradan da detay ekranı açılır.
+- İl sınırları için 81 ilin sınır verisi (GeoJSON) kullanılacak (OpenStreetMap kaynaklı).
+
+### 6. Favoriler
+
+- Her otoparkta bir **yıldız (☆/★)** butonu olur; kullanıcı otoparkı favorilerine ekler/çıkarır.
+- **"Favorilerim"** bölümünde favori otoparklar doluluk, uzaklık ve açık/kapalı bilgisiyle listelenir.
+- Üyelik sistemi olmadığı için favoriler **kullanıcının tarayıcısında** (localStorage) saklanır:
+  aynı cihaz ve tarayıcıda kalıcıdır, başka cihaza taşınmaz. Sunucuya kişisel veri gitmez.
+
+### 7. Otopark detay ekranı
 
 Bir otoparka tıklanınca: **ad, adres**, uzaklık, doluluk (dolu/boş/kapasite), açık/kapalı ve çalışma saatleri,
-fiyat tarifesi (1/2/4 saat, günlük, abonman, ücretsiz süre), otopark türü ve **"Konuma git"** butonu.
+fiyat tarifesi (1/2/4 saat, günlük, abonman, ücretsiz süre), otopark türü, **favori (★)** ve **"Konuma git"** butonu.
 
-### 6. Açık / kapalı ve çalışma saatleri
+### 8. Açık / kapalı ve çalışma saatleri
 
 Backend her otopark için `acik_mi` alanını (Türkiye saatine göre) ve `calisma_saatleri` bilgisini gönderir.
 Ekranda şöyle görünür:
