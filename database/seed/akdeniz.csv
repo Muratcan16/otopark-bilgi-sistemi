@@ -19,7 +19,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 7,Finike Otogarı Otoparkı,Finike,"Eski Mahallesi, 530. Sokak, 07750 Finike/Antalya",36.30024,30.14304,150,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
 7,Antalya Eğitim ve Araştırma Hastanesi Otoparkı,Muratpaşa,"Varlık Mahallesi, Kazım Karabekir Caddesi, 07386 Muratpaşa/Antalya",36.88981,30.67824,500,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 7,Antalya Atatürk Devlet Hastanesi Otoparkı,Muratpaşa,"Üçgen Mahallesi, Sokullu Caddesi, 07386 Muratpaşa/Antalya",36.89820,30.69179,180,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
-15,Burdur Devlet Hastanesi Otoparkı,Merkez,"Atatürk Mahallesi, Uğur Mumcu Caddesi No:No.: 4, 15100 Merkez/Burdur",37.71322,30.23018,210,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+15,Burdur Devlet Hastanesi Otoparkı,Merkez,"Atatürk Mahallesi, Uğur Mumcu Caddesi No:4, 15100 Merkez/Burdur",37.71322,30.23018,210,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
 15,Mehmet Akif Ersoy Üniversitesi İstiklal Yerleşkesi Otoparkı,Merkez,"Kurna Mahallesi, Antalya - Burdur Yolu, 15030 Merkez/Burdur",37.68463,30.33720,550,acik,universite,0,10,15,20,30,250,07:00,22:00,acik,tahmini
 15,Burdur Otogarı Otoparkı,Merkez,"Bozkurt Mahallesi, Afyonkarahisar - Burdur Yolu, 15030 Merkez/Burdur",37.73749,30.30964,130,acik,otogar_havalimani,15,30,40,60,100,1000,00:00,24:00,acik,tahmini
 15,Burdur Belediyesi Otoparkı,Merkez,"Pazar Mahallesi, Otpazarı Sokak, 15030 Merkez/Burdur",37.71776,30.28683,50,acik,is_merkezi,30,25,35,50,75,750,08:00,18:00,kapali,tahmini
