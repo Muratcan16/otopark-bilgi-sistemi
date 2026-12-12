@@ -57,7 +57,7 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 - [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
 - [ ] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
   otopark listesi hazırlanacak (**Berk**, `guneydogu.csv` içine)
-- [ ] **Frontend:** Aşağıdaki [Site özellikleri](#site-özellikleri)
+- [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)
 
 ### Veriler nasıl?
 
@@ -100,6 +100,9 @@ acilis_saati, kapanis_saati, hafta_sonu, tarife_kaynagi
 Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 lisanslı, kaynak göstermek zorunlu).
 
 ## Site özellikleri
+
+**Siteyi açmak:** `backend` klasöründe `uvicorn main:app --reload` → **http://127.0.0.1:8000**
+(canlı veri gelene kadar test için **http://127.0.0.1:8000/?demo**)
 
 Site **mobil uyumlu** olacak (önce telefon için tasarlanır). Sol üstte logo yok, sadece "Otopark Bilgi Sistemi" yazısı.
 

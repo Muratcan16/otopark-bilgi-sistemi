@@ -23,7 +23,8 @@ Sonraki seferlerde sadece:
 uvicorn main:app --reload
 ```
 
-Tarayıcıda **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deneyebilirsin.
+- Site: **http://127.0.0.1:8000** (backend `frontend` klasörünü de sunar)
+- API dokümanı: **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deneyebilirsin.
 
 > PowerShell "running scripts is disabled" hatası verirse bir kere şunu çalıştır:
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`

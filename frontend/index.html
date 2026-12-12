@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Otopark Bilgi Sistemi</title>
+  <meta name="description" content="Türkiye'nin 81 ilinde kamu otoparklarının anlık doluluk, fiyat ve çalışma saatleri.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="ust">
+    <h1 class="baslik">Otopark Bilgi Sistemi</h1>
+    <nav class="sekmeler" role="tablist">
+      <button class="sekme aktif" role="tab" data-sekme="otoparklar" aria-selected="true">Otoparklar</button>
+      <button class="sekme" role="tab" data-sekme="favoriler" aria-selected="false">★ Favorilerim <span id="favori-sayisi" class="rozet" hidden></span></button>
+    </nav>
+  </header>
+
+  <div id="demo-uyari" class="demo-uyari" hidden>
+    Test modu: doluluk değerleri <b>rastgele</b> üretiliyor. Gerçek veri bağlanınca bu uyarı kalkar.
+  </div>
+
+  <main class="duzen">
+    <aside class="kenar">
+      <section class="kontroller" aria-label="Arama ve filtreler">
+        <div class="satir">
+          <label class="gizli-etiket" for="il-secim">İl</label>
+          <select id="il-secim" class="secim buyuk"></select>
+        </div>
+        <div class="satir">
+          <label class="gizli-etiket" for="siralama">Sıralama</label>
+          <select id="siralama" class="secim">
+            <option value="uzaklik">Sırala: Uzaklık</option>
+            <option value="doluluk">Sırala: Doluluk (boş olan önce)</option>
+            <option value="fiyat">Sırala: Fiyat (ucuz olan önce)</option>
+          </select>
+          <button id="filtre-ac" class="buton ikincil" aria-expanded="false" aria-controls="filtreler">
+            Filtreler <span id="filtre-sayisi" class="rozet" hidden></span>
+          </button>
+        </div>
+
+        <div id="filtreler" class="filtreler" hidden>
+          <fieldset>
+            <legend>Mesafe</legend>
+            <select id="f-mesafe" class="secim">
+              <option value="">Tümü</option>
+              <option value="1">1 km içinde</option>
+              <option value="5">5 km içinde</option>
+              <option value="10">10 km içinde</option>
+              <option value="50">50 km içinde</option>
+            </select>
+            <small id="f-mesafe-not" class="not">Konum izni verilmediği için kullanılamıyor.</small>
+          </fieldset>
+
+          <fieldset>
+            <legend>Doluluk</legend>
+            <div class="cipler">
+              <label class="cip"><input type="checkbox" name="f-doluluk" value="yesil"><span><i class="nokta yesil"></i>Boş</span></label>
+              <label class="cip"><input type="checkbox" name="f-doluluk" value="sari"><span><i class="nokta sari"></i>Dolmak üzere</span></label>
+              <label class="cip"><input type="checkbox" name="f-doluluk" value="kirmizi"><span><i class="nokta kirmizi"></i>Dolu</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Fiyat</legend>
+            <label class="onay"><input type="checkbox" id="f-ucretsiz"> Sadece ücretsiz</label>
+            <label class="sayi-etiket">1 saat en fazla
+              <input type="number" id="f-max-fiyat" class="sayi" min="0" step="5" inputmode="numeric" placeholder="—"> ₺
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Durum</legend>
+            <label class="onay"><input type="checkbox" id="f-acik"> Sadece şu an açık olanlar</label>
+          </fieldset>
+
+          <fieldset class="iki-sutun">
+            <div>
+              <legend>Otopark türü</legend>
+              <select id="f-tur" class="secim">
+                <option value="">Tümü</option>
+                <option value="acik">Açık otopark</option>
+                <option value="kapali">Kapalı otopark</option>
+                <option value="yol_ustu">Yol üstü</option>
+              </select>
+            </div>
+            <div>
+              <legend>Yer</legend>
+              <select id="f-profil" class="secim">
+                <option value="">Tümü</option>
+                <option value="hastane">Hastane</option>
+                <option value="otogar_havalimani">Otogar / Havalimanı</option>
+                <option value="universite">Üniversite</option>
+                <option value="is_merkezi">Belediye / Adliye</option>
+                <option value="carsi">Çarşı / Merkez</option>
+                <option value="konut">Konut</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <button id="filtre-temizle" class="buton metin">Filtreleri temizle</button>
+        </div>
+      </section>
+
+      <section class="liste-alani" aria-live="polite">
+        <p id="liste-ozet" class="ozet"></p>
+        <ul id="liste" class="liste"></ul>
+      </section>
+    </aside>
+
+    <section class="harita-alani" aria-label="Harita">
+      <div id="harita"></div>
+      <button id="konumum" class="harita-buton" title="Konumuma git" aria-label="Konumuma git" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <div class="lejant" aria-label="Renklerin anlamı">
+        <span><i class="nokta yesil"></i>Boş</span>
+        <span><i class="nokta sari"></i>Dolmak üzere</span>
+        <span><i class="nokta kirmizi"></i>Dolu</span>
+        <span><i class="nokta gri"></i>Kapalı</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="perde" class="perde" hidden></div>
+  <article id="detay" class="detay" role="dialog" aria-modal="true" aria-labelledby="detay-ad" hidden>
+    <div class="tutamac" aria-hidden="true"></div>
+    <button id="detay-kapat" class="kapat" aria-label="Kapat">×</button>
+    <div id="detay-icerik"></div>
+  </article>
+
+  <footer class="alt">
+    Veri kaynakları: OpenStreetMap katkıcıları (konum, adres) · İBB Açık Veri Portalı · İzmir BB Açık Veri Portalı · Gaziantep BB Açık Veri Platformu.
+    Kapasite, fiyat ve çalışma saatlerinin bir kısmı tahminidir. Uzaklıklar kuş uçuşudur.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

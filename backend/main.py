@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from veri import API_ILLERI, BOLGELER, ILLER, otoparklari_yukle
 
@@ -41,11 +43,6 @@ def acik_mi(saatler, simdi=None):
 
 def otopark_cikti(otopark):
     return {**otopark, "doluluk_orani": doluluk_orani(otopark), "acik_mi": acik_mi(otopark["calisma_saatleri"])}
-
-
-@app.get("/")
-def ana_sayfa():
-    return {"mesaj": "Otopark Bilgi Sistemi API çalışıyor", "dokuman": "/docs"}
 
 
 @app.get("/api/bolgeler")
@@ -102,3 +99,8 @@ def otopark_getir(otopark_id: int):
         if o["id"] == otopark_id:
             return otopark_cikti(o)
     raise HTTPException(status_code=404, detail="Otopark bulunamadı")
+
+
+# Site (frontend klasörü) ana adreste sunulur: http://127.0.0.1:8000
+# API endpoint'leri yukarıda tanımlandığı için /api/... istekleri buraya düşmez.
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="site")

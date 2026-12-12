@@ -2,4 +2,47 @@
 
 Sorumlu: Tunç
 
-Türkiye haritası (Leaflet), il/otopark seçimi ve canlı doluluk ekranları.
+HTML + CSS + JavaScript, harita için [Leaflet](https://leafletjs.com/). Kurulum gerektirmez.
+Önce telefon için tasarlandı; 900px üstünde masaüstü düzenine (solda liste, sağda harita) geçer.
+
+## Çalıştırma
+
+Site backend tarafından sunulur. `backend` klasöründe:
+
+```
+.\venv\Scripts\Activate.ps1
+uvicorn main:app --reload
+```
+
+- Site: **http://127.0.0.1:8000**
+- **Test modu: http://127.0.0.1:8000/?demo** → canlı veri gelene kadar doluluk rastgele üretilir
+  (sayfanın üstünde sarı uyarı çıkar). Canlı veri bağlanınca `?demo` olmadan kullanılır.
+
+> Telefondan denemek: `uvicorn main:app --host 0.0.0.0` ile çalıştırıp telefonda `http://BİLGİSAYARIN-IP:8000` aç
+> (aynı Wi-Fi). Tarayıcılar konum iznini sadece `https` ya da `localhost` adreslerinde verdiği için
+> bu şekilde telefonda **uzaklık özelliği çalışmaz**; diğer her şey çalışır.
+
+## Dosyalar
+
+| Dosya                 | İçerik                                                                 |
+|-----------------------|------------------------------------------------------------------------|
+| `index.html`          | Sayfa iskeleti (üst kısım, filtreler, liste, harita, detay paneli)     |
+| `css/style.css`       | Tasarım. Renkler en üstte `:root` içinde                               |
+| `js/app.js`           | Tüm mantık: veri çekme, harita, filtre/sıralama, favoriler, detay      |
+| `data/iller.geojson`  | 81 ilin sınırları (OpenStreetMap). "Sadece il haritası" için kullanılır |
+
+## Özellikler nerede? (`js/app.js`)
+
+| Özellik                          | Fonksiyon                                   |
+|----------------------------------|---------------------------------------------|
+| Uzaklık hesabı / gösterimi       | `uzaklikMetre`, `uzaklikYazi`               |
+| Renkler (%60 / %90 eşikleri)     | `renk`, `ESIK_SARI`, `ESIK_KIRMIZI`         |
+| Konuma git (iPhone → Apple Haritalar) | `yolTarifiLinki`, `cihazIOS`           |
+| Sadece il haritası               | `ilHaritasiniGoster`                        |
+| Filtreler                        | `filtreDegerleri`, `filtreyeUyar`           |
+| Sıralama kuralları               | `SIRALAMALAR`                               |
+| Favoriler (tarayıcıda saklanır)  | `favoriDegistir`, `favorileriOku/Yaz`       |
+| Detay ekranı                     | `detayAc`                                   |
+| Konum izni, bulunduğu ili seçme  | `konumIste`, `noktaIcinde`                  |
+
+Kurallar için ana [README](../README.md#site-özellikleri) dosyasındaki "Site özellikleri" bölümüne bakın.
