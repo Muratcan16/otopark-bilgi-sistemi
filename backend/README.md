@@ -52,6 +52,11 @@ Tarayıcıda **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deney
   "tur": "acik",
   "profil": "hastane",
   "ucretsiz_dakika": 30,
+  "tarife": {
+    "ucret_1saat": 35, "ucret_2saat": 45, "ucret_4saat": 60,
+    "ucret_gunluk": 90, "abonman_aylik": 1000,
+    "ucretsiz": false, "kaynak": "tahmini"
+  },
   "dolu_sayisi": null,
   "doluluk_orani": null,
   "son_guncelleme": null

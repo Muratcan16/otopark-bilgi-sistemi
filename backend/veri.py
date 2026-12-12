@@ -44,6 +44,19 @@ ILLER = {
 API_ILLERI = {34, 35, 27}
 
 
+TARIFE_ALANLARI = ["ucret_1saat", "ucret_2saat", "ucret_4saat", "ucret_gunluk", "abonman_aylik"]
+
+
+def tarife_oku(satir):
+    """CSV'de tarife sütunları yoksa (henüz eklenmemişse) None döner."""
+    if not satir.get("ucret_1saat"):
+        return None
+    tarife = {alan: int(satir[alan]) for alan in TARIFE_ALANLARI}
+    tarife["ucretsiz"] = all(v == 0 for v in tarife.values())
+    tarife["kaynak"] = satir.get("tarife_kaynagi") or "tahmini"
+    return tarife
+
+
 def otoparklari_yukle():
     """Tüm bölge CSV'lerini okur. Her otoparka plaka + sıra numarasından bir id verilir (ör. 16003)."""
     otoparklar = []
@@ -63,6 +76,7 @@ def otoparklari_yukle():
                     "tur": satir["tur"],
                     "profil": satir["profil"],
                     "ucretsiz_dakika": int(satir["ucretsiz_dakika"]),
+                    "tarife": tarife_oku(satir),
                 })
 
     sayac = {}

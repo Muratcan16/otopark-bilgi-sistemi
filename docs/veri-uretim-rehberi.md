@@ -33,6 +33,31 @@ Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgeni
 | `tur`            | kapali                  | `acik`, `kapali`, `yol_ustu`                             |
 | `profil`         | carsi                   | Aşağıdaki profillerden biri                              |
 | `ucretsiz_dakika`| 15                      | Ücretsiz süre (dakika). Yoksa `0`                        |
+| `ucret_1saat`    | 80                      | 0–1 saat ücreti (TL)                                     |
+| `ucret_2saat`    | 110                     | 0–2 saat ücreti (TL)                                     |
+| `ucret_4saat`    | 170                     | 0–4 saat ücreti (TL)                                     |
+| `ucret_gunluk`   | 250                     | Gün boyu ücreti (TL)                                     |
+| `abonman_aylik`  | 2500                    | Aylık abonman (TL). Yoksa `0`                            |
+| `tarife_kaynagi` | tahmini                 | `gercek` (belediyenin yayınladığı tarife) ya da `tahmini` |
+
+### Tarifeler
+
+Ücretsiz otoparkta tüm ücret sütunları `0` olur.
+Gerçek tarife bulunamazsa aşağıdaki **büyükşehir taban fiyatlarını** kullan (2026, TL).
+Orta büyüklükteki illerde **×0.7**, küçük illerde **×0.5** ile çarpıp 5'e yuvarla.
+
+| Otopark türü                 | 1 saat | 2 saat | 4 saat | Günlük | Abonman |
+|------------------------------|--------|--------|--------|--------|---------|
+| Belediye otoparkı (çarşı)    | 80     | 110    | 170    | 250    | 2500    |
+| Belediye / adliye binası     | 50     | 70     | 100    | 150    | 1500    |
+| Şehir hastanesi              | 35     | 45     | 60     | 90     | 1000    |
+| Devlet / EAH hastanesi       | 30     | 40     | 50     | 70     | 800     |
+| Üniversite                   | 20     | 30     | 40     | 60     | 500     |
+| Otogar                       | 60     | 80     | 120    | 200    | 2000    |
+| Havalimanı (bölgesel)        | 80     | 100    | 150    | 250    | 3000    |
+
+Büyükşehir dışındaki devlet hastaneleri ve ilçe devlet hastaneleri **ücretsiz** kabul edilir.
+Bu taban fiyatlar Bursa (BURPARK), Antalya Büyükşehir, Mersin, Sakarya Şehir Hastanesi ve Antalya Havalimanı'nın 2026 tarifelerinden türetildi.
 
 ### Profiller
 

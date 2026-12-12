@@ -1,82 +1,82 @@
-plaka,ad,ilce,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika
-4,Ağrı Kadın ve Çocuk Hastanesi Otoparkı,Merkez,39.72268,43.04993,210,acik,hastane,30
-4,Ağrı İbrahim Çeçen Üniversitesi Otoparkı,Merkez,39.72287,42.99344,550,acik,universite,0
-4,Ağrı Otogarı Otoparkı,Merkez,39.71397,43.05271,140,acik,otogar_havalimani,15
-4,Ağrı Havaalanı Otoparkı,Merkez,39.65792,43.02364,340,acik,otogar_havalimani,10
-4,Ağrı Belediyesi Otoparkı,Merkez,39.71661,43.01704,60,acik,is_merkezi,30
-4,Doğubayazıt Adliyesi Otoparkı,Doğubayazıt,39.53955,44.09522,110,acik,is_merkezi,30
-4,Patnos Devlet Hastanesi Otoparkı,Patnos,39.18927,42.84275,210,acik,hastane,30
-4,Diyadin Devlet Hastanesi Otoparkı,Diyadin,39.55392,43.66323,180,acik,hastane,30
-12,Solhan İlçe Devlet Hastanesi Otoparkı,Solhan,38.95957,41.04011,230,acik,hastane,30
-12,Bingöl Üniversitesi Otoparkı,Merkez,38.90087,40.48550,640,acik,universite,0
-12,Bingöl Otogarı Otoparkı,Merkez,38.90548,40.54338,160,acik,otogar_havalimani,15
-12,Bingöl Havalimanı Otoparkı,Merkez,38.86060,40.59244,440,acik,otogar_havalimani,10
-13,Bitlis Tatvan Devlet Hastanesi Otoparkı,Tatvan,38.49090,42.18919,220,acik,hastane,30
-13,Bitlis Eren Üniversitesi Rahva Yerleşkesi Otoparkı,Merkez,38.48140,42.15823,630,acik,universite,0
-13,Tatvan Otogarı Otoparkı,Tatvan,38.48845,42.18845,160,acik,otogar_havalimani,15
-13,Bitlis Belediyesi Otoparkı,Merkez,38.42625,42.12914,60,acik,is_merkezi,30
-23,Elazığ Fethi Sekin Şehir Hastanesi Otoparkı,Merkez,38.68893,39.27137,1400,kapali,hastane,30
-23,Fırat Üniversitesi Otoparkı,Merkez,38.68378,39.18752,560,acik,universite,0
-23,Elazığ Şehirlerarası Otobüs Terminali Otoparkı,Merkez,38.64618,39.20880,130,acik,otogar_havalimani,15
-23,Fırat Üniversitesi Hastanesi Otoparkı,Merkez,38.68190,39.20529,470,acik,hastane,30
-23,Palu Devlet Hastanesi Otoparkı,Palu,38.69474,39.92685,170,acik,hastane,30
-24,Mengücek Gazi Eğitim ve Araştırma Hastanesi Işıkpınar Yerleşkesi Otoparkı,Merkez,39.78416,39.47057,480,acik,hastane,30
-24,Erzincan Binali Yıldırım Üniversitesi Yalnızbağ Yerleşkesi Otoparkı,Merkez,39.80560,39.37724,620,acik,universite,0
-24,Erzincan Binali Yıldırım Otobüs Terminali Otoparkı,Merkez,39.73222,39.53439,150,acik,otogar_havalimani,15
-24,Erzincan Yıldırım Akbulut Havalimanı Otoparkı,Merkez,39.71147,39.51982,430,acik,otogar_havalimani,10
-24,Mengücek Gazi Eğitim ve Araştırma Hastanesi Karaağaç Yerleşkesi Otoparkı,Merkez,39.74463,39.49305,440,acik,hastane,30
-25,Erzurum Bölge Eğitim ve Araştırma Hastanesi Otoparkı,Yakutiye,39.88751,41.23635,470,acik,hastane,30
-25,Atatürk Üniversitesi Otoparkı,Yakutiye,39.90249,41.24277,620,acik,universite,0
-25,Erzurum Şehirlerarası Otobüs Terminali Otoparkı,Yakutiye,39.96108,41.22059,150,acik,otogar_havalimani,15
-25,Erzurum Havalimanı Otoparkı,Aziziye,39.94895,41.17156,550,acik,otogar_havalimani,10
-25,Erzurum Büyükşehir Belediyesi Otoparkı,Yakutiye,39.90462,41.26169,60,acik,is_merkezi,30
-25,Atatürk Üniversitesi Araştırma Hastanesi Otoparkı,Yakutiye,39.89691,41.24001,400,acik,hastane,30
-25,Palandöken Devlet Hastanesi Otoparkı,Yakutiye,39.90072,41.26773,190,acik,hastane,30
-25,Oltu İlçe Devlet Hastanesi Otoparkı,Oltu,40.54032,41.98745,190,acik,hastane,30
-25,Aşkale Devlet Hastanesi Otoparkı,Aşkale,39.91755,40.68054,200,acik,hastane,30
-30,Hakkari Devlet Hastanesi Otoparkı,Merkez,37.57277,43.73285,200,acik,hastane,30
-30,Hakkari Üniversitesi Zeynel Bey Yerleşkesi Otoparkı,Merkez,37.57209,43.75377,620,acik,universite,0
-30,Yüksekova Otogarı Otoparkı,Yüksekova,37.57259,44.27967,160,acik,otogar_havalimani,15
-30,Hakkari Yüksekova Selahaddin Eyyubi Havalimanı Otoparkı,Yüksekova,37.55183,44.23310,450,acik,otogar_havalimani,10
-36,Kafkas Üniversitesi Sağlık Araştırma ve Uygulama Hastanesi Otoparkı,Merkez,40.58869,43.07297,430,acik,hastane,30
-36,Kafkas Üniversitesi Otoparkı,Merkez,40.58095,43.05657,690,acik,universite,0
-36,Kars Otogarı Otoparkı,Merkez,40.63296,43.13327,150,acik,otogar_havalimani,15
-36,Kars Harakani Havalimanı Otoparkı,Merkez,40.56396,43.11461,460,acik,otogar_havalimani,10
-36,Kars Harakani Devlet Hastanesi Otoparkı,Merkez,40.57321,43.09136,220,acik,hastane,30
-36,Kars Kadın Doğum ve Çocuk Hastalıkları Hastanesi Otoparkı,Merkez,40.60454,43.08356,190,acik,hastane,30
-44,Malatya Eğitim ve Araştırma Hastanesi Otoparkı,Yeşilyurt,38.34875,38.28027,460,acik,hastane,30
-44,İnönü Üniversitesi Otoparkı,Battalgazi,38.32768,38.43611,610,acik,universite,0
-44,Malatya Otogarı (MAŞTİ) Otoparkı,Yeşilyurt,38.34164,38.25610,140,acik,otogar_havalimani,15
-44,Malatya Havalimanı Otoparkı,Akçadağ,38.43513,38.08965,440,acik,otogar_havalimani,10
-44,Malatya Onkoloji Hastanesi Otoparkı,Battalgazi,38.33690,38.42992,170,acik,hastane,30
-44,Malatya Turgut Özal Üniversitesi Otoparkı,Battalgazi,38.46543,38.35703,690,acik,universite,0
-44,Battalgazi Devlet Hastanesi Otoparkı,Battalgazi,38.34684,38.33407,180,acik,hastane,30
-44,Darende Hulusi Efendi Devlet Hastanesi Otoparkı,Darende,38.56735,37.48920,180,acik,hastane,30
-44,Yeşilyurt Hasan Çalık Devlet Hastanesi Otoparkı,Yeşilyurt,38.30414,38.24942,200,acik,hastane,30
-49,Muş Devlet Hastanesi Otoparkı,Merkez,38.74395,41.51909,210,acik,hastane,30
-49,Muş Alparslan Üniversitesi Otoparkı,Merkez,38.77169,41.42439,610,acik,universite,0
-49,Muş Otogarı Otoparkı,Merkez,38.77774,41.49879,140,acik,otogar_havalimani,15
-49,Muş Belediyesi Otoparkı,Merkez,38.73236,41.48899,60,acik,is_merkezi,30
-62,Tunceli Devlet Hastanesi Otoparkı,Merkez,39.09261,39.53475,170,acik,hastane,30
-62,Munzur Üniversitesi Otoparkı,Merkez,39.04485,39.51229,540,acik,universite,0
-62,Tunceli Otogarı Otoparkı,Merkez,39.10825,39.54586,160,acik,otogar_havalimani,15
-62,Pertek İlçe Devlet Hastanesi Otoparkı,Pertek,38.86828,39.32502,170,acik,hastane,30
-65,Van Bölge Eğitim ve Araştırma Hastanesi Otoparkı,Edremit,38.46107,43.34270,390,acik,hastane,30
-65,Yüzüncü Yıl Üniversitesi Zeve Yerleşkesi Otoparkı,Tuşba,38.57357,43.29070,600,acik,universite,0
-65,Van Şehirlerarası Otobüs Terminali Otoparkı,Tuşba,38.51368,43.37742,160,acik,otogar_havalimani,15
-65,Van Ferit Melen Havalimanı Otoparkı,Edremit,38.46819,43.33129,530,acik,otogar_havalimani,10
-65,Van Büyükşehir Belediyesi Otoparkı,İpekyolu,38.49016,43.40385,60,acik,is_merkezi,30
-65,Çatak Adliyesi Otoparkı,Çatak,38.00748,43.06057,120,acik,is_merkezi,30
-65,Çaldıran Devlet Hastanesi Otoparkı,Çaldıran,39.13950,43.92504,220,acik,hastane,30
-65,Tuşba Belediyesi Otoparkı,Tuşba,38.51879,43.36322,70,acik,is_merkezi,30
-65,Gevaş İlçe Devlet Hastanesi Otoparkı,Gevaş,38.30741,43.11022,220,acik,hastane,30
-65,Erciş Devlet Hastanesi Otoparkı,Erciş,39.01788,43.35083,180,acik,hastane,30
-65,Muradiye Devlet Hastanesi Otoparkı,Muradiye,38.98997,43.75952,200,acik,hastane,30
-75,Ardahan Devlet Hastanesi Otoparkı,Merkez,41.09242,42.67144,230,acik,hastane,30
-75,Ardahan Üniversitesi Yenisey Kampüsü Otoparkı,Merkez,41.13243,42.78093,640,acik,universite,0
-75,Çıldır Otogarı Otoparkı,Çıldır,41.12461,43.13743,160,acik,otogar_havalimani,15
-75,Posof Devlet Hastanesi Otoparkı,Posof,41.50359,42.72856,190,acik,hastane,30
-76,Iğdır Üniversitesi Ağız ve Diş Sağlığı Merkezi Otoparkı,Merkez,39.81053,44.07822,440,acik,hastane,30
-76,Iğdır Üniversitesi Bülent Yurtseven Yerleşkesi Otoparkı,Merkez,39.80710,44.08190,580,acik,universite,0
-76,Iğdır Otogarı Otoparkı,Merkez,39.93873,44.08467,160,acik,otogar_havalimani,15
-76,Iğdır Şehit Bülent Aydın Havalimanı Otoparkı,Merkez,39.97341,43.88398,400,acik,otogar_havalimani,10
+plaka,ad,ilce,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat,ucret_2saat,ucret_4saat,ucret_gunluk,abonman_aylik,tarife_kaynagi
+4,Ağrı Kadın ve Çocuk Hastanesi Otoparkı,Merkez,39.72268,43.04993,210,acik,hastane,30,0,0,0,0,0,tahmini
+4,Ağrı İbrahim Çeçen Üniversitesi Otoparkı,Merkez,39.72287,42.99344,550,acik,universite,0,15,20,30,40,350,tahmini
+4,Ağrı Otogarı Otoparkı,Merkez,39.71397,43.05271,140,acik,otogar_havalimani,15,40,55,85,140,1400,tahmini
+4,Ağrı Havaalanı Otoparkı,Merkez,39.65792,43.02364,340,acik,otogar_havalimani,10,55,70,105,175,2100,tahmini
+4,Ağrı Belediyesi Otoparkı,Merkez,39.71661,43.01704,60,acik,is_merkezi,30,35,50,70,105,1050,tahmini
+4,Doğubayazıt Adliyesi Otoparkı,Doğubayazıt,39.53955,44.09522,110,acik,is_merkezi,30,35,50,70,105,1050,tahmini
+4,Patnos Devlet Hastanesi Otoparkı,Patnos,39.18927,42.84275,210,acik,hastane,30,0,0,0,0,0,tahmini
+4,Diyadin Devlet Hastanesi Otoparkı,Diyadin,39.55392,43.66323,180,acik,hastane,30,0,0,0,0,0,tahmini
+12,Solhan İlçe Devlet Hastanesi Otoparkı,Solhan,38.95957,41.04011,230,acik,hastane,30,0,0,0,0,0,tahmini
+12,Bingöl Üniversitesi Otoparkı,Merkez,38.90087,40.48550,640,acik,universite,0,10,15,20,30,250,tahmini
+12,Bingöl Otogarı Otoparkı,Merkez,38.90548,40.54338,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+12,Bingöl Havalimanı Otoparkı,Merkez,38.86060,40.59244,440,acik,otogar_havalimani,10,40,50,75,125,1500,tahmini
+13,Bitlis Tatvan Devlet Hastanesi Otoparkı,Tatvan,38.49090,42.18919,220,acik,hastane,30,0,0,0,0,0,tahmini
+13,Bitlis Eren Üniversitesi Rahva Yerleşkesi Otoparkı,Merkez,38.48140,42.15823,630,acik,universite,0,10,15,20,30,250,tahmini
+13,Tatvan Otogarı Otoparkı,Tatvan,38.48845,42.18845,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+13,Bitlis Belediyesi Otoparkı,Merkez,38.42625,42.12914,60,acik,is_merkezi,30,25,35,50,75,750,tahmini
+23,Elazığ Fethi Sekin Şehir Hastanesi Otoparkı,Merkez,38.68893,39.27137,1400,kapali,hastane,30,25,30,40,65,700,tahmini
+23,Fırat Üniversitesi Otoparkı,Merkez,38.68378,39.18752,560,acik,universite,0,15,20,30,40,350,tahmini
+23,Elazığ Şehirlerarası Otobüs Terminali Otoparkı,Merkez,38.64618,39.20880,130,acik,otogar_havalimani,15,40,55,85,140,1400,tahmini
+23,Fırat Üniversitesi Hastanesi Otoparkı,Merkez,38.68190,39.20529,470,acik,hastane,30,0,0,0,0,0,tahmini
+23,Palu Devlet Hastanesi Otoparkı,Palu,38.69474,39.92685,170,acik,hastane,30,0,0,0,0,0,tahmini
+24,Mengücek Gazi Eğitim ve Araştırma Hastanesi Işıkpınar Yerleşkesi Otoparkı,Merkez,39.78416,39.47057,480,acik,hastane,30,0,0,0,0,0,tahmini
+24,Erzincan Binali Yıldırım Üniversitesi Yalnızbağ Yerleşkesi Otoparkı,Merkez,39.80560,39.37724,620,acik,universite,0,15,20,30,40,350,tahmini
+24,Erzincan Binali Yıldırım Otobüs Terminali Otoparkı,Merkez,39.73222,39.53439,150,acik,otogar_havalimani,15,40,55,85,140,1400,tahmini
+24,Erzincan Yıldırım Akbulut Havalimanı Otoparkı,Merkez,39.71147,39.51982,430,acik,otogar_havalimani,10,55,70,105,175,2100,tahmini
+24,Mengücek Gazi Eğitim ve Araştırma Hastanesi Karaağaç Yerleşkesi Otoparkı,Merkez,39.74463,39.49305,440,acik,hastane,30,0,0,0,0,0,tahmini
+25,Erzurum Bölge Eğitim ve Araştırma Hastanesi Otoparkı,Yakutiye,39.88751,41.23635,470,acik,hastane,30,30,40,50,70,800,tahmini
+25,Atatürk Üniversitesi Otoparkı,Yakutiye,39.90249,41.24277,620,acik,universite,0,20,30,40,60,500,tahmini
+25,Erzurum Şehirlerarası Otobüs Terminali Otoparkı,Yakutiye,39.96108,41.22059,150,acik,otogar_havalimani,15,60,80,120,200,2000,tahmini
+25,Erzurum Havalimanı Otoparkı,Aziziye,39.94895,41.17156,550,acik,otogar_havalimani,10,80,100,150,250,3000,tahmini
+25,Erzurum Büyükşehir Belediyesi Otoparkı,Yakutiye,39.90462,41.26169,60,acik,is_merkezi,30,50,70,100,150,1500,tahmini
+25,Atatürk Üniversitesi Araştırma Hastanesi Otoparkı,Yakutiye,39.89691,41.24001,400,acik,hastane,30,30,40,50,70,800,tahmini
+25,Palandöken Devlet Hastanesi Otoparkı,Yakutiye,39.90072,41.26773,190,acik,hastane,30,30,40,50,70,800,tahmini
+25,Oltu İlçe Devlet Hastanesi Otoparkı,Oltu,40.54032,41.98745,190,acik,hastane,30,0,0,0,0,0,tahmini
+25,Aşkale Devlet Hastanesi Otoparkı,Aşkale,39.91755,40.68054,200,acik,hastane,30,30,40,50,70,800,tahmini
+30,Hakkari Devlet Hastanesi Otoparkı,Merkez,37.57277,43.73285,200,acik,hastane,30,0,0,0,0,0,tahmini
+30,Hakkari Üniversitesi Zeynel Bey Yerleşkesi Otoparkı,Merkez,37.57209,43.75377,620,acik,universite,0,10,15,20,30,250,tahmini
+30,Yüksekova Otogarı Otoparkı,Yüksekova,37.57259,44.27967,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+30,Hakkari Yüksekova Selahaddin Eyyubi Havalimanı Otoparkı,Yüksekova,37.55183,44.23310,450,acik,otogar_havalimani,10,40,50,75,125,1500,tahmini
+36,Kafkas Üniversitesi Sağlık Araştırma ve Uygulama Hastanesi Otoparkı,Merkez,40.58869,43.07297,430,acik,hastane,30,0,0,0,0,0,tahmini
+36,Kafkas Üniversitesi Otoparkı,Merkez,40.58095,43.05657,690,acik,universite,0,15,20,30,40,350,tahmini
+36,Kars Otogarı Otoparkı,Merkez,40.63296,43.13327,150,acik,otogar_havalimani,15,40,55,85,140,1400,tahmini
+36,Kars Harakani Havalimanı Otoparkı,Merkez,40.56396,43.11461,460,acik,otogar_havalimani,10,55,70,105,175,2100,tahmini
+36,Kars Harakani Devlet Hastanesi Otoparkı,Merkez,40.57321,43.09136,220,acik,hastane,30,0,0,0,0,0,tahmini
+36,Kars Kadın Doğum ve Çocuk Hastalıkları Hastanesi Otoparkı,Merkez,40.60454,43.08356,190,acik,hastane,30,0,0,0,0,0,tahmini
+44,Malatya Eğitim ve Araştırma Hastanesi Otoparkı,Yeşilyurt,38.34875,38.28027,460,acik,hastane,30,30,40,50,70,800,tahmini
+44,İnönü Üniversitesi Otoparkı,Battalgazi,38.32768,38.43611,610,acik,universite,0,20,30,40,60,500,tahmini
+44,Malatya Otogarı (MAŞTİ) Otoparkı,Yeşilyurt,38.34164,38.25610,140,acik,otogar_havalimani,15,60,80,120,200,2000,tahmini
+44,Malatya Havalimanı Otoparkı,Akçadağ,38.43513,38.08965,440,acik,otogar_havalimani,10,80,100,150,250,3000,tahmini
+44,Malatya Onkoloji Hastanesi Otoparkı,Battalgazi,38.33690,38.42992,170,acik,hastane,30,30,40,50,70,800,tahmini
+44,Malatya Turgut Özal Üniversitesi Otoparkı,Battalgazi,38.46543,38.35703,690,acik,universite,0,20,30,40,60,500,tahmini
+44,Battalgazi Devlet Hastanesi Otoparkı,Battalgazi,38.34684,38.33407,180,acik,hastane,30,30,40,50,70,800,tahmini
+44,Darende Hulusi Efendi Devlet Hastanesi Otoparkı,Darende,38.56735,37.48920,180,acik,hastane,30,30,40,50,70,800,tahmini
+44,Yeşilyurt Hasan Çalık Devlet Hastanesi Otoparkı,Yeşilyurt,38.30414,38.24942,200,acik,hastane,30,30,40,50,70,800,tahmini
+49,Muş Devlet Hastanesi Otoparkı,Merkez,38.74395,41.51909,210,acik,hastane,30,0,0,0,0,0,tahmini
+49,Muş Alparslan Üniversitesi Otoparkı,Merkez,38.77169,41.42439,610,acik,universite,0,10,15,20,30,250,tahmini
+49,Muş Otogarı Otoparkı,Merkez,38.77774,41.49879,140,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+49,Muş Belediyesi Otoparkı,Merkez,38.73236,41.48899,60,acik,is_merkezi,30,25,35,50,75,750,tahmini
+62,Tunceli Devlet Hastanesi Otoparkı,Merkez,39.09261,39.53475,170,acik,hastane,30,0,0,0,0,0,tahmini
+62,Munzur Üniversitesi Otoparkı,Merkez,39.04485,39.51229,540,acik,universite,0,10,15,20,30,250,tahmini
+62,Tunceli Otogarı Otoparkı,Merkez,39.10825,39.54586,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+62,Pertek İlçe Devlet Hastanesi Otoparkı,Pertek,38.86828,39.32502,170,acik,hastane,30,0,0,0,0,0,tahmini
+65,Van Bölge Eğitim ve Araştırma Hastanesi Otoparkı,Edremit,38.46107,43.34270,390,acik,hastane,30,30,40,50,70,800,tahmini
+65,Yüzüncü Yıl Üniversitesi Zeve Yerleşkesi Otoparkı,Tuşba,38.57357,43.29070,600,acik,universite,0,20,30,40,60,500,tahmini
+65,Van Şehirlerarası Otobüs Terminali Otoparkı,Tuşba,38.51368,43.37742,160,acik,otogar_havalimani,15,60,80,120,200,2000,tahmini
+65,Van Ferit Melen Havalimanı Otoparkı,Edremit,38.46819,43.33129,530,acik,otogar_havalimani,10,80,100,150,250,3000,tahmini
+65,Van Büyükşehir Belediyesi Otoparkı,İpekyolu,38.49016,43.40385,60,acik,is_merkezi,30,50,70,100,150,1500,tahmini
+65,Çatak Adliyesi Otoparkı,Çatak,38.00748,43.06057,120,acik,is_merkezi,30,50,70,100,150,1500,tahmini
+65,Çaldıran Devlet Hastanesi Otoparkı,Çaldıran,39.13950,43.92504,220,acik,hastane,30,30,40,50,70,800,tahmini
+65,Tuşba Belediyesi Otoparkı,Tuşba,38.51879,43.36322,70,acik,is_merkezi,30,50,70,100,150,1500,tahmini
+65,Gevaş İlçe Devlet Hastanesi Otoparkı,Gevaş,38.30741,43.11022,220,acik,hastane,30,0,0,0,0,0,tahmini
+65,Erciş Devlet Hastanesi Otoparkı,Erciş,39.01788,43.35083,180,acik,hastane,30,30,40,50,70,800,tahmini
+65,Muradiye Devlet Hastanesi Otoparkı,Muradiye,38.98997,43.75952,200,acik,hastane,30,30,40,50,70,800,tahmini
+75,Ardahan Devlet Hastanesi Otoparkı,Merkez,41.09242,42.67144,230,acik,hastane,30,0,0,0,0,0,tahmini
+75,Ardahan Üniversitesi Yenisey Kampüsü Otoparkı,Merkez,41.13243,42.78093,640,acik,universite,0,10,15,20,30,250,tahmini
+75,Çıldır Otogarı Otoparkı,Çıldır,41.12461,43.13743,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+75,Posof Devlet Hastanesi Otoparkı,Posof,41.50359,42.72856,190,acik,hastane,30,0,0,0,0,0,tahmini
+76,Iğdır Üniversitesi Ağız ve Diş Sağlığı Merkezi Otoparkı,Merkez,39.81053,44.07822,440,acik,hastane,30,0,0,0,0,0,tahmini
+76,Iğdır Üniversitesi Bülent Yurtseven Yerleşkesi Otoparkı,Merkez,39.80710,44.08190,580,acik,universite,0,10,15,20,30,250,tahmini
+76,Iğdır Otogarı Otoparkı,Merkez,39.93873,44.08467,160,acik,otogar_havalimani,15,30,40,60,100,1000,tahmini
+76,Iğdır Şehit Bülent Aydın Havalimanı Otoparkı,Merkez,39.97341,43.88398,400,acik,otogar_havalimani,10,40,50,75,125,1500,tahmini

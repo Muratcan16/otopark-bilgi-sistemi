@@ -1,5 +1,5 @@
-plaka,ad,ilce,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika
-61,Meydan Katlı Otoparkı,Ortahisar,41.0050,39.7262,350,kapali,carsi,15
-61,Kanuni Eğitim ve Araştırma Hastanesi Otoparkı,Ortahisar,40.9990,39.7650,280,acik,hastane,30
-61,Trabzon Havalimanı Otoparkı,Ortahisar,40.9951,39.7897,700,acik,otogar_havalimani,15
-61,Uzun Sokak Yol Üstü Park Alanı,Ortahisar,41.0045,39.7190,40,yol_ustu,carsi,0
+plaka,ad,ilce,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat,ucret_2saat,ucret_4saat,ucret_gunluk,abonman_aylik,tarife_kaynagi
+61,Meydan Katlı Otoparkı,Ortahisar,41.0050,39.7262,350,kapali,carsi,15,80,110,170,250,2500,tahmini
+61,Kanuni Eğitim ve Araştırma Hastanesi Otoparkı,Ortahisar,40.9990,39.7650,280,acik,hastane,30,30,40,50,70,800,tahmini
+61,Trabzon Havalimanı Otoparkı,Ortahisar,40.9951,39.7897,700,acik,otogar_havalimani,15,80,100,150,250,3000,tahmini
+61,Uzun Sokak Yol Üstü Park Alanı,Ortahisar,41.0045,39.7190,40,yol_ustu,carsi,0,80,110,170,250,2500,tahmini
