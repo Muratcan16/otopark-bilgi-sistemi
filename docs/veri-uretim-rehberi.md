@@ -4,6 +4,10 @@ Her kişi kendi bölgesindeki illerin otoparklarını hazırlar.
 Araç giriş/çıkış verisini **veritabanı ekibi (İrfan, Berk)** üretecek.
 Biz sadece otoparkların **listesini ve özelliklerini** hazırlıyoruz.
 
+> **Sadece kamuya ait otoparklar:** belediye otoparkları (katlı, açık, yol üstü), devlet hastaneleri,
+> devlet üniversiteleri, otogarlar, garlar, havalimanları (DHMİ), adliye vb. kamu binaları.
+> AVM, özel hastane, otel gibi **özel işletmeler eklenmez.**
+
 ## Kim hangi dosyayı hazırlıyor?
 
 | Kişi     | Dosya(lar)                                                        |
@@ -25,7 +29,7 @@ Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgeni
 | `ilce`           | Ortahisar               | İlçe adı                                                 |
 | `enlem`          | 41.0050                 | Nokta ile, virgül değil                                  |
 | `boylam`         | 39.7262                 | Nokta ile, virgül değil                                  |
-| `kapasite`       | 350                     | Tam sayı. Yol üstü: 20–80, açık: 50–300, katlı/AVM: 200–1500 |
+| `kapasite`       | 350                     | Tam sayı. Yol üstü: 20–80, açık: 50–300, katlı: 200–600, şehir hastanesi: 1000+ |
 | `tur`            | kapali                  | `acik`, `kapali`, `yol_ustu`                             |
 | `profil`         | carsi                   | Aşağıdaki profillerden biri                              |
 | `ucretsiz_dakika`| 15                      | Ücretsiz süre (dakika). Yoksa `0`                        |
@@ -36,7 +40,6 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 
 | Profil              | Ne zaman dolar?                     | Araç ne kadar kalır? |
 |---------------------|-------------------------------------|----------------------|
-| `avm`               | 11:00–21:00, hafta sonu daha yoğun  | 1–3 saat             |
 | `hastane`           | 08:00–16:00                         | 1–3 saat             |
 | `carsi`             | 09:00–19:00                         | 30 dk – 2 saat       |
 | `is_merkezi`        | 07:30–09:30 gelir, akşam çıkar      | 8–9 saat             |
@@ -50,13 +53,13 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 - **Orta büyüklükte il:** 5–8 otopark
 - **Küçük il:** 3–4 otopark
 
-Her ilde **farklı profiller** olsun (en az bir hastane, bir çarşı/merkez). Hepsi `avm` olursa canlı veri sıkıcı görünür.
+Her ilde **farklı profiller** olsun (en az bir hastane, bir belediye otoparkı). Hepsi `hastane` olursa canlı veri sıkıcı görünür.
 
 > İstanbul (34), İzmir (35) ve Gaziantep (27) için veri **hazırlamıyoruz** — API'den gelecek.
 
 ## Koordinat nasıl alınır?
 
-1. Google Maps'te otoparkın (ya da AVM, hastane vb.) yerini bul
+1. Google Maps'te otoparkın (ya da hastane, otogar vb.) yerini bul
 2. Üzerine **sağ tıkla** → en üstteki sayılara tıkla (ör. `41.0050, 39.7262`) → kopyalanır
 3. İlk sayı `enlem`, ikinci sayı `boylam`
 
