@@ -21,9 +21,9 @@ Programlama 2 dersi grup projesi.
 ## Klasör yapısı
 
 ```
-backend/    → API, dış API entegrasyonu, canlı simülasyon
+backend/    → REST API, dış API entegrasyonu (İstanbul, İzmir, Gaziantep)
 frontend/   → Harita ve doluluk ekranları
-database/   → Şema (SQL), örnek/seed veriler
+database/   → Şema (SQL), otopark listeleri, canlı araç giriş/çıkış verisi
 docs/       → API sözleşmesi ve notlar
 ```
 

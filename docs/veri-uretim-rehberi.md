@@ -1,7 +1,7 @@
 # Otopark Verisi Hazırlama Rehberi
 
 Her kişi kendi bölgesindeki illerin otoparklarını hazırlar.
-Araç giriş/çıkışını **elle yazmıyoruz** — onu simülatör (backend) yapacak.
+Araç giriş/çıkış verisini **veritabanı ekibi (İrfan, Berk)** üretecek.
 Biz sadece otoparkların **listesini ve özelliklerini** hazırlıyoruz.
 
 ## Kim hangi dosyayı hazırlıyor?
@@ -32,7 +32,7 @@ Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgeni
 
 ### Profiller
 
-Simülatör, araçların ne zaman gelip ne kadar kalacağını bu alana göre belirler.
+Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana göre belirler.
 
 | Profil              | Ne zaman dolar?                     | Araç ne kadar kalır? |
 |---------------------|-------------------------------------|----------------------|
@@ -50,7 +50,7 @@ Simülatör, araçların ne zaman gelip ne kadar kalacağını bu alana göre be
 - **Orta büyüklükte il:** 5–8 otopark
 - **Küçük il:** 3–4 otopark
 
-Her ilde **farklı profiller** olsun (en az bir hastane, bir çarşı/merkez). Hepsi `avm` olursa simülasyon sıkıcı görünür.
+Her ilde **farklı profiller** olsun (en az bir hastane, bir çarşı/merkez). Hepsi `avm` olursa canlı veri sıkıcı görünür.
 
 > İstanbul (34), İzmir (35) ve Gaziantep (27) için veri **hazırlamıyoruz** — API'den gelecek.
 

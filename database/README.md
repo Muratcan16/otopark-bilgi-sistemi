@@ -2,7 +2,7 @@
 
 Sorumlu: İrfan, Berk
 
-PostgreSQL şema dosyaları (`.sql`) ve örnek/seed veriler.
+PostgreSQL şema dosyaları (`.sql`), otopark listeleri (seed) ve **canlı araç giriş/çıkış verisinin üretilmesi**.
 
 ## Taslak tablolar
 
