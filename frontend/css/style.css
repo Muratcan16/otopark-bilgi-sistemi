@@ -104,7 +104,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Güneş tutulması düğmesi */
 .tutulma { display: block; overflow: hidden; }
 .tutulma .isinlar { transition: opacity .35s ease .15s; }
-.tutulma .gunes { color: #d99a00; transition: color .4s ease, filter .4s ease; }
+.tutulma .gunes { transition: color .4s ease, filter .4s ease; }
 .tutulma .ay {
   fill: var(--beyaz);                      /* düğme zemini: ay sadece güneşin önündeyken görünür */
   transform: translateX(15px);             /* gündüz: ay görünmeyen yerde, sağda */
@@ -115,12 +115,10 @@ button, input, select { font: inherit; color: inherit; }
 .tema-dugme[aria-pressed="true"] .isinlar { opacity: 0; transition-delay: 0s; }
 /* Tam tutulma: kenarda parlayan ışık halkası (korona) */
 .tema-dugme[aria-pressed="true"] .gunes {
-  color: #ffe2a0;
-  filter: drop-shadow(0 0 1.5px #ffd479) drop-shadow(0 0 4px rgba(255, 190, 80, .8));
+  color: #f1ece0;
+  filter: drop-shadow(0 0 1.5px rgba(255, 245, 220, .9));
   transition-delay: .45s;
 }
-.tema-dugme:hover .gunes { color: #c08600; }
-.tema-dugme[aria-pressed="true"]:hover .gunes { color: #fff1c9; }
 @media (prefers-reduced-motion: reduce) { .tutulma * { transition: none !important; } }
 .tema-yazi { display: none; min-width: 3.2em; text-align: left; }
 
