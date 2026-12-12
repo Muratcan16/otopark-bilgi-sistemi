@@ -29,14 +29,15 @@ docs/       → API sözleşmesi ve notlar
 
 ## Görev dağılımı
 
-| Kişi       | Görev      | Bölgeler |
-|------------|------------|----------|
-| Muratcan   | Backend    | (1 bölge) |
-| _İsim_     | Veritabanı | (2 bölge) |
-| _İsim_     | Veritabanı | (2 bölge) |
-| _İsim_     | Frontend   | (2 bölge) |
+| Kişi     | GitHub        | Görev      | Bölgeler                          | İl sayısı |
+|----------|---------------|------------|-----------------------------------|-----------|
+| Muratcan | Muratcan16    | Backend    | Marmara, Ege                      | 19        |
+| İrfan    | Irfan-SAFAK   | Veritabanı | Karadeniz                         | 18        |
+| Berk     | _eklenecek_   | Veritabanı | İç Anadolu, Güneydoğu Anadolu     | 22        |
+| Tunç     | TuncKn        | Frontend   | Doğu Anadolu, Akdeniz             | 22        |
 
-Bölgeler: Marmara, Ege, Akdeniz, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu
+Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludur.
+İstanbul, İzmir ve Gaziantep'in verisi API'den gelir, üretilmez.
 
 ## Çalışma kuralları
 

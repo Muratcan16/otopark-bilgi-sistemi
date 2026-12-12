@@ -1,6 +1,6 @@
 # Veritabanı
 
-Sorumlu: _İsim_, _İsim_
+Sorumlu: İrfan, Berk
 
 PostgreSQL şema dosyaları (`.sql`) ve örnek/seed veriler.
 
