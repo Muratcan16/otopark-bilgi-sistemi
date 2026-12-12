@@ -490,12 +490,40 @@ function ilListesiniDoldur() {
   el.ilSecim.value = durum.seciliIl ?? "";
 }
 
+/* ================= Tema ================= */
+
+const sistemKoyu = matchMedia("(prefers-color-scheme: dark)");
+
+function kayitliTema() {
+  try { const t = localStorage.getItem("otopark-tema"); return t === "acik" || t === "koyu" ? t : null; } catch { return null; }
+}
+
+function temaUygula(tema) {
+  document.documentElement.dataset.tema = tema;
+  const koyu = tema === "koyu";
+  const d = $("#tema-dugme");
+  d.setAttribute("aria-pressed", String(koyu));
+  d.setAttribute("aria-label", koyu ? t("temaAcigaGec") : t("temaKoyuyaGec"));
+  d.title = d.getAttribute("aria-label");
+  d.querySelector(".tema-yazi").textContent = koyu ? t("temaKoyu") : t("temaAcik");
+  document.querySelector('meta[name="theme-color"]').content = koyu ? "#161616" : "#E30A17";
+  // İl dışını örten maske zemin rengini kullanır: yeni renkle yeniden çiz
+  if (durum.sehirler.length) ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl);
+}
+
+function temaDegistir() {
+  const yeni = document.documentElement.dataset.tema === "koyu" ? "acik" : "koyu";
+  try { localStorage.setItem("otopark-tema", yeni); } catch { /* yok say */ }
+  temaUygula(yeni);
+}
+
 /* ================= Dil ================= */
 
 function dilDegistir(yeni) {
   DIL = yeni;
   try { localStorage.setItem("otopark-dil", yeni); } catch { /* yok say */ }
   sabitMetinleriCevir();
+  temaUygula(document.documentElement.dataset.tema);
   if (durum.sehirler.length) ilListesiniDoldur();
   listeyiCiz();
   if (!el.detay.hidden && durum.seciliId != null) detayAc(durum.seciliId);
@@ -508,6 +536,9 @@ function olaylariBagla() {
   el.ilSecim.addEventListener("change", () => ilSec(el.ilSecim.value ? Number(el.ilSecim.value) : null));
   el.siralama.addEventListener("change", listeyiCiz);
   el.favoriDugme.addEventListener("click", () => favoriGorunumuDegistir(!durum.favoriGorunumu));
+  $("#tema-dugme").addEventListener("click", temaDegistir);
+  // Kullanıcı kendisi seçmediyse cihazın teması değişince site de değişir
+  sistemKoyu.addEventListener("change", (e) => { if (!kayitliTema()) temaUygula(e.matches ? "koyu" : "acik"); });
 
   el.filtreAc.addEventListener("click", () => {
     const acilacak = el.filtreler.hidden;
@@ -566,6 +597,7 @@ async function veriyiYenile() {
 
 async function basla() {
   sabitMetinleriCevir();
+  temaUygula(document.documentElement.dataset.tema);
   el.fMesafe.disabled = true;
   favoriRozeti();
   olaylariBagla();

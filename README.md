@@ -105,7 +105,8 @@ Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 l
 (canlı veri gelene kadar test için **http://127.0.0.1:8000/?demo**)
 
 Site **mobil uyumlu** (önce telefon için tasarlandı). Logo yok.
-Üstte: sol üstte **Türk ve İngiliz bayrağı** (Türkçe / İngilizce dil seçimi), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte **Favorilerim**.
+Üstte: sol üstte **Türk ve İngiliz bayrağı** (Türkçe / İngilizce dil seçimi), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte **açık/koyu tema düğmesi** ve **Favorilerim**.
+Tema ilk açılışta cihazın temasına göre seçilir.
 Kurumsal kamu sitesi düzeni (kırmızı-beyaz, sade); "T.C." ibaresi veya arma kullanılmaz.
 
 ### 1. Konum ve uzaklık
