@@ -14,3 +14,15 @@ PostgreSQL şema dosyaları (`.sql`), otopark listeleri (seed) ve **canlı araç
 ## Seed verileri
 
 `seed/` klasöründe her bölgenin otopark listesi (CSV) bulunur. Format için `docs/veri-uretim-rehberi.md` dosyasına bakın.
+
+### Hazır bölgeler
+
+| Dosya              | Bölge         | İl | Otopark |
+|--------------------|---------------|----|---------|
+| `marmara.csv`      | Marmara       | 10 | 85      |
+| `ege.csv`          | Ege           | 7  | 60      |
+| `akdeniz.csv`      | Akdeniz       | 8  | 70      |
+| `dogu_anadolu.csv` | Doğu Anadolu  | 14 | 81      |
+
+Konumlar OpenStreetMap'teki gerçek kamu yerlerinden (hastane, üniversite, otogar, havalimanı, belediye, adliye) alındı.
+**Kapasiteler tahminidir** (otopark türüne göre). İstanbul, İzmir ve Gaziantep API'den geleceği için dahil değildir.
