@@ -505,7 +505,6 @@ function temaUygula(tema) {
   d.setAttribute("aria-pressed", String(koyu));
   d.setAttribute("aria-label", koyu ? t("temaAcigaGec") : t("temaKoyuyaGec"));
   d.title = d.getAttribute("aria-label");
-  d.querySelector(".tema-yazi").textContent = koyu ? t("temaKoyu") : t("temaAcik");
   document.querySelector('meta[name="theme-color"]').content = koyu ? "#161616" : "#E30A17";
   // İl dışını örten maske zemin rengini kullanır: yeni renkle yeniden çiz
   if (durum.sehirler.length) ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl);

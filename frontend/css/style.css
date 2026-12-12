@@ -96,9 +96,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Tema düğmesi: kontrast simgesi; koyu temada simge yarım tur döner */
 .tema-dugme {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; min-width: 40px; padding: 0 9px;
-  border: 1px solid var(--cizgi); background: var(--beyaz); cursor: pointer; font-weight: 600; font-size: 15px;
-  justify-content: center;
+  width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--cizgi); background: var(--beyaz); cursor: pointer;
 }
 .tema-dugme:hover { border-color: var(--yazi); }
 /* Güneş tutulması düğmesi */
@@ -120,7 +119,6 @@ button, input, select { font: inherit; color: inherit; }
   transition-delay: .45s;
 }
 @media (prefers-reduced-motion: reduce) { .tutulma * { transition: none !important; } }
-.tema-yazi { display: none; min-width: 3.2em; text-align: left; }
 
 .favori-dugme {
   justify-self: end; display: inline-flex; align-items: center; gap: 6px;
@@ -341,7 +339,7 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
 
 /* ================= Geniş ekranlar ================= */
 @media (min-width: 560px) {
-  .favori-yazi, .tema-yazi { display: inline; }
+  .favori-yazi { display: inline; }
   .ust-ic { padding: 12px 20px; }
 }
 
