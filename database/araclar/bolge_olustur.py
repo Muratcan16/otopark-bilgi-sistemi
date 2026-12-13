@@ -517,8 +517,10 @@ def satir_olustur(plaka, aday):
     alt_tur = aday["alt_tur"]
     tur = otopark_turu(aday["el"], alt_tur)
 
-    # Rehber: büyükşehir dışındaki devlet hastaneleri ve ilçe devlet hastaneleri ücretsiz
-    ucretsiz = alt_tur == "devlet" and (buyukluk != "buyuk" or ilce not in MERKEZ_ILCELER.get(plaka, set()))
+    # Rehber (diğer bölgelerle aynı yorum): büyükşehir dışında şehir hastaneleri hariç bütün kamu hastaneleri
+    # ücretsiz; büyükşehirde merkez dışı ilçelerin devlet hastaneleri ücretsiz
+    ucretsiz = ((alt_tur in ("devlet", "eah") and buyukluk != "buyuk")
+                or (alt_tur == "devlet" and ilce not in MERKEZ_ILCELER.get(plaka, set())))
     u1, u2, u4, ug, ab, dakika = tarife_hesapla(alt_tur, buyukluk, ucretsiz)
     acilis, kapanis, hafta_sonu = SAATLER[aday["profil"]]
     gorunen_ilce = ilce if ilce not in MERKEZ_ILCELER.get(plaka, set()) else "Merkez"

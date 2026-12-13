@@ -1,10 +1,10 @@
 plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat,ucret_2saat,ucret_4saat,ucret_gunluk,abonman_aylik,acilis_saati,kapanis_saati,hafta_sonu,tarife_kaynagi
-3,Afyonkarahisar Sağlık Bilimleri Üniversitesi Hastanesi Otoparkı,Merkez,"Sadıkbey Mahallesi, Turgut Özal Cd., 03211 Merkez/Afyonkarahisar",38.78493,30.46681,390,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+3,Afyonkarahisar Sağlık Bilimleri Üniversitesi Hastanesi Otoparkı,Merkez,"Sadıkbey Mahallesi, Turgut Özal Cd., 03211 Merkez/Afyonkarahisar",38.78493,30.46681,390,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 3,Afyon Kocatepe Üniversitesi Ahmet Necdet Sezer Kampüsü Otoparkı,Merkez,"Erenler Mahallesi, Karahisar Cd., Merkez/Afyonkarahisar",38.83233,30.52908,670,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 3,Bolvadin Otogarı Otoparkı,Bolvadin,"Erkmen Mahallesi, D675, Bolvadin/Afyonkarahisar",38.72980,31.04432,130,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 3,Bolvadin Adliyesi Otoparkı,Bolvadin,"Emrullah Mahallesi, Bolvadin/Afyonkarahisar",38.71639,31.04629,140,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-3,Afyonkarahisar Devlet Hastanesi Otoparkı,Merkez,"Selçuklu Mahallesi, 1455. Sokak, 03100 Merkez/Afyonkarahisar",38.78348,30.51372,230,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
-3,Sultandağı Devlet Hastanesi Otoparkı,Sultandağı,"Yıldırım Mah., 03940 Sultandağı/Afyonkarahisar",38.53484,31.23898,220,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+3,Afyonkarahisar Devlet Hastanesi Otoparkı,Merkez,"Selçuklu Mahallesi, 1455. Sokak, 03100 Merkez/Afyonkarahisar",38.78348,30.51372,230,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
+3,Sultandağı Devlet Hastanesi Otoparkı,Sultandağı,"Yıldırım Mah., 03940 Sultandağı/Afyonkarahisar",38.53484,31.23898,220,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 9,Aydın Şehir Hastanesi Otoparkı,Efeler,"Mimar Sinan Mahallesi, Şevketiye Bulvarı - Aydın Güney Çevreyolu, 09100 Efeler/Aydın",37.83294,27.78808,1340,kapali,hastane,30,35,45,60,90,1000,00:00,24:00,acik,tahmini
 9,Aydın Adnan Menderes Üniversitesi Otoparkı,Efeler,"Zafer Mahallesi, 110. Sokak, 09100 Efeler/Aydın",37.85827,27.85309,610,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
 9,Güzelçamlı Otogarı Otoparkı,Kuşadası,"Davutlar - Güzelçamlı Yolu, Kuşadası/Aydın",37.71590,27.23004,160,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
@@ -12,7 +12,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 9,Adnan Menderes Üniversitesi Hastanesi Otoparkı,Efeler,"Hasanefendi-Ramazan Paşa Mahallesi, Hastane Caddesi, 09020 Efeler/Aydın",37.84841,27.83505,410,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 9,Adnan Menderes Üniversitesi Güney Yerleşkesi Otoparkı,Koçarlı,"Çakmar Mahallesi, Aydın - Koçarlı Yolu, Koçarlı/Aydın",37.76045,27.75460,650,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
 9,Davutlar Otogarı Otoparkı,Kuşadası,"Davutlar Mahallesi, Ahmet Yesevi Caddesi, Kuşadası/Aydın",37.73533,27.28513,170,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
-9,Adnan Menderes Üniversitesi İlhami Ortekin Sağlık Merkezi Otoparkı,Efeler,"Mimar Sinan Mahallesi, 1803 Sokak, 09100 Efeler/Aydın",37.86161,27.81503,470,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
+9,Adnan Menderes Üniversitesi İlhami Ortekin Sağlık Merkezi Otoparkı,Efeler,"Mimar Sinan Mahallesi, 1803 Sokak, 09100 Efeler/Aydın",37.86161,27.81503,200,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 9,Aydın Atatürk Devlet Hastanesi Otoparkı,Efeler,"Cumhuriyet Mahallesi, Çine Bulvarı, 09020 Efeler/Aydın",37.84049,27.83989,210,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 20,Pamukkale Üniversitesi Tıp Fakültesi Hastanesi Otoparkı,Pamukkale,"6452 Sokak, 20160 Pamukkale/Denizli",37.74165,29.10746,510,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 20,Pamukkale Üniversitesi Kınıklı Yerleşkesi Otoparkı,Pamukkale,"Kınıklı Mahallesi, Üniversite Caddesi, 20160 Pamukkale/Denizli",37.73920,29.10141,540,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
@@ -28,7 +28,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 43,Tavşanlı Otogarı Otoparkı,Tavşanlı,"Çukurköy Mahallesi, Kütahya - Balıkesir Yolu, 43300 Tavşanlı/Kütahya",39.53922,29.51794,160,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 43,Zafer Havalimanı Otoparkı,Altıntaş,"Alibey Mahallesi, Kütahya - Dumlupınar Yolu, 43800 Altıntaş/Kütahya",39.10902,30.13713,450,acik,otogar_havalimani,10,55,70,105,175,2100,00:00,24:00,acik,tahmini
 43,Kütahya Şehir Hastanesi Yoncalı Yerleşkesi Otoparkı,Merkez,"Yoncalı Mahallesi, Kütahya - Balıkesir Yolu, Merkez/Kütahya",39.50104,29.82950,420,acik,hastane,30,25,30,40,65,700,00:00,24:00,acik,tahmini
-43,DPÜ Kütahya Evliya Çelebi Eğitim ve Araştırma Hastanesi Ek Bina Otoparkı,Merkez,"Saray Mahallesi, Fatih Sultan Mehmet Bulvarı, 43030 Merkez/Kütahya",39.41722,29.99045,380,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+43,DPÜ Kütahya Evliya Çelebi Eğitim ve Araştırma Hastanesi Ek Bina Otoparkı,Merkez,"Saray Mahallesi, Fatih Sultan Mehmet Bulvarı, 43030 Merkez/Kütahya",39.41722,29.99045,200,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 45,Manisa Şehir Hastanesi Otoparkı,Şehzadeler,"Turgut Özal Mahallesi, 43. Sokak, 45020 Şehzadeler/Manisa",38.61247,27.46134,1580,kapali,hastane,30,35,45,60,90,1000,00:00,24:00,acik,tahmini
 45,Manisa Celal Bayar Üniversitesi Muradiye Kampüsü Otoparkı,Yunusemre,"Muradiye Mahallesi, Amfi tiyatro, 45140 Yunusemre/Manisa",38.67900,27.30879,590,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
 45,Alaşehir Otogarı Otoparkı,Alaşehir,"Barış Mahallesi, Gümrük, 45600 Alaşehir/Manisa",38.35737,28.53805,170,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
@@ -51,11 +51,11 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 48,İçmeler Otogarı Otoparkı,Marmaris,"İçmeler Mahallesi, Hürriyet Caddesi, 48720 Marmaris/Muğla",36.80595,28.22961,140,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
 48,Marmaris Devlet Hastanesi Otoparkı,Marmaris,"Beldibi Mahallesi, 2. Sokak No:20, 48700 Marmaris/Muğla",36.87036,28.26806,210,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 48,Ortaca Devlet Hastanesi Otoparkı,Ortaca,"Cumhuriyet Mahallesi, Hastane Cadde, 48600 Ortaca/Muğla",36.85344,28.75970,230,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
-64,Uşak Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Fevzi Çakmak Mahallesi, Denizli Caddesi, 64300 Merkez/Uşak",38.67610,29.45005,500,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+64,Uşak Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Fevzi Çakmak Mahallesi, Denizli Caddesi, 64300 Merkez/Uşak",38.67610,29.45005,500,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 64,Uşak Üniversitesi 1 Eylül Yerleşkesi Otoparkı,Merkez,"Hacıkadem Mahallesi, Uşak Üniversitesi 1 Eylül Yerleşkesi, Merkez/Uşak",38.67282,29.32850,580,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 64,Uşak Otogarı Otoparkı,Merkez,"Kemalöz Mahallesi, 1. Site Sokak, 64200 Merkez/Uşak",38.67436,29.39113,140,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 64,Uşak Havalimanı Otoparkı,Merkez,"Elmalıdere Mahallesi, Fatih Sultan Mehmet Caddesi, 64400 Merkez/Uşak",38.68477,29.46821,420,acik,otogar_havalimani,10,55,70,105,175,2100,00:00,24:00,acik,tahmini
 64,Uşak Belediyesi Otoparkı,Merkez,"İslice Mahallesi, Cumhuriyet Caddesi, 64400 Merkez/Uşak",38.68005,29.40529,220,acik,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 64,Uşak Belediyesi Sağlıklı Yaşam ve Eğitim Merkezi Otoparkı,Merkez,"Kemalöz Mahallesi, Yeşilköy Caddesi, 64200 Merkez/Uşak",38.66761,29.38695,60,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
 64,Uşak Adliyesi Otoparkı,Merkez,"Fevzi Çakmak Mahallesi, İstiklal Caddesi No:85, 64300 Merkez/Uşak",38.67749,29.45425,130,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-64,Banaz Devlet Hastanesi Otoparkı,Banaz,"Kuşdemir Mahallesi, Kaya sokak, 64500 Banaz/Uşak",38.73761,29.73995,200,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+64,Banaz Devlet Hastanesi Otoparkı,Banaz,"Kuşdemir Mahallesi, Kaya sokak, 64500 Banaz/Uşak",38.73761,29.73995,200,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini

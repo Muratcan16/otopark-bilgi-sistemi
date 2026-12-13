@@ -19,7 +19,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 7,Finike Otogarı Otoparkı,Finike,"Eski Mahallesi, 530. Sokak, 07750 Finike/Antalya",36.30024,30.14304,150,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
 7,Antalya Eğitim ve Araştırma Hastanesi Otoparkı,Muratpaşa,"Varlık Mahallesi, Kazım Karabekir Caddesi, 07386 Muratpaşa/Antalya",36.88981,30.67824,500,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 7,Antalya Atatürk Devlet Hastanesi Otoparkı,Muratpaşa,"Üçgen Mahallesi, Sokullu Caddesi, 07386 Muratpaşa/Antalya",36.89820,30.69179,180,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
-15,Burdur Devlet Hastanesi Otoparkı,Merkez,"Atatürk Mahallesi, Uğur Mumcu Caddesi No:4, 15100 Merkez/Burdur",37.71322,30.23018,210,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+15,Burdur Devlet Hastanesi Otoparkı,Merkez,"Atatürk Mahallesi, Uğur Mumcu Caddesi No:4, 15100 Merkez/Burdur",37.71322,30.23018,210,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 15,Mehmet Akif Ersoy Üniversitesi İstiklal Yerleşkesi Otoparkı,Merkez,"Kurna Mahallesi, Antalya - Burdur Yolu, 15030 Merkez/Burdur",37.68463,30.33720,550,acik,universite,0,10,15,20,30,250,07:00,22:00,acik,tahmini
 15,Burdur Otogarı Otoparkı,Merkez,"Bozkurt Mahallesi, Afyonkarahisar - Burdur Yolu, 15030 Merkez/Burdur",37.73749,30.30964,130,acik,otogar_havalimani,15,30,40,60,100,1000,00:00,24:00,acik,tahmini
 15,Burdur Belediyesi Otoparkı,Merkez,"Pazar Mahallesi, Otpazarı Sokak, 15030 Merkez/Burdur",37.71776,30.28683,50,acik,is_merkezi,30,25,35,50,75,750,08:00,18:00,kapali,tahmini
@@ -38,8 +38,8 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 32,Isparta Otogarı Otoparkı,Merkez,"Çünür Mahallesi, 245. Cadde, 32200 Merkez/Isparta",37.80996,30.53813,140,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 32,Isparta Süleyman Demirel Havalimanı Otoparkı,Keçiborlu,"32-78, 32700 Keçiborlu/Isparta",37.85585,30.36698,370,acik,otogar_havalimani,10,55,70,105,175,2100,00:00,24:00,acik,tahmini
 32,Yalvaç Adliyesi Otoparkı,Yalvaç,"Pazaraşağı Mahallesi, 32-10 No:14, 32400 Yalvaç/Isparta",38.29802,31.17930,110,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-32,Isparta Şehit Yunus Emre Devlet Hastanesi Otoparkı,Merkez,"Sanayi Mahallesi, Atatürk Bulvarı, 32000 Merkez/Isparta",37.78861,30.57322,210,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
-32,Prof. Dr. Timuçin Baykul Engelsiz Ağız ve Diş Sağlığı Hastanesi Otoparkı,Merkez,"Çünür Mahallesi, 277. Cadde, 32200 Merkez/Isparta",37.82876,30.53832,210,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+32,Isparta Şehit Yunus Emre Devlet Hastanesi Otoparkı,Merkez,"Sanayi Mahallesi, Atatürk Bulvarı, 32000 Merkez/Isparta",37.78861,30.57322,210,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
+32,Prof. Dr. Timuçin Baykul Engelsiz Ağız ve Diş Sağlığı Hastanesi Otoparkı,Merkez,"Çünür Mahallesi, 277. Cadde, 32200 Merkez/Isparta",37.82876,30.53832,210,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 33,Mersin Şehir Hastanesi Otoparkı,Toroslar,"Korukent Mahallesi, Mersin Şehir Hastanesi Morg, 33240 Toroslar/Mersin",36.85535,34.60846,1600,kapali,hastane,30,35,45,60,90,1000,00:00,24:00,acik,tahmini
 33,Mersin Üniversitesi Çiftlikköy Merkez Kampüsü Otoparkı,Yenişehir,"Çiftlikköy Mahallesi, 32112 Sk., 33170 Yenişehir/Mersin",36.78609,34.53108,650,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
 33,Anamur Otogarı Otoparkı,Anamur,"Sağlık Mahallesi, Antalya - Mersin Yolu, 33640 Anamur/Mersin",36.07233,32.83449,150,acik,otogar_havalimani,15,60,80,120,200,2000,00:00,24:00,acik,tahmini
@@ -63,9 +63,9 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 46,Necip Fazıl Kısakürek Kadın Doğum ve Çocuk Hastanesi Otoparkı,Onikişubat,"Mimar Sinan Mahallesi, Alaeddin Özdenören Caddesi, 46040 Onikişubat/Kahramanmaraş",37.59405,36.88344,190,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 46,Kahramanmaraş Devlet Hastanesi Otoparkı,Onikişubat,"Mağralı Mahallesi, Kanuni Sultan Süleyman Cad., 36002 Onikişubat/Kahramanmaraş",37.59379,36.92274,210,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 46,Kahramanmaraş Ağız ve Diş Sağlığı Hastanesi Otoparkı,Dulkadiroğlu,"Yavuz Selim Mahallesi, 73051. Sokak, 46080 Dulkadiroğlu/Kahramanmaraş",37.56647,36.95102,190,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
-80,Bahçe Devlet Hastanesi Otoparkı,Bahçe,"Cumhuriyet Mahallesi, İstiklal, Bahçe/Osmaniye",37.20025,36.57012,220,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+80,Bahçe Devlet Hastanesi Otoparkı,Bahçe,"Cumhuriyet Mahallesi, İstiklal, Bahçe/Osmaniye",37.20025,36.57012,220,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 80,Osmaniye Korkut Ata Üniversitesi Karacaoğlan Yerleşkesi Otoparkı,Merkez,"Fakıuşağı Mahallesi, Osmaniye Korkut Ata Üniversitesi (OKÜ) İç Yolu, 80000 Merkez/Osmaniye",37.04106,36.22103,520,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 80,Osmaniye Otogarı Otoparkı,Merkez,"Dumlupınar Mahallesi, İskender Türkmen Caddesi, 80010 Merkez/Osmaniye",37.10102,36.24430,140,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 80,Osmaniye Adliyesi Otoparkı,Merkez,"Adnan Menderes Mahallesi, Şair Abay Kunanbay Caddesi, 80000 Merkez/Osmaniye",37.06561,36.23250,100,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-80,Bahçe Fizik Tedavi ve Rehabilitasyon Hastanesi Otoparkı,Bahçe,"Cumhuriyet Mahallesi, İstiklal, Bahçe/Osmaniye",37.19734,36.57269,200,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
-80,Osmaniye Devlet Hastanesi Otoparkı,Merkez,"Rızaiye Mahallesi, Musa Şahin Bulvarı, 80020 Merkez/Osmaniye",37.08331,36.27421,230,acik,hastane,30,0,0,0,0,0,00:00,24:00,acik,tahmini
+80,Bahçe Fizik Tedavi ve Rehabilitasyon Hastanesi Otoparkı,Bahçe,"Cumhuriyet Mahallesi, İstiklal, Bahçe/Osmaniye",37.19734,36.57269,200,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
+80,Osmaniye Devlet Hastanesi Otoparkı,Merkez,"Rızaiye Mahallesi, Musa Şahin Bulvarı, 80020 Merkez/Osmaniye",37.08331,36.27421,230,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini

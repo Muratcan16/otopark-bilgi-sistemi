@@ -10,6 +10,8 @@ Sonra pgAdmin -> otopark veritabanı -> Query Tool -> database/yukle.sql -> F5
     * Yeni otopark -> eklenir, ilindeki sıradaki numarayı alır (ör. 16014)
     * Var olan otopark (aynı il + aynı ad) -> bilgileri güncellenir, NUMARASI DEĞİŞMEZ
     * Canlı doluluk (dolu_sayisi, son_guncelleme) ve araç hareketleri korunur
+- CSV'de bir otoparkın adını değiştirirseniz aşağıdaki ISIM_DEGISIKLIKLERI listesine ekleyin,
+  yoksa yeni otopark sayılır ve yeni numara alır.
 - Numaralar boş veritabanında backend'in CSV'den verdiği numaralarla birebir aynıdır
   (backend/veri.py ile aynı sıra: dosyalar alfabetik, sonra plakaya göre).
 """
@@ -26,6 +28,13 @@ SUTUNLAR = [
     "ucret_1saat", "ucret_2saat", "ucret_4saat", "ucret_gunluk", "abonman_aylik", "tarife_kaynagi",
     "acilis_saati", "kapanis_saati", "hafta_sonu",
 ]
+# CSV'de bir otoparkın ADINI değiştirdiyseniz buraya ekleyin: (plaka, eski ad, yeni ad).
+# Böylece veritabanında yeni kayıt açılmaz, otopark numarası (ve favoriler) korunur.
+ISIM_DEGISIKLIKLERI = [
+    (38, "Hunat Otoparkı", "Kayseri Hunat Otoparkı"),
+    (58, "Namoğlu Otoparkı", "Sivas Namoğlu Otoparkı"),
+]
+
 SAYI = {"enlem", "boylam", "kapasite", "ucretsiz_dakika", "ucret_1saat", "ucret_2saat",
         "ucret_4saat", "ucret_gunluk", "abonman_aylik"}
 
@@ -80,6 +89,12 @@ def main():
         f.write("-- Bu dosya database/araclar/yukle_sql_olustur.py ile üretildi. Elle değiştirmeyin.\n")
         f.write("-- Önce schema.sql çalıştırılmış olmalı. Tekrar çalıştırılabilir.\n\n")
         f.write("BEGIN;\n\n")
+        f.write("-- İsim değişiklikleri (numara korunur)\n")
+        for plaka, eski, yeni in ISIM_DEGISIKLIKLERI:
+            e, y = sql_deger("ad", eski), sql_deger("ad", yeni)
+            f.write(f"UPDATE otoparklar SET ad = {y} WHERE sehir_id = {plaka} AND ad = {e}\n"
+                    f"   AND NOT EXISTS (SELECT 1 FROM otoparklar WHERE sehir_id = {plaka} AND ad = {y});\n")
+        f.write("\n")
         f.write("\n\n".join(komutlar))
         f.write("\n\nCOMMIT;\n\n")
         f.write("-- Kontrol: bölge başına otopark sayısı\n")

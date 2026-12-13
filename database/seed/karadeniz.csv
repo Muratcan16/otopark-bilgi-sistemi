@@ -1,5 +1,5 @@
 plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat,ucret_2saat,ucret_4saat,ucret_gunluk,abonman_aylik,acilis_saati,kapanis_saati,hafta_sonu,tarife_kaynagi
-5,Amasya Üniversitesi Sabuncuoğlu Şerefeddin Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Kirazlıdere Mahallesi, Turgut Özal Caddesi, 05200 Merkez/Amasya",40.66126,35.84704,520,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+5,Amasya Üniversitesi Sabuncuoğlu Şerefeddin Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Kirazlıdere Mahallesi, Turgut Özal Caddesi, 05200 Merkez/Amasya",40.66126,35.84704,520,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 5,Amasya Belediyesi Açık Otoparkı,Merkez,"Dere, Otopark, 05100 Merkez/Amasya",40.65061,35.83288,170,acik,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 5,Amasya Üniversitesi Kirazlıdere Yerleşkesi Otoparkı,Merkez,"Kirazlıdere Mahallesi, Turgut Özal Caddesi, 05200 Merkez/Amasya",40.66485,35.84709,700,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 5,Amasya Şehirler Arası Otobüs Terminali Otoparkı,Merkez,"Fındıklı, Amasya Otobüs Terminali, 05000 Merkez/Amasya",40.70576,35.80271,160,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
@@ -9,23 +9,23 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 8,Artvin Çoruh Üniversitesi - Şehir Yerleşkesi Otoparkı,Merkez,"Çayağzı Mahallesi, Erzurum Caddesi, 08000 Merkez/Artvin",41.18563,41.83146,520,acik,universite,0,10,15,20,30,250,07:00,22:00,acik,tahmini
 8,Artvin Otogarı Otoparkı,Merkez,"Milletbağı, Erzurum Caddesi, 08000 Merkez/Artvin",41.17784,41.84354,100,acik,otogar_havalimani,15,30,40,60,100,1000,00:00,24:00,acik,tahmini
 8,Artvin Belediyesi Otoparkı,Merkez,"Çarşı Mahallesi, Miralay Şükrü Bey Caddesi, 08000 Merkez/Artvin",41.18206,41.82133,90,acik,is_merkezi,30,25,35,50,75,750,08:00,18:00,kapali,tahmini
-14,AİBÜ İzzet Baysal Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Alpağut Mahallesi, Devlet Hastanesi İçyolu, 14300 Merkez/Bolu",40.74876,31.56567,570,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+14,AİBÜ İzzet Baysal Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Alpağut Mahallesi, Devlet Hastanesi İçyolu, 14300 Merkez/Bolu",40.74876,31.56567,570,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 14,Bolu Katlı Otoparkı,Merkez,"Büyükcami Mahallesi, Katlı Otopark, 14500 Merkez/Bolu",40.73346,31.60811,310,kapali,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 14,Abant İzzet Baysal Üniversitesi Şehir Yerleşkesi Otoparkı,Merkez,"Kültür Mahallesi, İstanbul-Ankara yolu, 14100 Merkez/Bolu",40.73927,31.60256,660,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 14,Bolu Şehirlerarası Otobüs Terminali Otoparkı,Merkez,"Paşaköy Mahallesi, Bolu Şehirlerarası Otobüs Terminali, 14300 Merkez/Bolu",40.73421,31.56872,160,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 14,İzzet Baysal Kadın Doğum Hastanesi Otoparkı,Merkez,"Karamanlı Mahallesi, Hastane Caddesi, 14100 Merkez/Bolu",40.73306,31.60086,340,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 14,Boluspor Katlı Otoparkı,Merkez,"Tabaklar Mahallesi, İzzet Baysal Caddesi, 14100 Merkez/Bolu",40.73158,31.60449,370,kapali,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
-19,Hitit Üniversitesi Çorum Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Yeniyol Mahallesi, Gazi Caddesi, 19000 Merkez/Çorum",40.55668,34.97161,690,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+19,Hitit Üniversitesi Çorum Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Yeniyol Mahallesi, Gazi Caddesi, 19000 Merkez/Çorum",40.55668,34.97161,690,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 19,Çorum Hitit Üniversitesi Otoparkı,Merkez,"Üçtutlar Mahallesi, Çorum-Samsun yolu, 19030 Merkez/Çorum",40.57192,34.98154,550,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 19,Çorum Şehirler Arası Otobüs Terminali Otoparkı,Merkez,"Çepni Mahallesi, Fen Lisesi Cd., 19040 Merkez/Çorum",40.53777,34.92465,110,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 19,Çorum Belediyesi Otoparkı,Merkez,"Yeniyol Mahallesi, Gazi Caddesi, 19000 Merkez/Çorum",40.54992,34.95459,100,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-19,Hitit Üniversitesi Erol Olçok Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Çepni Mahallesi, İnönü Caddesi, 19100 Merkez/Çorum",40.53302,34.92650,480,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+19,Hitit Üniversitesi Erol Olçok Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Çepni Mahallesi, İnönü Caddesi, 19100 Merkez/Çorum",40.53302,34.92650,480,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 19,Çorum Adliyesi Otoparkı,Merkez,"Ulukavak Mahallesi, Fatih Caddesi, 19040 Merkez/Çorum",40.55651,34.95508,110,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-28,Giresun Kadın Doğum ve Çocuk Hastalıkları Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Çıtlakkale, Atatürk Blv., 28200 Merkez/Giresun",40.91028,38.34931,360,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+28,Giresun Kadın Doğum ve Çocuk Hastalıkları Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Çıtlakkale, Atatürk Blv., 28200 Merkez/Giresun",40.91028,38.34931,360,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 28,Giresun Üniversitesi Nizamiye Yerleşkesi Otoparkı,Merkez,"Nizamiye Mahallesi, Yüzbaşısuyu Caddesi, 28100 Merkez/Giresun",40.91356,38.38918,520,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 28,Bulancak Otogarı Otoparkı,Bulancak,"İsmet Paşa, Fatih Caddesi, 28302 Bulancak/Giresun",40.93913,38.23578,160,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 28,Bulancak Belediyesi Otoparkı,Bulancak,"Bulancak Mah., Şemsettin Caddesi, 28302 Bulancak/Giresun",40.93785,38.23169,100,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-28,Giresun Üniversitesi Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Küçükköy, Eren Sokak, 28100 Merkez/Giresun",40.89807,38.43805,650,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+28,Giresun Üniversitesi Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"Küçükköy, Eren Sokak, 28100 Merkez/Giresun",40.89807,38.43805,650,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 28,Espiye Adliyesi Otoparkı,Espiye,"Doğancı, Trabzon-Giresun yolu, 28600 Espiye/Giresun",40.96129,38.73923,120,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
 29,Gümüşhane Devlet Hastanesi Otoparkı,Merkez,"Eskibağlar Mahallesi, 550 Basamaklı Merdiven, 29000 Merkez/Gümüşhane",40.44249,39.49838,200,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 29,Gümüşhane Üniversitesi Otoparkı,Merkez,"Bağlarbaşı Mahallesi, 330 Basamaklı Merdiven, 29000 Merkez/Gümüşhane",40.43829,39.51677,500,acik,universite,0,10,15,20,30,250,07:00,22:00,acik,tahmini
@@ -49,7 +49,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 52,Gürgentepe Devlet Hastanesi Otoparkı,Gürgentepe,"Göller Mahallesi, D855, 52610 Gürgentepe/Ordu",40.78747,37.60296,190,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 52,Ordu Büyükşehir Belediyesi Durugöl Yerleşkesi Otoparkı,Altınordu,"Durugöl Mahallesi, Fazıl Sözer Cadde, 52200 Altınordu/Ordu",40.97640,37.92151,140,acik,is_merkezi,30,50,70,100,150,1500,08:00,18:00,kapali,tahmini
 52,Fatsa Devlet Hastanesi Otoparkı,Fatsa,"Evkaf Mahallesi, Arslan Aydınlık Cd., 52400 Fatsa/Ordu",41.03652,37.47934,350,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
-53,Recep Tayyip Erdoğan Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"İslampaşa Mahallesi, Menderes Bulvarı , 53020 Merkez/Rize",41.03741,40.57113,620,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+53,Recep Tayyip Erdoğan Eğitim ve Araştırma Hastanesi Otoparkı,Merkez,"İslampaşa Mahallesi, Menderes Bulvarı , 53020 Merkez/Rize",41.03741,40.57113,620,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 53,Recep Tayyip Erdoğan Üniversitesi Zihni Derin Yerleşkesi Otoparkı,Merkez,"Fener Mahallesi, Atatürk Caddesi, 53020 Merkez/Rize",41.03740,40.49315,400,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 53,Rize Otogar Otoparkı,Merkez,"Reşadiye Mahallesi, Cumhuriyet Caddesi, 53020 Merkez/Rize",41.03234,40.51122,130,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 53,Rize-Artvin Havalimanı Otoparkı,Pazar,"İkiztepe, Havaalanı Caddesi, 53300 Pazar/Rize",41.17933,40.85024,380,acik,otogar_havalimani,15,55,70,105,175,2100,00:00,24:00,acik,tahmini
@@ -64,7 +64,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 55,OMÜ Tıp Fakültesi Sağlık Merkezi Otoparkı,İlkadım,"Kale Mahallesi, İstiklal Caddesi, 55030 İlkadım/Samsun",41.28951,36.33101,200,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 55,Abdullahpaşa Meydanı Otoparkı,Çarşamba,"Sarıcalı Mahallesi, Sera Sokak, 55500 Çarşamba/Samsun",41.19758,36.72302,190,acik,carsi,15,80,110,170,250,2500,07:00,23:00,acik,tahmini
 55,Samsun Büyükşehir Belediyesi Otoparkı,İlkadım,"Liman Mahallesi, Bafra Caddesi, 55030 İlkadım/Samsun",41.30528,36.33148,100,acik,is_merkezi,30,50,70,100,150,1500,08:00,18:00,kapali,tahmini
-55,Samsun Eğitim ve Araştırma Hastanesi Kadın Doğum ve Çocuk Hastalıkları Ek Hizmet Binası Otoparkı,İlkadım,"Adalet Mahallesi, Lise Caddesi, 55070 İlkadım/Samsun",41.27753,36.33584,440,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
+55,Samsun Eğitim ve Araştırma Hastanesi Kadın Doğum ve Çocuk Hastalıkları Ek Hizmet Binası Otoparkı,İlkadım,"Adalet Mahallesi, Lise Caddesi, 55070 İlkadım/Samsun",41.27753,36.33584,200,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 55,Samsun Üniversitesi Otoparkı,19 Mayıs,"İstiklal Mahallesi, Yaprak Sokak, 55060 19 Mayıs/Samsun",41.51587,36.11216,610,acik,universite,0,20,30,40,60,500,07:00,22:00,acik,tahmini
 55,Samsun Eğitim ve Araştırma Hastanesi Atakum Polikliniği Otoparkı,Atakum,"Mimarsinan Mahallesi, 178. Sokak, 55060 Atakum/Samsun",41.32731,36.27537,200,acik,hastane,30,30,40,50,70,800,00:00,24:00,acik,tahmini
 57,Sinop Atatürk Devlet Hastanesi Ek Hizmet Binası Otoparkı,Merkez,"Yeni Mahallesi, Okulak Sk., 57000 Merkez/Sinop",42.02311,35.15710,170,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
@@ -93,7 +93,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 67,Zonguldak Katlı Otoparkı,Merkez,"On Temmuz Mahallesi, Belediye Bulvarı, 67030 Merkez/Zonguldak",41.45025,31.78977,310,kapali,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 67,Zonguldak Otogarı Otoparkı,Merkez,"Bahçelievler Mahallesi, Mehtap Sokak, 67100 Merkez/Zonguldak",41.45317,31.77724,140,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 67,Kdz. Ereğli Adalet Sarayı Otoparkı,Ereğli,"Süleymanlar Mahallesi, Hastane Caddesi, 67300 Ereğli/Zonguldak",41.29146,31.40753,90,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-67,Zonguldak Bülent Ecevit Üniversitesi Tıp Fakültesi Hastanesi Otoparkı,Kozlu,"Esenköy, Acil Servis Yolu, 67600 Kozlu/Zonguldak",41.41501,31.70438,650,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+67,Zonguldak Bülent Ecevit Üniversitesi Tıp Fakültesi Hastanesi Otoparkı,Kozlu,"Esenköy, Acil Servis Yolu, 67600 Kozlu/Zonguldak",41.41501,31.70438,650,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 67,Zonguldak Bülent Ecevit Üniversitesi Çaycuma Kampüsü Otoparkı,Çaycuma,"Kayıkçılar, Zonguldak - Çaycuma Yolu, 67900 Çaycuma/Zonguldak",41.38500,32.08683,660,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 69,Bayburt Devlet Hastanesi Otoparkı,Merkez,"Şingah, Bayburt - Erzurum Yolu, 69000 Merkez/Bayburt",40.25916,40.20978,140,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 69,Bayburt Üniversitesi Dede Korkut Kampüsü Otoparkı,Merkez,"Zahit, Muteber Sokak, 69000 Merkez/Bayburt",40.25056,40.23058,520,acik,universite,0,10,15,20,30,250,07:00,22:00,acik,tahmini
@@ -109,7 +109,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 78,Safranbolu Belediyesi Otoparkı,Safranbolu,"5000 Evler Bahçelievler Mahallesi, 78-04, 78020 Safranbolu/Karabük",41.24961,32.68258,90,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
 78,Eskipazar Devlet Hastanesi Otoparkı,Eskipazar,"Mermer Mah., Alpaslan Türkeş Bulvarı, Eskipazar/Karabük",40.96138,32.55016,150,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 78,Eskipazar Belediyesi Otoparkı,Eskipazar,"Merkez Mahallesi, Bahçelievler Caddesi, Eskipazar/Karabük",40.94246,32.53112,90,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-81,Düzce Üniversitesi Tıp Fakültesi Hastanesi Otoparkı,Merkez,"Şehit Murat Demir, Kampüs İçi Yollar, 81110 Merkez/Düzce",40.90400,31.17538,620,acik,hastane,30,20,30,35,50,560,00:00,24:00,acik,tahmini
+81,Düzce Üniversitesi Tıp Fakültesi Hastanesi Otoparkı,Merkez,"Şehit Murat Demir, Kampüs İçi Yollar, 81110 Merkez/Düzce",40.90400,31.17538,620,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 81,Hacı Bayramzade Kapalı Otoparkı,Merkez,"Şerefiye Mahallesi, Necatibey Sokak, 81000 Merkez/Düzce",40.84126,31.16132,410,kapali,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 81,Düzce Üniversitesi Konuralp Yerleşkesi Otoparkı,Merkez,"Orhangazi, Düzce Üniversitesi, 81110 Merkez/Düzce",40.90477,31.18029,530,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 81,Düzce Belediyesi Şehirlerarası Otobüs Terminali Otoparkı,Merkez,"Darıcı, Otogar içi yollar, 81000 Merkez/Düzce",40.82822,31.16781,150,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
