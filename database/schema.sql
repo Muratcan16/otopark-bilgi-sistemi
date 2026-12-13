@@ -1,0 +1,171 @@
+-- =============================================================================
+-- Otopark Bilgi Sistemi - PostgreSQL şeması
+-- Dosya: database/schema.sql      Sorumlu: Veritabanı ekibi (İrfan, Berk)
+--
+-- Çalıştırma: pgAdmin -> otopark veritabanı -> Query Tool -> bu dosya -> F5
+-- Tekrar çalıştırılabilir: var olan tabloları ve verileri SİLMEZ.
+--
+-- Backend'in okuduğu alanlar (değiştirmeden önce backend'e haber verin):
+--   otoparklar.*  (CSV sütunlarıyla aynı adlar)
+--   otoparklar.dolu_sayisi, otoparklar.son_guncelleme   -> canlı doluluk
+--   otoparklar.id  -> plaka x 1000 + sıra (ör. 16001); sitedeki favoriler bu numarayı kullanır
+-- =============================================================================
+
+BEGIN;
+
+-- -----------------------------------------------------------------------------
+-- 1) BÖLGELER (7 coğrafi bölge)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bolgeler (
+    id  SMALLINT PRIMARY KEY,
+    ad  TEXT NOT NULL UNIQUE
+);
+
+INSERT INTO bolgeler (id, ad) VALUES
+    (1, 'Marmara'), (2, 'Ege'), (3, 'Akdeniz'), (4, 'İç Anadolu'),
+    (5, 'Karadeniz'), (6, 'Doğu Anadolu'), (7, 'Güneydoğu Anadolu')
+ON CONFLICT (id) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 2) ŞEHİRLER (81 il; plaka kodu = birincil anahtar)
+--    veri_kaynagi: 'api' = belediye API'si, 'simulasyon' = bizim ürettiğimiz veri
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sehirler (
+    plaka         SMALLINT PRIMARY KEY CHECK (plaka BETWEEN 1 AND 81),
+    ad            TEXT NOT NULL UNIQUE,
+    bolge_id      SMALLINT NOT NULL REFERENCES bolgeler(id),
+    veri_kaynagi  TEXT NOT NULL DEFAULT 'simulasyon' CHECK (veri_kaynagi IN ('api', 'simulasyon'))
+);
+
+INSERT INTO sehirler (plaka, ad, bolge_id, veri_kaynagi) VALUES
+    ( 1,'Adana',3,'simulasyon'), ( 2,'Adıyaman',7,'simulasyon'), ( 3,'Afyonkarahisar',2,'simulasyon'),
+    ( 4,'Ağrı',6,'simulasyon'), ( 5,'Amasya',5,'simulasyon'), ( 6,'Ankara',4,'simulasyon'),
+    ( 7,'Antalya',3,'simulasyon'), ( 8,'Artvin',5,'simulasyon'), ( 9,'Aydın',2,'simulasyon'),
+    (10,'Balıkesir',1,'simulasyon'), (11,'Bilecik',1,'simulasyon'), (12,'Bingöl',6,'simulasyon'),
+    (13,'Bitlis',6,'simulasyon'), (14,'Bolu',5,'simulasyon'), (15,'Burdur',3,'simulasyon'),
+    (16,'Bursa',1,'simulasyon'), (17,'Çanakkale',1,'simulasyon'), (18,'Çankırı',4,'simulasyon'),
+    (19,'Çorum',5,'simulasyon'), (20,'Denizli',2,'simulasyon'), (21,'Diyarbakır',7,'simulasyon'),
+    (22,'Edirne',1,'simulasyon'), (23,'Elazığ',6,'simulasyon'), (24,'Erzincan',6,'simulasyon'),
+    (25,'Erzurum',6,'simulasyon'), (26,'Eskişehir',4,'simulasyon'),
+    (27,'Gaziantep',7,'simulasyon'),  -- API bozuk; düzelince 'api' yapılabilir
+    (28,'Giresun',5,'simulasyon'), (29,'Gümüşhane',5,'simulasyon'), (30,'Hakkari',6,'simulasyon'),
+    (31,'Hatay',3,'simulasyon'), (32,'Isparta',3,'simulasyon'), (33,'Mersin',3,'simulasyon'),
+    (34,'İstanbul',1,'api'), (35,'İzmir',2,'api'),
+    (36,'Kars',6,'simulasyon'), (37,'Kastamonu',5,'simulasyon'), (38,'Kayseri',4,'simulasyon'),
+    (39,'Kırklareli',1,'simulasyon'), (40,'Kırşehir',4,'simulasyon'), (41,'Kocaeli',1,'simulasyon'),
+    (42,'Konya',4,'simulasyon'), (43,'Kütahya',2,'simulasyon'), (44,'Malatya',6,'simulasyon'),
+    (45,'Manisa',2,'simulasyon'), (46,'Kahramanmaraş',3,'simulasyon'), (47,'Mardin',7,'simulasyon'),
+    (48,'Muğla',2,'simulasyon'), (49,'Muş',6,'simulasyon'), (50,'Nevşehir',4,'simulasyon'),
+    (51,'Niğde',4,'simulasyon'), (52,'Ordu',5,'simulasyon'), (53,'Rize',5,'simulasyon'),
+    (54,'Sakarya',1,'simulasyon'), (55,'Samsun',5,'simulasyon'), (56,'Siirt',7,'simulasyon'),
+    (57,'Sinop',5,'simulasyon'), (58,'Sivas',4,'simulasyon'), (59,'Tekirdağ',1,'simulasyon'),
+    (60,'Tokat',5,'simulasyon'), (61,'Trabzon',5,'simulasyon'), (62,'Tunceli',6,'simulasyon'),
+    (63,'Şanlıurfa',7,'simulasyon'), (64,'Uşak',2,'simulasyon'), (65,'Van',6,'simulasyon'),
+    (66,'Yozgat',4,'simulasyon'), (67,'Zonguldak',5,'simulasyon'), (68,'Aksaray',4,'simulasyon'),
+    (69,'Bayburt',5,'simulasyon'), (70,'Karaman',4,'simulasyon'), (71,'Kırıkkale',4,'simulasyon'),
+    (72,'Batman',7,'simulasyon'), (73,'Şırnak',7,'simulasyon'), (74,'Bartın',5,'simulasyon'),
+    (75,'Ardahan',6,'simulasyon'), (76,'Iğdır',6,'simulasyon'), (77,'Yalova',1,'simulasyon'),
+    (78,'Karabük',5,'simulasyon'), (79,'Kilis',7,'simulasyon'), (80,'Osmaniye',3,'simulasyon'),
+    (81,'Düzce',5,'simulasyon')
+ON CONFLICT (plaka) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 3) OTOPARKLAR
+--    Sütun adları CSV ile aynıdır (CSV'deki "plaka" -> burada "sehir_id").
+--    id: plaka x 1000 + sıra (ör. Bursa'nın 1. otoparkı = 16001). Yükleme script'i verir,
+--        bir kez verilen numara değişmez (aynı il + aynı ad = aynı otopark).
+--    kaynak/dis_id: API'den gelen otoparklar için (İSPARK, İzmir). Simülasyonda boş kalır.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS otoparklar (
+    id               INTEGER PRIMARY KEY,
+    sehir_id         SMALLINT NOT NULL REFERENCES sehirler(plaka),
+    ad               TEXT NOT NULL,
+    ilce             TEXT,
+    adres            TEXT,
+    enlem            DOUBLE PRECISION NOT NULL CHECK (enlem  BETWEEN 35.5 AND 42.5),
+    boylam           DOUBLE PRECISION NOT NULL CHECK (boylam BETWEEN 25.5 AND 45.0),
+    kapasite         INTEGER NOT NULL CHECK (kapasite > 0),
+    tur              TEXT CHECK (tur IN ('acik', 'kapali', 'yol_ustu')),
+    profil           TEXT CHECK (profil IN ('hastane', 'carsi', 'is_merkezi', 'universite', 'otogar_havalimani', 'konut')),
+
+    -- Tarife (TL, tam sayı). Ücretsiz otoparkta hepsi 0.
+    ucretsiz_dakika  SMALLINT NOT NULL DEFAULT 0 CHECK (ucretsiz_dakika >= 0),
+    ucret_1saat      INTEGER CHECK (ucret_1saat   >= 0),
+    ucret_2saat      INTEGER CHECK (ucret_2saat   >= 0),
+    ucret_4saat      INTEGER CHECK (ucret_4saat   >= 0),
+    ucret_gunluk     INTEGER CHECK (ucret_gunluk  >= 0),
+    abonman_aylik    INTEGER CHECK (abonman_aylik >= 0),
+    tarife_kaynagi   TEXT CHECK (tarife_kaynagi IN ('gercek', 'tahmini')),
+
+    -- Çalışma saatleri "SS:DD" metni olarak tutulur (24 saat açık = 00:00-24:00).
+    -- TIME tipi kullanılmadı: Python 24:00'ı saat olarak tanımıyor, backend metin karşılaştırıyor.
+    acilis_saati     TEXT CHECK (acilis_saati  ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+    kapanis_saati    TEXT CHECK (kapanis_saati ~ '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'),
+    hafta_sonu       TEXT CHECK (hafta_sonu IN ('acik', 'kapali')),
+
+    -- Verinin kaynağı
+    kaynak           TEXT NOT NULL DEFAULT 'simulasyon' CHECK (kaynak IN ('simulasyon', 'ispark', 'izmir')),
+    dis_id           TEXT,
+
+    -- Canlı veri (backend bu ikisini okur)
+    dolu_sayisi      INTEGER NOT NULL DEFAULT 0,
+    son_guncelleme   TIMESTAMPTZ NOT NULL DEFAULT now(),
+
+    CONSTRAINT otopark_numarasi_ile_uyumlu CHECK (id / 1000 = sehir_id),
+    CONSTRAINT dolu_sayisi_kapasiteyi_gecemez CHECK (dolu_sayisi BETWEEN 0 AND kapasite),
+    CONSTRAINT ayni_ilde_ayni_ad_olmaz UNIQUE (sehir_id, ad),
+    CONSTRAINT api_kaydi_tekil UNIQUE (kaynak, dis_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_otoparklar_sehir ON otoparklar (sehir_id);
+
+-- -----------------------------------------------------------------------------
+-- 4) ARAÇ HAREKETLERİ (5 dakikalık özet)
+--    Her otopark için her 5 dakikada bir satır: o aralıkta kaç araç girdi, kaç araç çıktı.
+--    Her aracı ayrı satır yazmak günde 1-2 milyon satır eder; özet ~10 kat daha azdır.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS arac_hareketleri (
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    otopark_id    INTEGER NOT NULL REFERENCES otoparklar(id) ON DELETE CASCADE,
+    zaman         TIMESTAMPTZ NOT NULL,                       -- 5 dakikalık aralığın sonu
+    giris_sayisi  INTEGER NOT NULL DEFAULT 0 CHECK (giris_sayisi >= 0),
+    cikis_sayisi  INTEGER NOT NULL DEFAULT 0 CHECK (cikis_sayisi >= 0),
+    CONSTRAINT ayni_aralik_iki_kez_yazilmaz UNIQUE (otopark_id, zaman)
+);
+
+-- -----------------------------------------------------------------------------
+-- 5) OTOMATİK DOLULUK GÜNCELLEMESİ
+--    arac_hareketleri'ne satır eklenince otoparklar.dolu_sayisi ve son_guncelleme
+--    kendiliğinden güncellenir. Simülasyon sadece arac_hareketleri'ne yazar.
+--    Kapasiteyi aşan ya da eksiye düşen bir kayıt hata verir ve eklenmez.
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION doluluk_guncelle() RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE otoparklar
+       SET dolu_sayisi    = dolu_sayisi + NEW.giris_sayisi - NEW.cikis_sayisi,
+           son_guncelleme = NEW.zaman
+     WHERE id = NEW.otopark_id;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_doluluk_guncelle ON arac_hareketleri;
+CREATE TRIGGER trg_doluluk_guncelle
+    AFTER INSERT ON arac_hareketleri
+    FOR EACH ROW EXECUTE FUNCTION doluluk_guncelle();
+
+-- -----------------------------------------------------------------------------
+-- 6) HAZIR GÖRÜNÜM: doluluk oranı ve il/bölge adıyla birlikte otoparklar
+--    Backend isterse doğrudan bunu okuyabilir:  SELECT * FROM otopark_durumu;
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW otopark_durumu AS
+SELECT o.*,
+       s.ad AS il,
+       b.id AS bolge_id,
+       b.ad AS bolge,
+       ROUND(o.dolu_sayisi * 100.0 / o.kapasite, 1) AS doluluk_orani
+  FROM otoparklar o
+  JOIN sehirler s ON s.plaka = o.sehir_id
+  JOIN bolgeler b ON b.id = s.bolge_id;
+
+COMMIT;
