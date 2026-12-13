@@ -159,7 +159,10 @@ OZEL = re.compile(
     # Vakıf (özel) üniversiteler ve hastaneleri
     r"Avrasya|Başkent|Atılım|Çankaya Üniversitesi|TOBB|Ufuk|TED Üniversitesi|Ostim|Medipol|Ankara Bilim|"
     r"Yüksek İhtisas Üniversitesi|KTO|Karatay Üniversitesi|Gıda ve Tarım|Nuh Naci|Kalyoncu|SANKO|Bilkent Üniversitesi", re.I)
-KARISIK_OTOPARK = re.compile(r"AVM|Hastane|Otel|Hotel|Migros|BİM|A101|Şok|Personel|Site|Apartman|Market|Cami", re.I)
+KARISIK_OTOPARK = re.compile(
+    r"AVM|Hastane|Otel|Hotel|Migros|BİM|A101|Şok|Personel|Site|Apartman|Market|Cami|"
+    r"Kebap|Restoran|Lokanta|Kafe|Cafe|City|Center|Outlet|Forum|Havaliman|Havaalan|Otogar|Terminal|"
+    r"Jandarma|Askeri|Komutanlığı|Emniyet", re.I)
 
 
 # ---------------------------------------------------------------------------
@@ -495,8 +498,9 @@ def il_icin_sec(plaka):
             if not gruplar.get(grup) or sayac.get(grup, 0) >= GRUP_SINIRI.get(grup, 99):
                 continue
             aday = gruplar[grup].pop(0)
-            # Aynı yere çok yakın (150 m) başka bir otopark seçildiyse atla
-            if any(mesafe_km((aday["enlem"], aday["boylam"]), (s["enlem"], s["boylam"])) < 0.15 for s in secilen):
+            # Aynı yere çok yakın başka bir otopark seçildiyse atla (aynı türse 300 m, farklıysa 150 m)
+            if any(mesafe_km((aday["enlem"], aday["boylam"]), (s["enlem"], s["boylam"]))
+                   < (0.3 if s["profil"] == aday["profil"] else 0.15) for s in secilen):
                 continue
             secilen.append(aday)
             sayac[grup] = sayac.get(grup, 0) + 1
