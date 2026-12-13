@@ -2,30 +2,117 @@
 
 Sorumlu: İrfan, Berk
 
-PostgreSQL şema dosyaları (`.sql`), otopark listeleri (seed) ve **canlı araç giriş/çıkış verisinin üretilmesi**.
+PostgreSQL şeması, otopark listeleri (seed) ve canlı araç giriş/çıkış verisi.
 
-## Taslak tablolar
+## Durum
 
-- **bolgeler**: id, ad
-- **sehirler**: plaka (id), ad, bolge_id, veri_kaynagi (`api` / `simulasyon`)
-- **otoparklar**: id, sehir_id, ad, ilce, adres, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika,
-  ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi,
-  acilis_saati, kapanis_saati, hafta_sonu,
-  **dolu_sayisi, son_guncelleme** (canlı veri — backend bu ikisini okur)
-- **arac_hareketleri**: id, otopark_id, tip (`giris` / `cikis`), zaman
+| İş | Sorumlu | Durum |
+|----|---------|-------|
+| 7 bölgenin otopark listesi (CSV) | Herkes | ✅ 572 otopark, 79 il (İstanbul ve İzmir API'den gelecek) |
+| `schema.sql`: tablolar | İrfan | ✅ |
+| `yukle.sql`: CSV'leri veritabanına yükleme | İrfan | ✅ |
+| Simülasyon: canlı araç giriş/çıkış verisi | Berk | Yapılacak |
+
+## Kurulum (her bilgisayarda bir kez)
+
+Python gerekmez, sadece PostgreSQL ve pgAdmin.
+
+1. **PostgreSQL'i kurun:** postgresql.org/download/windows adresinden. pgAdmin kurulumla birlikte gelir.
+   Kurulumda belirlediğiniz şifreyi not alın.
+2. **Veritabanını açın:** pgAdmin → Servers → PostgreSQL → **Databases**'e sağ tık → Create → Database → ad: `otopark` → Save
+3. **Tabloları kurun:** `otopark`'a sağ tık → **Query Tool** → klasör simgesi (Open File) → `database/schema.sql` → **F5**
+4. **Otoparkları yükleyin:** aynı şekilde `database/yukle.sql` → **F5**
+5. **Kontrol:** En altta 7 bölgelik bir tablo çıkmalı, toplam 572 otopark.
+
+`git pull` sonrası CSV'ler değiştiyse sadece 4. adımı tekrarlayın. İki dosya da tekrar çalıştırılabilir:
+var olan veriyi silmez, otopark numaralarını değiştirmez.
+
+Python'dan bağlanmak için `.env` dosyasına (GitHub'a gitmez):
+
+```
+DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
+```
+
+## Tablolar
+
+| Tablo | Ne tutar | Satır |
+|-------|----------|-------|
+| `bolgeler` | 7 coğrafi bölge | 7 |
+| `sehirler` | 81 il. `plaka` birincil anahtar; `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` | 81 |
+| `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) | 572 |
+| `arac_hareketleri` | 5 dakikalık giriş/çıkış özeti (simülasyon yazar) | büyür |
+| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani` + il ve bölge adı | — |
+
+### `otoparklar` için kurallar
+
+- **`id` = plaka × 1000 + sıra** (ör. Bursa'nın ilk otoparkı `16001`). Backend ve sitedeki favoriler bu numarayı kullanır.
+  Numara bir kez verilir ve değişmez: aynı il + aynı ad = aynı otopark. Bir otoparkın adını değiştirirseniz yeni numara alır.
+- **Canlı veri:** `dolu_sayisi` ve `son_guncelleme`. Backend bu ikisini okur. Elle değil, `arac_hareketleri` üzerinden güncellenir.
+- **Saatler** `"SS:DD"` metni olarak tutulur; 24 saat açık = `00:00`–`24:00`.
+- **`kaynak` / `dis_id`:** API'den gelen otoparklar için (`ispark`, `izmir`). Simülasyon otoparklarında `kaynak = 'simulasyon'`, `dis_id` boş.
+- Veritabanı kuralları: doluluk 0 ile kapasite arasında olmalı, aynı ilde aynı ad iki kez olamaz, `id` ile `sehir_id` uyumlu olmalı.
+
+## Canlı veri (simülasyon için)
+
+Simülasyon **sadece `arac_hareketleri` tablosuna yazar.** Her otopark için her 5 dakikada bir satır:
+o aralıkta kaç araç girdi, kaç araç çıktı. `otoparklar.dolu_sayisi` ve `son_guncelleme`
+veritabanındaki tetikleyici sayesinde kendiliğinden güncellenir.
+
+```sql
+INSERT INTO arac_hareketleri (otopark_id, zaman, giris_sayisi, cikis_sayisi)
+VALUES (61001, '2026-12-14 09:05+03', 12, 4);
+-- 61001'in dolu_sayisi 8 artar, son_guncelleme 09:05 olur
+```
+
+- Doluluğu kapasitenin üstüne ya da sıfırın altına düşürecek bir satır **hata verir ve eklenmez**.
+  Simülasyon önce mevcut `dolu_sayisi`'na bakmalı.
+- Aynı otopark ve aynı `zaman` için ikinci satır eklenemez.
+- Araçların ne zaman gelip ne kadar kalacağını `profil` belirler (bkz. [veri üretim rehberi](../docs/veri-uretim-rehberi.md#profiller)).
+- Kapalı saatlerde (`acilis_saati`/`kapanis_saati`, `hafta_sonu`) giriş üretilmemeli; kapanışa kadar otopark boşalmalı.
+- Neden her araç ayrı satır değil: ~570 otopark için günde 1–2 milyon satır ederdi. 5 dakikalık özet
+  günde ~165 bin satır eder ve geçmiş grafiği yine çizilebilir.
+
+## Backend için
+
+Doluluk oranı, il ve bölge adıyla birlikte tek sorgu:
+
+```sql
+SELECT * FROM otopark_durumu WHERE sehir_id = 16;
+```
+
+Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
+
+## Dosyalar
+
+| Dosya | Ne işe yarar |
+|-------|--------------|
+| `schema.sql` | Tabloları kurar |
+| `yukle.sql` | 572 otoparkı yükler. **Elle değiştirmeyin**, aşağıdaki script üretir |
+| `seed/*.csv` | Bölgelerin otopark listeleri. Format: [veri üretim rehberi](../docs/veri-uretim-rehberi.md) |
+| `araclar/bolge_olustur.py` | Bir bölgenin CSV'sini OpenStreetMap'ten üretir: `python database/araclar/bolge_olustur.py karadeniz` |
+| `araclar/yukle_sql_olustur.py` | CSV'lerden `yukle.sql` üretir: `python database/araclar/yukle_sql_olustur.py` |
+
+**Bir CSV'yi değiştirdiyseniz:** `yukle_sql_olustur.py`'yi çalıştırın, sonra `yukle.sql`'i pgAdmin'de F5 ile çalıştırın
+ve ikisini birlikte commit'leyin.
 
 ## Seed verileri
 
-`seed/` klasöründe her bölgenin otopark listesi (CSV) bulunur. Format için `docs/veri-uretim-rehberi.md` dosyasına bakın.
+| Dosya | Bölge | İl | Otopark | Hazırlayan |
+|-------|-------|----|---------|------------|
+| `marmara.csv` | Marmara | 10 | 85 | Muratcan |
+| `ege.csv` | Ege | 7 | 60 | Muratcan |
+| `akdeniz.csv` | Akdeniz | 8 | 70 | Tunç |
+| `dogu_anadolu.csv` | Doğu Anadolu | 14 | 81 | Tunç |
+| `karadeniz.csv` | Karadeniz | 18 | 116 | İrfan |
+| `ic_anadolu.csv` | İç Anadolu | 13 | 92 | İrfan (Berk'in yerine) |
+| `guneydogu.csv` | Güneydoğu Anadolu | 9 | 68 | İrfan (Berk'in yerine) |
 
-### Hazır bölgeler
+Konumlar OpenStreetMap'teki gerçek kamu yerlerinden alındı (© OpenStreetMap katkıcıları, ODbL).
+**Kapasiteler ve fiyatlar tahminidir.** İstanbul ve İzmir API'den geleceği için dahil değildir.
+Gaziantep'in API'si bozuk olduğu için şimdilik listede (`guneydogu.csv`).
 
-| Dosya              | Bölge         | İl | Otopark |
-|--------------------|---------------|----|---------|
-| `marmara.csv`      | Marmara       | 10 | 85      |
-| `ege.csv`          | Ege           | 7  | 60      |
-| `akdeniz.csv`      | Akdeniz       | 8  | 70      |
-| `dogu_anadolu.csv` | Doğu Anadolu  | 14 | 81      |
+## Açık konular
 
-Konumlar OpenStreetMap'teki gerçek kamu yerlerinden (hastane, üniversite, otogar, havalimanı, belediye, adliye) alındı.
-**Kapasiteler tahminidir** (otopark türüne göre). İstanbul, İzmir ve Gaziantep API'den geleceği için dahil değildir.
+- **İzmir:** API'de ~80 otoparkın sadece 7'sinde anlık doluluk var. Sadece bu 7'si mi gösterilecek, yoksa kalanlar simüle mi edilecek?
+- **API otoparkları:** İSPARK ve İzmir otoparkları `otoparklar` tablosuna `kaynak = 'ispark'` / `'izmir'` ile girecek. Yazan: backend.
+- **Gaziantep:** API düzelirse `sehirler.veri_kaynagi` `'api'` yapılır, CSV'deki Gaziantep satırları çıkarılır.
