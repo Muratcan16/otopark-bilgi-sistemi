@@ -34,6 +34,8 @@ const el = {
   fMesafe: $("#f-mesafe"), fMesafeNot: $("#f-mesafe-not"), fUcretsiz: $("#f-ucretsiz"),
   fMaxFiyat: $("#f-max-fiyat"), fAcik: $("#f-acik"), fTur: $("#f-tur"), fProfil: $("#f-profil"),
   detay: $("#detay"), detayIcerik: $("#detay-icerik"), perde: $("#perde"),
+  sahne: $(".sahne"), panel: $("#panel"), listeGorunumu: $("#liste-gorunumu"), ustArac: $("#ust-arac"),
+  onizleme: $("#onizleme"),
   favoriDugme: $("#favori-dugme"), favoriSayisi: $("#favori-sayisi"), konumum: $("#konumum"),
 };
 
@@ -171,9 +173,84 @@ function demoDoluluk(o) {
   o.doluluk_orani = oran;
 }
 
+/* ================= Panel ve yüzen öğeler ================= */
+
+const masaustu = () => matchMedia("(min-width: 960px)").matches;
+let panelDurumu = "yarim";          // telefonda: kucuk / yarim / tam
+
+/** Panelin her konumda ekranda görünen yüksekliği (px) */
+function panelYukseklikleri() {
+  const sahneH = el.sahne.clientHeight;
+  const tam = el.panel.offsetHeight;
+  const kucuk = Math.min(tam, $("#tutamac").offsetHeight + $(".liste-baslik").offsetHeight + 2);
+  return { kucuk, yarim: Math.min(tam, Math.max(kucuk, Math.round(sahneH * 0.45))), tam };
+}
+
+/** Panelin görünen yüksekliğini uygular; harita düğmeleri ve önizleme kartı onun üstünde durur */
+function panelYuksekligiUygula(px) {
+  el.sahne.style.setProperty("--panel-gorunen", `${px}px`);
+  el.sahne.style.setProperty("--panel-gorunen-px", `${px}px`);
+}
+
+function panelAyarla(yeni) {
+  if (masaustu()) { el.sahne.style.removeProperty("--panel-gorunen-px"); el.sahne.dataset.panel = ""; return; }
+  panelDurumu = yeni;
+  el.panel.dataset.durum = yeni;
+  el.sahne.dataset.panel = yeni;
+  panelYuksekligiUygula(panelYukseklikleri()[yeni]);
+}
+
+/** Üstteki arama kutusunun alt kenarı: panel ve harita bunun altından başlar */
+function ustAracOlc() {
+  el.sahne.style.setProperty("--ust-arac-alt", `${el.ustArac.offsetTop + el.ustArac.offsetHeight}px`);
+}
+
+/** Haritayı sığdırırken yüzen paneller için bırakılacak boşluk */
+function haritaBosluklari() {
+  const ust = el.ustArac.offsetTop + el.ustArac.offsetHeight;
+  if (masaustu()) return { solUst: L.point(16 + el.panel.offsetWidth + 16, 16), sagAlt: L.point(16, 16) };
+  return { solUst: L.point(12, ust + 8), sagAlt: L.point(12, panelYukseklikleri()[panelDurumu] + 8) };
+}
+
+/** Telefonda paneli parmakla sürükleme; kısa dokunuş bir sonraki konuma geçirir */
+function panelSuruklemeBagla() {
+  let basY = null, basGorunen = 0, oynadi = false;
+  const tutulacaklar = [$("#tutamac"), $(".liste-baslik")];
+  const bitir = () => {
+    if (basY == null) return;
+    el.panel.classList.remove("surukleniyor");
+    const y = panelYukseklikleri();
+    const simdiki = parseFloat(getComputedStyle(el.sahne).getPropertyValue("--panel-gorunen")) || y[panelDurumu];
+    if (!oynadi) panelAyarla(panelDurumu === "kucuk" ? "yarim" : panelDurumu === "yarim" ? "tam" : "yarim");
+    else panelAyarla(Object.entries(y).sort((a, b) => Math.abs(a[1] - simdiki) - Math.abs(b[1] - simdiki))[0][0]);
+    basY = null;
+  };
+  for (const t of tutulacaklar) {
+    t.addEventListener("pointerdown", (e) => {
+      if (masaustu() || e.target.closest("select, button, input, a")) return;
+      basY = e.clientY; basGorunen = panelYukseklikleri()[panelDurumu]; oynadi = false;
+      el.panel.classList.add("surukleniyor");
+      t.setPointerCapture(e.pointerId);
+    });
+    t.addEventListener("pointermove", (e) => {
+      if (basY == null) return;
+      const fark = basY - e.clientY;
+      if (Math.abs(fark) > 6) oynadi = true;
+      const y = panelYukseklikleri();
+      panelYuksekligiUygula(Math.max(y.kucuk, Math.min(y.tam, basGorunen + fark)));
+    });
+    t.addEventListener("pointerup", bitir);
+    t.addEventListener("pointercancel", bitir);
+  }
+  $("#tutamac").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); panelAyarla(panelDurumu === "tam" ? "yarim" : "tam"); }
+  });
+}
+
 /* ================= Harita ================= */
 
-const harita = L.map("harita", { zoomControl: true, attributionControl: true, zoomSnap: 0.25 });
+const harita = L.map("harita", { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
+L.control.zoom({ position: "bottomright" }).addTo(harita);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   // Veri kaynakları (lisans gereği): OpenStreetMap (ODbL), İBB açık veri (CC BY 4.0), İzmir BB açık veri
@@ -203,7 +280,7 @@ function haritaIsaretleriniCiz(otoparklar) {
   for (const o of otoparklar) {
     const m = L.marker([o.enlem, o.boylam], { icon: pinIkonu(o, o.id === durum.seciliId), keyboard: true, title: o.ad, riseOnHover: true })
       .bindTooltip(kacis(o.ad), { direction: "top" })
-      .on("click", () => detayAc(o.id));
+      .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
     m.addTo(katmanlar.isaretler);
     isaretler.set(o.id, m);
   }
@@ -221,7 +298,8 @@ function ilHaritasiniGoster(plaka) {
   const geo = plaka ? durum.sinirlar.get(plaka) : null;
   if (!geo) {
     const liste = gorunenOtoparklar();
-    if (liste.length && durum.favoriGorunumu) harita.fitBounds(L.latLngBounds(liste.map((o) => [o.enlem, o.boylam])).pad(0.2), { maxZoom: 14 });
+    const b = haritaBosluklari();
+    if (liste.length && durum.favoriGorunumu) harita.fitBounds(L.latLngBounds(liste.map((o) => [o.enlem, o.boylam])).pad(0.2), { maxZoom: 14, paddingTopLeft: b.solUst, paddingBottomRight: b.sagAlt });
     else harita.setView([39.0, 35.2], window.innerWidth < 600 ? 5 : 6);
     return;
   }
@@ -237,9 +315,11 @@ function ilHaritasiniGoster(plaka) {
 
   const sinirlar = katmanlar.sinir.getBounds();
   // Animasyonsuz: animasyon sürerken aşağıdaki sınır ayarları yakınlaştırmayı yarıda kesiyordu
-  harita.fitBounds(sinirlar, { padding: [12, 12], animate: false });
-  harita.setMinZoom(harita.getBoundsZoom(sinirlar, false, [12, 12]) - 0.5);
-  harita.setMaxBounds(sinirlar.pad(0.15));
+  const b = haritaBosluklari();
+  harita.fitBounds(sinirlar, { paddingTopLeft: b.solUst, paddingBottomRight: b.sagAlt, animate: false });
+  harita.setMinZoom(harita.getBoundsZoom(sinirlar, false, b.solUst.add(b.sagAlt)) - 0.5);
+  // Sınır, panellerin kapladığı alanı da içersin (yoksa Leaflet ili panelin arkasına geri çeker)
+  harita.setMaxBounds(harita.getBounds().extend(sinirlar).pad(0.15));
 }
 
 function benimKonumumuCiz() {
@@ -389,6 +469,7 @@ function listeyiCiz() {
   el.listeNot.textContent = notlar.join(" · ");
   hizliDugmeleriGuncelle();
   guncellemeYazisi(liste);
+  $("#filtre-sonuc").textContent = t("sonuclariGoster", { n: sayi(liste.length) });
 
   if (!liste.length) {
     let mesaj = t("bosFiltre");
@@ -399,6 +480,48 @@ function listeyiCiz() {
     el.liste.innerHTML = liste.map(kartHTML).join("");
   }
   haritaIsaretleriniCiz(liste);
+}
+
+/* ================= Önizleme (telefonda işarete dokununca) ================= */
+
+function onizlemeGoster(id) {
+  const o = durum.otoparklar.find((x) => x.id === id);
+  if (!o) return;
+  isaretSec(id);
+  const kart = kartHTML(o);
+  // Kart HTML'indeki gövdeyi ve sayıyı kullan, altına iki düğme ekle
+  const gecici = document.createElement("div");
+  gecici.innerHTML = kart;
+  const li = gecici.firstElementChild;
+  el.onizleme.innerHTML = `${li.querySelector(".kart-sayi").outerHTML}${li.querySelector(".kart-govde").outerHTML}
+    <button class="kapat" data-onizleme-kapat aria-label="${t("kapat")}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button>
+    <div class="onizleme-dugmeler">
+      <a class="dugme" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
+      <button class="dugme ikincil" data-onizleme-detay="${o.id}">${t("ayrintilar")}</button>
+    </div>`;
+  el.onizleme.dataset.id = id;
+  el.onizleme.hidden = false;
+  panelAyarla("kucuk");
+}
+
+function onizlemeKapat() {
+  if (el.onizleme.hidden) return;
+  el.onizleme.hidden = true;
+  if (el.detay.hidden) isaretSec(null);
+}
+
+/** Haritada seçili işareti büyütür (null: seçimi kaldırır) */
+function isaretSec(id) {
+  const onceki = durum.seciliId;
+  if (onceki != null && onceki !== id) {
+    const eski = durum.otoparklar.find((x) => x.id === onceki);
+    if (eski) isaretler.get(onceki)?.setIcon(pinIkonu(eski, false));
+  }
+  durum.seciliId = id;
+  if (id != null) {
+    const o = durum.otoparklar.find((x) => x.id === id);
+    if (o) isaretler.get(id)?.setIcon(pinIkonu(o, true));
+  }
 }
 
 /* ================= Detay ================= */
@@ -459,8 +582,10 @@ function detayAc(id) {
       <button class="dugme ikincil" data-favori="${o.id}" aria-pressed="${fav}">${YILDIZ_SVG.replace('width="20" height="20"', 'width="18" height="18"')} ${fav ? t("favoride") : t("favoriButon")}</button>
     </div>`);
 
+  el.onizleme.hidden = true;
+  el.listeGorunumu.hidden = true;
   el.detay.hidden = false;
-  el.perde.hidden = false;
+  if (!masaustu()) panelAyarla("tam");
   if (oncekiId !== id) el.detay.scrollTop = 0;
 
   // Seçili kart ve işaret
@@ -471,17 +596,32 @@ function detayAc(id) {
     if (eski) isaretler.get(oncekiId)?.setIcon(pinIkonu(eski, false));
   }
   isaretler.get(id)?.setIcon(pinIkonu(o, true));
-  if (oncekiId !== id) harita.panTo([o.enlem, o.boylam], { animate: true });
+  if (oncekiId !== id && masaustu()) harita.panTo([o.enlem, o.boylam], { animate: true });
 }
 
 function detayKapat() {
   if (el.detay.hidden) return;
   el.detay.hidden = true;
-  el.perde.hidden = true;
-  const o = durum.otoparklar.find((x) => x.id === durum.seciliId);
-  if (o) isaretler.get(o.id)?.setIcon(pinIkonu(o, false));
+  el.listeGorunumu.hidden = false;
+  isaretSec(null);
   document.querySelectorAll(".kart.secili").forEach((k) => k.classList.remove("secili"));
-  durum.seciliId = null;
+  // "Listeye dön": liste görünsün diye panel en az yarıya açılır
+  if (!masaustu()) panelAyarla("yarim");
+}
+
+/* ================= Filtre penceresi ================= */
+
+function filtreAc() {
+  el.perde.hidden = false;
+  el.filtreler.hidden = false;
+  $("#filtre-kapat").focus({ preventScroll: true });
+}
+
+function filtreKapat() {
+  if (el.filtreler.hidden) return;
+  el.filtreler.hidden = true;
+  el.perde.hidden = true;
+  el.filtreAc.focus({ preventScroll: true });
 }
 
 /* ================= Favoriler ================= */
@@ -622,11 +762,10 @@ function olaylariBagla() {
   // Kullanıcı kendisi seçmediyse cihazın teması değişince site de değişir
   sistemKoyu.addEventListener("change", (e) => { if (!kayitliTema()) temaUygula(e.matches ? "koyu" : "acik"); });
 
-  el.filtreAc.addEventListener("click", () => {
-    const acilacak = el.filtreler.hidden;
-    el.filtreler.hidden = !acilacak;
-    el.filtreAc.setAttribute("aria-expanded", String(acilacak));
-  });
+  el.filtreAc.addEventListener("click", filtreAc);
+  $("#filtre-kapat").addEventListener("click", filtreKapat);
+  $("#filtre-uygula").addEventListener("click", filtreKapat);
+  el.perde.addEventListener("click", filtreKapat);
   el.filtreler.addEventListener("input", listeyiCiz);
 
   // Arama: yazdıkça süzer
@@ -657,17 +796,29 @@ function olaylariBagla() {
   document.addEventListener("click", (e) => {
     const favori = e.target.closest("[data-favori]");
     if (favori) { e.stopPropagation(); favoriDegistir(Number(favori.dataset.favori)); return; }
+    if (e.target.closest("[data-onizleme-kapat]")) { onizlemeKapat(); return; }
+    const detayDugme = e.target.closest("[data-onizleme-detay]");
+    if (detayDugme) { detayAc(Number(detayDugme.dataset.onizlemeDetay)); return; }
+    // Önizleme kartının kendisine dokunmak da ayrıntıları açar (düğmeler/linkler hariç)
+    if (e.target.closest("#onizleme") && !e.target.closest("a, button")) { detayAc(Number(el.onizleme.dataset.id)); return; }
     const kart = e.target.closest(".kart");
     if (kart) detayAc(Number(kart.dataset.id));
   });
+  // Haritanın boş yerine dokununca önizleme kapanır
+  harita.on("click", onizlemeKapat);
   el.liste.addEventListener("keydown", (e) => {
     const kart = e.target.closest(".kart");
     if (kart && (e.key === "Enter" || e.key === " ") && e.target === kart) { e.preventDefault(); detayAc(Number(kart.dataset.id)); }
   });
 
   $("#detay-kapat").addEventListener("click", detayKapat);
-  el.perde.addEventListener("click", detayKapat);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") detayKapat(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!el.filtreler.hidden) filtreKapat();
+    else if (!el.onizleme.hidden) onizlemeKapat();
+    else detayKapat();
+  });
+  panelSuruklemeBagla();
 
   el.konumum.addEventListener("click", () => {
     if (durum.konum) harita.setView([durum.konum.enlem, durum.konum.boylam], Math.max(harita.getZoom(), 14));
@@ -677,7 +828,11 @@ function olaylariBagla() {
   let yenidenBoyut;
   window.addEventListener("resize", () => {
     clearTimeout(yenidenBoyut);
-    yenidenBoyut = setTimeout(() => ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl), 200);
+    yenidenBoyut = setTimeout(() => {
+      ustAracOlc();
+      panelAyarla(panelDurumu);
+      ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl);
+    }, 200);
   });
 
   // Açık/kapalı durumu zamanla değişir: her 5 dakikada veriyi tazele
@@ -719,11 +874,19 @@ async function basla() {
     return;
   }
 
+  ustAracOlc();
+  panelAyarla("yarim");
+  // Arama alanının ya da liste başlığının yüksekliği değişirse (dil, yazı tipi, ekran) panel ona uysun
+  new ResizeObserver(() => { ustAracOlc(); panelAyarla(panelDurumu); }).observe(el.ustArac);
   const il = kayitliIl();
   ilSec(il && durum.sehirler.some((s) => s.plaka === il) ? il : null);
   konumIste();
-  // Yazı tipleri yüklenince sayfa düzeni biraz değişebilir: haritayı bir kez daha sığdır
-  document.fonts?.ready.then(() => ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl));
+  // Yazı tipleri yüklenince ölçüler biraz değişebilir: paneli ve haritayı bir kez daha ayarla
+  document.fonts?.ready.then(() => {
+    ustAracOlc();
+    panelAyarla(panelDurumu);
+    ilHaritasiniGoster(durum.favoriGorunumu ? null : durum.seciliIl);
+  });
 }
 
 basla();
