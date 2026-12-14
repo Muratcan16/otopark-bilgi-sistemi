@@ -126,6 +126,10 @@ function noktaIcinde(boylam, enlem, geometri) {
 
 const ilAdiBul = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.ad ?? "";
 
+/** İstanbul ve İzmir: doluluk belediye API'sinden gelen gerçek veri */
+const canliMi = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.veri_kaynagi === "api";
+const canliRozet = (kucuk = false) => `<span class="canli${kucuk ? " kucuk" : ""}" title="${kacis(t("canliAciklama"))}">${t("canli")}</span>`;
+
 /* ================= Demo doluluk (sadece ?demo ile) ================= */
 
 function demoDoluluk(o) {
@@ -291,7 +295,7 @@ function kartHTML(o) {
   return `<li class="kart${o.id === durum.seciliId ? " secili" : ""}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${renkAdi(r)}">
     <h3 class="kart-ad">${kacis(o.ad)}</h3>
     <div class="kart-uzaklik">${yildizDugmesi(o)}${o._uzaklik != null ? `<b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
-    <div class="kart-yer">${kacis(yer)}</div>
+    <div class="kart-yer">${kacis(yer)}${canliMi(o.plaka) ? ` ${canliRozet(true)}` : ""}</div>
     <div class="kart-durum"><i class="kare ${r === "bekliyor" ? "" : r}" style="background:${RENK_KODU[r]}"></i>${doluluk}</div>
     <div class="kart-alt"><span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatYazi(o)}</span><span>${fiyatYazi(o)}</span></div>
   </li>`;
@@ -305,7 +309,8 @@ function listeyiCiz() {
   el.filtreSayisi.textContent = fs;
 
   const kapsam = durum.favoriGorunumu ? t("ozetFavori") : durum.seciliIl == null ? t("ozetTurkiye") : ilAdiBul(durum.seciliIl);
-  el.ozet.textContent = `${kapsam} · ${t("otoparkSayisi", { n: liste.length })}`;
+  const canli = !durum.favoriGorunumu && durum.seciliIl != null && canliMi(durum.seciliIl);
+  el.ozet.innerHTML = `${kacis(kapsam)} · ${t("otoparkSayisi", { n: liste.length })}${canli ? ` ${canliRozet()}` : ""}`;
   const notlar = [];
   if (fs) notlar.push(t("filtreli"));
   if (el.siralama.value === "uzaklik" && !durum.konum) notlar.push(t("konumGerek"));
@@ -314,7 +319,7 @@ function listeyiCiz() {
   if (!liste.length) {
     let mesaj = t("bosFiltre");
     if (durum.favoriGorunumu && !durum.favoriler.size) mesaj = t("bosFavori");
-    else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = t("bosIl");
+    else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = canliMi(durum.seciliIl) ? t("bosIlCanli") : t("bosIl");
     el.liste.innerHTML = `<li class="bos-mesaj">${mesaj}</li>`;
   } else {
     el.liste.innerHTML = liste.map(kartHTML).join("");
@@ -482,7 +487,8 @@ function ilListesiniDoldur() {
   for (const [bolgeId, iller] of bolgeler) {
     html += `<optgroup label="${kacis(t("bolge_" + bolgeId))}">`;
     for (const s of iller.sort((a, b) => a.ad.localeCompare(b.ad, "tr"))) {
-      html += `<option value="${s.plaka}">${kacis(s.ad)} (${s.otopark_sayisi || t("veriYok")})</option>`;
+      const sayi = s.otopark_sayisi ? ` (${s.otopark_sayisi})` : s.veri_kaynagi === "api" ? "" : ` (${t("veriYok")})`;
+      html += `<option value="${s.plaka}">${kacis(s.ad)}${sayi}${s.veri_kaynagi === "api" ? ` ● ${t("canli")}` : ""}</option>`;
     }
     html += "</optgroup>";
   }

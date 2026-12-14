@@ -95,7 +95,7 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 
 Her ilde **farklı profiller** olsun (en az bir hastane, bir belediye otoparkı). Hepsi `hastane` olursa canlı veri sıkıcı görünür.
 
-> İstanbul (34), İzmir (35) ve Gaziantep (27) için veri **hazırlamıyoruz** — API'den gelecek.
+> İstanbul (34) ve İzmir (35) için veri **hazırlamıyoruz** — API'den gelecek. Gaziantep diğer iller gibi hazırlanır.
 
 ## Koordinat nasıl alınır?
 
@@ -129,7 +129,7 @@ Alternatif: Dosyayı VS Code ya da Not Defteri ile doğrudan düzenlemek.
 06 Ankara★ · 18 Çankırı · 26 Eskişehir★ · 38 Kayseri★ · 40 Kırşehir · 42 Konya★ · 50 Nevşehir · 51 Niğde · 58 Sivas · 66 Yozgat · 68 Aksaray · 70 Karaman · 71 Kırıkkale
 
 ### Güneydoğu Anadolu — Berk (9 il)
-02 Adıyaman · 21 Diyarbakır★ · ~~27 Gaziantep★~~ (API) · 47 Mardin★ · 56 Siirt · 63 Şanlıurfa★ · 72 Batman · 73 Şırnak · 79 Kilis
+02 Adıyaman · 21 Diyarbakır★ · 27 Gaziantep★ · 47 Mardin★ · 56 Siirt · 63 Şanlıurfa★ · 72 Batman · 73 Şırnak · 79 Kilis
 
 ### Doğu Anadolu — Tunç (14 il)
 04 Ağrı · 12 Bingöl · 13 Bitlis · 23 Elazığ · 24 Erzincan · 25 Erzurum★ · 30 Hakkari · 36 Kars · 44 Malatya★ · 49 Muş · 62 Tunceli · 65 Van★ · 75 Ardahan · 76 Iğdır

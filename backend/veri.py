@@ -40,8 +40,9 @@ ILLER = {
     81: ("Düzce", 5),
 }
 
-# Verisi belediye API'lerinden gelecek iller
-API_ILLERI = {34, 35, 27}
+# Verisi belediye API'lerinden gelen iller (sitede "CANLI" işaretiyle gösterilir).
+# Gaziantep'in API'si bozuk olduğu için listede değil; diğer iller gibi simülasyonla çalışır.
+API_ILLERI = {34, 35}
 
 
 TARIFE_ALANLARI = ["ucret_1saat", "ucret_2saat", "ucret_4saat", "ucret_gunluk", "abonman_aylik"]

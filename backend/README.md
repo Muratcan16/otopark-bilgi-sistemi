@@ -2,7 +2,7 @@
 
 Sorumlu: Muratcan
 
-Python + FastAPI. Dış API entegrasyonu (İSPARK, İzmir, Gaziantep) ve REST API.
+Python + FastAPI. Dış API entegrasyonu (İSPARK, İzmir) ve REST API.
 Canlı doluluk verisini veritabanından okuyup frontend'e sunar.
 
 ## Çalıştırma (ilk kez)

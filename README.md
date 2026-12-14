@@ -1,13 +1,13 @@
 # Otopark Bilgi Sistemi
 
 Türkiye'deki otoparkların anlık doluluk/boşluk durumunu gösteren sistem.
-Şu an bu bilgi yalnızca İstanbul, İzmir ve Gaziantep'te var; bu proje ile **her ilde** olmasını hedefliyoruz.
+Şu an bu bilgi açık veri olarak yalnızca İstanbul ve İzmir'de var; bu proje ile **her ilde** olmasını hedefliyoruz.
 
 Programlama 2 dersi grup projesi.
 
 ## Veri kaynakları
 
-- **İstanbul, İzmir, Gaziantep:** Belediyelerin açık veri API'lerinden gerçek veri
+- **İstanbul, İzmir:** Belediyelerin açık veri API'lerinden gerçek veri (sitede **CANLI** işaretiyle)
 - **Diğer iller:** Kamu otoparklarının gerçek konumları + canlı üretilen araç giriş/çıkış verisi
 
 ## Teknolojiler
@@ -21,7 +21,7 @@ Programlama 2 dersi grup projesi.
 ## Klasör yapısı
 
 ```
-backend/    → REST API, dış API entegrasyonu (İstanbul, İzmir, Gaziantep)
+backend/    → REST API, dış API entegrasyonu (İstanbul, İzmir)
 frontend/   → Harita ve doluluk ekranları
 database/   → Şema (SQL), otopark listeleri, canlı araç giriş/çıkış verisi
 docs/       → API sözleşmesi ve notlar
@@ -37,7 +37,7 @@ docs/       → API sözleşmesi ve notlar
 | Tunç     | TuncKn        | Frontend   | Doğu Anadolu, Akdeniz             | 22        |
 
 Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludur.
-İstanbul, İzmir ve Gaziantep'in verisi API'den gelir, üretilmez.
+İstanbul ve İzmir'in verisi API'den gelir, üretilmez. Gaziantep diğer iller gibi simülasyonla çalışır.
 
 ## Proje durumu
 
@@ -51,12 +51,12 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 ### Yapılacaklar
 
 - [x] **İrfan:** `database/seed/karadeniz.csv` (18 il)
-- [x] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
+- [x] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep dahil 9 il)
 - [x] **Veritabanı ekibi:** PostgreSQL tabloları ve fonksiyonları → [database/README.md](database/README.md)
 - [ ] **Berk:** Canlı araç giriş/çıkış verisi (simülasyon)
 - [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
-- [x] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
-  otopark listesi `guneydogu.csv` içinde
+- [x] **Gaziantep:** Belediyenin otopark API'si bozuk olduğu için API şehirlerinden **çıkarıldı**;
+  diğer iller gibi `guneydogu.csv` içinde, doluluğu simülasyondan gelir
 - [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)
 
 ### Veriler nasıl?
@@ -95,7 +95,7 @@ acilis_saati, kapanis_saati, hafta_sonu, tarife_kaynagi
 |-----------|---------------------------------------------------------------------|-------|
 | İstanbul  | `https://api.ibb.gov.tr/ispark/Park`                                | ✅ 233 otopark, anlık boş yer |
 | İzmir     | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar`              | ✅ ~80 otopark, anlık doluluk sadece 7'sinde (yavaş, zaman aşımı olabiliyor) |
-| Gaziantep | `https://acikveriapi.gaziantep.bel.tr/api/Ulasim/OtoparkDolulukDurumu` | ❌ Belediye tarafında hata (12.12.2026). Aynı sunucunun diğer servisleri çalışıyor. |
+| ~~Gaziantep~~ | `https://acikveriapi.gaziantep.bel.tr/api/Ulasim/OtoparkDolulukDurumu` | ❌ 12–14.12.2026 arası denendi, belediye tarafında hata. **Kullanılmıyor**, Gaziantep simülasyonla çalışır. |
 
 Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 lisanslı, kaynak göstermek zorunlu).
 

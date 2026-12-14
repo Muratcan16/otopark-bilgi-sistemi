@@ -308,7 +308,7 @@ ve ikisini birlikte commit'leyin.
 
 Konumlar OpenStreetMap'teki gerçek kamu yerlerinden alındı (© OpenStreetMap katkıcıları, ODbL).
 **Kapasiteler ve fiyatlar tahminidir.** İstanbul ve İzmir API'den geleceği için dahil değildir.
-Gaziantep'in API'si bozuk olduğu için şimdilik listede (`guneydogu.csv`).
+Gaziantep'in API'si bozuk olduğu için API şehirlerinden çıkarıldı; diğer iller gibi listede (`guneydogu.csv`).
 
 ## Açık konular
 

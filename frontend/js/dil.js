@@ -35,7 +35,7 @@ const METINLER = {
     konumuma: "Konumuma git",
     kapat: "Kapat",
     otoparkBilgisi: "Otopark bilgisi",
-    altKaynak: "Veri kaynakları: OpenStreetMap katkıcıları (konum, adres), İBB Açık Veri Portalı, İzmir Büyükşehir Belediyesi Açık Veri Portalı, Gaziantep Büyükşehir Belediyesi Açık Veri Platformu.",
+    altKaynak: "Veri kaynakları: OpenStreetMap katkıcıları (konum, adres), İBB Açık Veri Portalı, İzmir Büyükşehir Belediyesi Açık Veri Portalı.",
     altNot: "Kapasite, fiyat ve çalışma saatlerinin bir kısmı tahminidir. Uzaklıklar kuş uçuşudur. Bu site bir ders projesidir.",
 
     ozetTurkiye: "Türkiye geneli",
@@ -46,6 +46,7 @@ const METINLER = {
     bosFiltre: "Seçilen filtrelere uyan otopark bulunamadı.",
     bosFavori: "Henüz favori otoparkınız yok. Bir otoparkın yanındaki yıldıza dokunarak ekleyebilirsiniz.",
     bosIl: "Bu ilin otopark verisi henüz eklenmedi.",
+    bosIlCanli: "Bu ilin otoparkları belediyenin açık veri servisinden canlı olarak gelecek; bağlantı henüz kurulmadı.",
     yuklenemedi: "Veriler yüklenemedi. Sunucunun çalıştığından emin olun.",
 
     yuzdeDolu: "%{d} dolu",
@@ -81,6 +82,8 @@ const METINLER = {
     tur: "Tür",
     temaKoyu: "Gece", temaAcik: "Gündüz",
     temaKoyuyaGec: "Gece moduna geç (koyu tema)", temaAcigaGec: "Gündüz moduna geç (açık tema)",
+    canli: "CANLI",
+    canliAciklama: "Bu ilin otopark doluluğu belediyeden anlık olarak gelen gerçek veridir.",
     bolge_1: "Marmara", bolge_2: "Ege", bolge_3: "Akdeniz", bolge_4: "İç Anadolu",
     bolge_5: "Karadeniz", bolge_6: "Doğu Anadolu", bolge_7: "Güneydoğu Anadolu",
   },
@@ -117,7 +120,7 @@ const METINLER = {
     konumuma: "Go to my location",
     kapat: "Close",
     otoparkBilgisi: "Car park details",
-    altKaynak: "Data sources: OpenStreetMap contributors (location, address), Istanbul Metropolitan Municipality Open Data Portal, Izmir Metropolitan Municipality Open Data Portal, Gaziantep Metropolitan Municipality Open Data Platform.",
+    altKaynak: "Data sources: OpenStreetMap contributors (location, address), Istanbul Metropolitan Municipality Open Data Portal, Izmir Metropolitan Municipality Open Data Portal.",
     altNot: "Some capacity, price and opening hour figures are estimates. Distances are straight-line. This website is a student project.",
 
     ozetTurkiye: "All of Türkiye",
@@ -128,6 +131,7 @@ const METINLER = {
     bosFiltre: "No car parks match the selected filters.",
     bosFavori: "You have no favourite car parks yet. Tap the star next to a car park to add it.",
     bosIl: "Car park data for this province has not been added yet.",
+    bosIlCanli: "Car parks in this province will come live from the municipality's open data service; the connection is not set up yet.",
     yuklenemedi: "Data could not be loaded. Make sure the server is running.",
 
     yuzdeDolu: "{d}% full",
@@ -163,6 +167,8 @@ const METINLER = {
     tur: "Type",
     temaKoyu: "Night", temaAcik: "Day",
     temaKoyuyaGec: "Switch to night mode (dark theme)", temaAcigaGec: "Switch to day mode (light theme)",
+    canli: "LIVE",
+    canliAciklama: "Car park occupancy in this province is real-time data from the municipality.",
     bolge_1: "Marmara Region", bolge_2: "Aegean Region", bolge_3: "Mediterranean Region", bolge_4: "Central Anatolia",
     bolge_5: "Black Sea Region", bolge_6: "Eastern Anatolia", bolge_7: "Southeastern Anatolia",
   },
@@ -185,6 +191,7 @@ function sabitMetinleriCevir() {
   document.title = DIL === "tr" ? "Otopark Bilgi Sistemi" : "Car Park Information System";
   document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = t(e.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-title]").forEach((e) => { e.title = t(e.dataset.i18nTitle); });
   document.querySelectorAll("[data-i18n-aria]").forEach((e) => {
     e.setAttribute("aria-label", t(e.dataset.i18nAria));
     e.title = t(e.dataset.i18nAria);
