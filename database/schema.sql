@@ -16,6 +16,8 @@ BEGIN;
 
 -- PostGIS: otoparklar arası mesafe sorguları için (bkz. 10. bölüm)
 CREATE EXTENSION IF NOT EXISTS postgis;
+-- pg_trgm: yazım hatasına dayanıklı arama için (bkz. 15. bölüm). PostgreSQL ile birlikte gelir, ayrıca kurulmaz.
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- -----------------------------------------------------------------------------
 -- 1) BÖLGELER (7 coğrafi bölge)
@@ -166,6 +168,55 @@ CREATE TRIGGER trg_doluluk_guncelle
     FOR EACH ROW EXECUTE FUNCTION doluluk_guncelle();
 
 -- -----------------------------------------------------------------------------
+-- 5b) RESMİ TATİLLER
+--    Hafta sonu kapalı olan otoparklar (belediye binası, adliye) resmi tatillerde de kapalıdır;
+--    arife günleri (yarim_gun) 13:00'ten sonra kapalıdır. acik_mi bu tabloyu kullanır.
+--    Dini bayramların tarihi her yıl değişir: her yıl sonunda gelecek yılın tarihleri eklenmelidir
+--    (veri_kontrol() liste bitmek üzereyken uyarır). Kaynak: Diyanet / Resmî Gazete takvimi.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS resmi_tatiller (
+    tarih      DATE PRIMARY KEY,
+    ad         TEXT NOT NULL,
+    yarim_gun  BOOLEAN NOT NULL DEFAULT FALSE      -- arife: 13:00'ten sonra tatil
+);
+
+INSERT INTO resmi_tatiller (tarih, ad, yarim_gun) VALUES
+    ('2026-01-01', 'Yılbaşı', FALSE),
+    ('2026-03-19', 'Ramazan Bayramı Arifesi', TRUE),
+    ('2026-03-20', 'Ramazan Bayramı 1. Gün', FALSE),
+    ('2026-03-21', 'Ramazan Bayramı 2. Gün', FALSE),
+    ('2026-03-22', 'Ramazan Bayramı 3. Gün', FALSE),
+    ('2026-04-23', 'Ulusal Egemenlik ve Çocuk Bayramı', FALSE),
+    ('2026-05-01', 'Emek ve Dayanışma Günü', FALSE),
+    ('2026-05-19', 'Atatürk''ü Anma, Gençlik ve Spor Bayramı', FALSE),
+    ('2026-05-26', 'Kurban Bayramı Arifesi', TRUE),
+    ('2026-05-27', 'Kurban Bayramı 1. Gün', FALSE),
+    ('2026-05-28', 'Kurban Bayramı 2. Gün', FALSE),
+    ('2026-05-29', 'Kurban Bayramı 3. Gün', FALSE),
+    ('2026-05-30', 'Kurban Bayramı 4. Gün', FALSE),
+    ('2026-07-15', 'Demokrasi ve Millî Birlik Günü', FALSE),
+    ('2026-08-30', 'Zafer Bayramı', FALSE),
+    ('2026-10-28', 'Cumhuriyet Bayramı Arifesi', TRUE),
+    ('2026-10-29', 'Cumhuriyet Bayramı', FALSE),
+    ('2027-01-01', 'Yılbaşı', FALSE),
+    ('2027-03-08', 'Ramazan Bayramı Arifesi', TRUE),
+    ('2027-03-09', 'Ramazan Bayramı 1. Gün', FALSE),
+    ('2027-03-10', 'Ramazan Bayramı 2. Gün', FALSE),
+    ('2027-03-11', 'Ramazan Bayramı 3. Gün', FALSE),
+    ('2027-04-23', 'Ulusal Egemenlik ve Çocuk Bayramı', FALSE),
+    ('2027-05-01', 'Emek ve Dayanışma Günü', FALSE),
+    ('2027-05-15', 'Kurban Bayramı Arifesi', TRUE),
+    ('2027-05-16', 'Kurban Bayramı 1. Gün', FALSE),
+    ('2027-05-17', 'Kurban Bayramı 2. Gün', FALSE),
+    ('2027-05-18', 'Kurban Bayramı 3. Gün', FALSE),
+    ('2027-05-19', 'Kurban Bayramı 4. Gün ve Gençlik ve Spor Bayramı', FALSE),
+    ('2027-07-15', 'Demokrasi ve Millî Birlik Günü', FALSE),
+    ('2027-08-30', 'Zafer Bayramı', FALSE),
+    ('2027-10-28', 'Cumhuriyet Bayramı Arifesi', TRUE),
+    ('2027-10-29', 'Cumhuriyet Bayramı', FALSE)
+ON CONFLICT (tarih) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
 -- 6) HAZIR GÖRÜNÜM: doluluk oranı, doluluk durumu, açık/kapalı ve il/bölge adıyla birlikte otoparklar
 --    Backend isterse doğrudan bunu okuyabilir:  SELECT * FROM otopark_durumu;
 --
@@ -173,7 +224,7 @@ CREATE TRIGGER trg_doluluk_guncelle
 --      'bos'          -> %60'ın altı        (yeşil)
 --      'dolmak_uzere' -> %60 - %89          (sarı)
 --      'dolu'         -> %90 ve üstü        (kırmızı)
---    acik_mi: otopark şu an açık mı (Türkiye saatiyle; backend'deki acik_mi ile aynı kural).
+--    acik_mi: otopark şu an açık mı (Türkiye saatiyle; backend'deki kural + resmi tatiller).
 --
 --    egilim (son 30 dakikadaki giriş - çıkış farkına göre):
 --      'doluyor'   -> net artış kapasitenin %2'si ya da daha fazla   (↑)
@@ -191,12 +242,16 @@ CREATE OR REPLACE FUNCTION acik_mi(p_acilis TEXT, p_kapanis TEXT, p_hafta_sonu T
 RETURNS BOOLEAN AS $$
     SELECT CASE
         WHEN EXTRACT(ISODOW FROM yerel) >= 6 AND COALESCE(p_hafta_sonu, 'acik') <> 'acik' THEN FALSE
+        -- Hafta sonu kapalı olanlar resmi tatilde de kapalı; arifede 13:00'ten sonra kapalı
+        WHEN COALESCE(p_hafta_sonu, 'acik') <> 'acik' AND r.tarih IS NOT NULL
+             AND (NOT r.yarim_gun OR saat >= '13:00') THEN FALSE
         WHEN COALESCE(p_acilis, '00:00') = '00:00' AND COALESCE(p_kapanis, '24:00') = '24:00' THEN TRUE
         WHEN p_acilis <= p_kapanis THEN saat >= p_acilis AND saat < p_kapanis
         ELSE saat >= p_acilis OR saat < p_kapanis           -- gece yarısını geçen saatler (ör. 18:00-02:00)
     END
     FROM (SELECT p_zaman AT TIME ZONE 'Europe/Istanbul' AS yerel,
-                 to_char(p_zaman AT TIME ZONE 'Europe/Istanbul', 'HH24:MI') AS saat) t;
+                 to_char(p_zaman AT TIME ZONE 'Europe/Istanbul', 'HH24:MI') AS saat) t
+    LEFT JOIN resmi_tatiller r ON r.tarih = (t.yerel)::date;
 $$ LANGUAGE sql STABLE;
 
 DROP VIEW IF EXISTS otopark_durumu CASCADE;   -- il_ozeti ve bolge_ozeti aşağıda yeniden kurulur
@@ -620,6 +675,12 @@ RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT)
      WHERE s.veri_kaynagi = 'simulasyon'
        AND NOT EXISTS (SELECT 1 FROM otoparklar o WHERE o.sehir_id = s.plaka)
     UNION ALL
+    -- Resmi tatil listesi bitmek üzere (dini bayram tarihleri her yıl eklenmeli)
+    SELECT 'uyari', 'Resmi tatil listesi bitmek üzere', NULL, 'resmi_tatiller',
+           'son tarih: ' || to_char(MAX(r.tarih), 'DD.MM.YYYY') || ', gelecek yılın tarihlerini ekleyin'
+      FROM resmi_tatiller r
+    HAVING MAX(r.tarih) < current_date + 60
+    UNION ALL
     -- API'den 1 saattir veri gelmeyen otopark
     SELECT 'uyari', 'API verisi eski', o.id, o.ad,
            'son güncelleme: ' || to_char(o.son_guncelleme AT TIME ZONE 'Europe/Istanbul', 'DD.MM.YYYY HH24:MI')
@@ -629,7 +690,60 @@ RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT)
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
--- 11) KULLANICI YETKİLERİ
+-- 15) AKILLI ARAMA (pg_trgm)
+--    otopark_ara(metin, sehir_id, adet) -> yazım hatasına ve Türkçe karakter eksikliğine dayanıklı arama
+--      * Aranan HER kelime eşleşmeli ("trabzon otogar" -> Trabzon'daki otogar, Trabzon'daki her yer değil)
+--      * 4+ harfli kelimelerde yazım hatası tolere edilir ("hastne" -> hastanesi)
+--      * 2-3 harfli kelimeler sadece kelime başıyla eşleşir ("uni" -> üniversitesi)
+--      * Eşanlamlılar: otogar = otobüs terminali, havalimanı = havaalanı
+--    Ad + ilçe + il içinde arar; en benzerden sıralar.
+--
+--    Örnek: SELECT * FROM otopark_ara('kanuni hastne');
+--    Örnek: SELECT * FROM otopark_ara('otogar', 61);          -- sadece Trabzon'da
+-- -----------------------------------------------------------------------------
+-- Türkçe karakterleri sadeleştirir, küçük harfe çevirir, harf/rakam dışını boşluk yapar:
+-- "Şehir Hastanesi (AŞTİ)" -> "sehir hastanesi  asti "
+CREATE OR REPLACE FUNCTION arama_metni(p_metin TEXT) RETURNS TEXT AS $$
+    SELECT regexp_replace(lower(translate(p_metin, 'ÇĞİIÖŞÜÂÎÛçğıöşüâîû', 'CGIIOSUAIUcgiosuaiu')),
+                          '[^a-z0-9]+', ' ', 'g');
+$$ LANGUAGE sql IMMUTABLE STRICT;
+
+CREATE OR REPLACE FUNCTION otopark_ara(p_metin TEXT, p_sehir_id INTEGER DEFAULT NULL, p_adet INTEGER DEFAULT 10)
+RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, il TEXT, benzerlik NUMERIC,
+               doluluk_durumu TEXT, bos_yer INTEGER, acik_mi BOOLEAN) AS $$
+    WITH sorgu AS (
+        SELECT w FROM unnest(string_to_array(btrim(arama_metni(p_metin)), ' ')) w
+         WHERE length(w) >= 2
+    ),
+    belge AS (
+        SELECT d.*,
+               arama_metni(d.ad || ' ' || COALESCE(d.ilce, '') || ' ' || d.il
+                   || CASE WHEN d.ad ~* '(terminal|otogar)'    THEN ' otogar terminal'      ELSE '' END
+                   || CASE WHEN d.ad ~* '(havaliman|havaalan)' THEN ' havalimani havaalani' ELSE '' END
+               ) AS metin
+          FROM otopark_durumu d
+         WHERE p_sehir_id IS NULL OR d.sehir_id = p_sehir_id
+    ),
+    puan AS (
+        SELECT b.id,
+               -- kelime başında tam eşleşme ("asti" -> AŞTİ, "Araştırma" değil) her zaman 1.0 puan;
+               -- 4+ harfte yazım hatalı benzerlik de kabul edilir ama daha düşük puanla
+               bool_and(b.metin ~ ('\m' || s.w)
+                        OR (length(s.w) >= 4 AND word_similarity(s.w, b.metin) >= 0.5)) AS hepsi,
+               AVG(CASE WHEN b.metin ~ ('\m' || s.w) THEN 1.0
+                        ELSE word_similarity(s.w, b.metin)::NUMERIC END) AS skor
+          FROM belge b CROSS JOIN sorgu s
+         GROUP BY b.id
+    )
+    SELECT b.id, b.ad, b.ilce, b.il, ROUND(p.skor, 2), b.doluluk_durumu, b.bos_yer, b.acik_mi
+      FROM puan p JOIN belge b ON b.id = p.id
+     WHERE p.hepsi
+     ORDER BY p.skor DESC, b.ad
+     LIMIT p_adet;
+$$ LANGUAGE sql STABLE;
+
+-- -----------------------------------------------------------------------------
+-- 16) KULLANICI YETKİLERİ (dosyanın sonunda kalmalı: önceki bütün tablo ve fonksiyonlara izin verir)
 --    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
 --      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.
 --      otopark_simulasyon-> okur + SADECE arac_hareketleri'ne yazar (simülasyon).

@@ -11,7 +11,9 @@ PostgreSQL şeması, otopark listeleri (seed) ve canlı araç giriş/çıkış v
 | 7 bölgenin otopark listesi (CSV) | Herkes | ✅ 572 otopark, 79 il (İstanbul ve İzmir API'den gelecek) |
 | `schema.sql`: tablolar | İrfan | ✅ |
 | `yukle.sql`: CSV'leri veritabanına yükleme | İrfan | ✅ |
-| Simülasyon: canlı araç giriş/çıkış verisi | Berk | Yapılacak |
+| Görünüm ve fonksiyonlar (ücret, eğilim, özet, PostGIS, geçmiş/tahmin, API, arama, tatiller, kalite kontrol) | İrfan | ✅ |
+| Simülasyon: canlı araç giriş/çıkış verisi | Berk | Yapılacak → bkz. [Canlı veri](#canlı-veri-simülasyon-için) |
+| Backend'i veritabanına bağlamak, API otoparkları | Muratcan | Yapılacak → bkz. [Backend için](#backend-için) |
 
 ## Kurulum (her bilgisayarda bir kez)
 
@@ -25,6 +27,7 @@ Python gerekmez: PostgreSQL, pgAdmin ve PostGIS yeterli.
      download.osgeo.org/postgis/windows adresinden, PostgreSQL sürümünüzün klasöründen indirin.
    - Kurulu mu? pgAdmin'de: `SELECT default_version FROM pg_available_extensions WHERE name = 'postgis';`
      bir sürüm numarası döndürmeli. `schema.sql` eklentiyi veritabanında kendisi açar.
+   - Arama için `pg_trgm` eklentisi de kullanılır; PostgreSQL ile birlikte gelir, ayrıca kurulmaz.
 2. **Veritabanını açın:** pgAdmin → Servers → PostgreSQL → **Databases**'e sağ tık → Create → Database → ad: `otopark` → Save
 3. **Tabloları kurun:** `otopark`'a sağ tık → **Query Tool** → klasör simgesi (Open File) → `database/schema.sql` → **F5**
 4. **Otoparkları yükleyin:** aynı şekilde `database/yukle.sql` → **F5**
@@ -70,6 +73,7 @@ Bakım (`eski_hareketleri_ozetle()`) ve şema değişiklikleri `postgres` hesab�
 | `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer`, `egilim`, `acik_mi` + il ve bölge adı | — |
 | `il_ozeti`, `bolge_ozeti` (görünüm) | İl ve bölge başına otopark sayısı, kapasite, boş yer, doluluk oranı | 79 / 7 |
 | `arac_hareketleri_saatlik` | Eski hareketlerin saatlik özeti (`eski_hareketleri_ozetle()` doldurur) | büyür, yavaş |
+| `resmi_tatiller` | Resmi tatiller ve arifeler (her yıl güncellenmeli) | 33 |
 
 ### `otoparklar` için kurallar
 
@@ -149,10 +153,15 @@ SELECT ad, ucret_hesapla(id, 210) AS ucret
  ORDER BY ucret, ad;
 ```
 
-### Açık / kapalı
+### Açık / kapalı ve resmi tatiller
 
 `otopark_durumu.acik_mi` otoparkın şu an açık olup olmadığını Türkiye saatiyle verir
-(backend'deki `acik_mi` ile aynı kural: çalışma saatleri, hafta sonu, gece yarısını geçen saatler).
+(backend'deki `acik_mi` ile aynı kural: çalışma saatleri, hafta sonu, gece yarısını geçen saatler) **ve resmi tatilleri bilir**:
+hafta sonu kapalı olan otoparklar (belediye binası, adliye) resmi tatillerde kapalı, arife günleri 13:00'ten sonra kapalıdır.
+Backend'deki Python `acik_mi` tatilleri bilmez; veritabanına geçince `otopark_durumu.acik_mi` kullanılmalı.
+
+Tatiller `resmi_tatiller` tablosunda (2026 ve 2027). Dini bayram tarihleri her yıl değiştiği için
+**her yıl sonunda gelecek yılın tarihleri eklenmeli**; `veri_kontrol()` liste bitmeden 2 ay önce uyarır.
 
 ```sql
 SELECT ad, acilis_saati, kapanis_saati FROM otopark_durumu WHERE sehir_id = 61 AND acik_mi;
@@ -214,6 +223,20 @@ SELECT api_otopark_guncelle(
 - Kapasitesi 0 ya da boş gelen otopark atlanır (`NULL` döner). Aynı ilde aynı ad varsa adın sonuna API numarası eklenir.
 - API otoparklarının tarifesi yoksa `ucret_hesapla` `NULL` döner; profil ve çalışma saati boşsa 24 saat açık sayılır.
 
+### Arama
+
+`otopark_ara(metin, sehir_id, adet)` yazım hatasına ve Türkçe karakter eksikliğine dayanıklıdır (pg_trgm):
+
+```sql
+SELECT * FROM otopark_ara('kanuni hastne');            -- Trabzon Kanuni EAH
+SELECT * FROM otopark_ara('ankra sehir hastanesi');    -- Ankara'nın iki şehir hastanesi
+SELECT * FROM otopark_ara('otogar', 61);               -- sadece Trabzon'daki otogarlar
+```
+
+Aranan her kelime eşleşmeli; 2–3 harfli kelimeler kelime başıyla eşleşir ("uni" → üniversitesi);
+"otogar" otobüs terminallerini, "havaalanı" havalimanlarını da bulur. Dönen sütunlar:
+`id, ad, ilce, il, benzerlik, doluluk_durumu, bos_yer, acik_mi`.
+
 ### İl ve bölge özeti
 
 ```sql
@@ -235,7 +258,8 @@ SELECT * FROM veri_kontrol();
 `hata` satırları düzeltilmeli; `uyari` satırlarına bakılmalı (doğru da olabilir, ör. yan yana iki gerçek otopark).
 Kontrol edilenler: ücretsiz otoparkta ücretsiz dakika, fiyat sırası, ilçe alanına mahalle yazılması,
 tamamı büyük harf isimler, ek bina/poliklinik kapasitesi, 300 m içinde aynı türde otopark (PostGIS),
-belediye otoparkı olmayan iller, hiç otoparkı olmayan iller, 1 saattir güncellenmeyen API otoparkları.
+belediye otoparkı olmayan iller, hiç otoparkı olmayan iller, 1 saattir güncellenmeyen API otoparkları,
+bitmek üzere olan resmi tatil listesi.
 
 ## Bakım: eski kayıtların özetlenmesi
 
