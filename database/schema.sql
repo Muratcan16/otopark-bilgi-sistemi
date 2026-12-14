@@ -255,4 +255,87 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE;
 
+-- -----------------------------------------------------------------------------
+-- 8) İL VE BÖLGE ÖZETİ
+--    "Trabzon'da şu an kaç boş yer var, ortalama doluluk ne?"
+--    doluluk_orani toplam doluluk / toplam kapasitedir (büyük otoparklar daha çok etkiler).
+--
+--    Örnek: SELECT * FROM il_ozeti WHERE plaka = 61;
+--    Örnek: SELECT * FROM il_ozeti ORDER BY doluluk_orani DESC LIMIT 10;   -- en dolu iller
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW il_ozeti AS
+SELECT sehir_id                                                  AS plaka,
+       il,
+       bolge_id,
+       bolge,
+       COUNT(*)                                                  AS otopark_sayisi,
+       SUM(kapasite)                                             AS toplam_kapasite,
+       SUM(dolu_sayisi)                                          AS toplam_dolu,
+       SUM(bos_yer)                                              AS bos_yer,
+       ROUND(SUM(dolu_sayisi) * 100.0 / SUM(kapasite), 1)        AS doluluk_orani,
+       COUNT(*) FILTER (WHERE doluluk_durumu = 'bos')            AS bos_otopark,
+       COUNT(*) FILTER (WHERE doluluk_durumu = 'dolmak_uzere')   AS dolmak_uzere_otopark,
+       COUNT(*) FILTER (WHERE doluluk_durumu = 'dolu')           AS dolu_otopark,
+       MAX(son_guncelleme)                                       AS son_guncelleme
+  FROM otopark_durumu
+ GROUP BY sehir_id, il, bolge_id, bolge;
+
+CREATE OR REPLACE VIEW bolge_ozeti AS
+SELECT bolge_id,
+       bolge,
+       COUNT(DISTINCT sehir_id)                                  AS il_sayisi,
+       COUNT(*)                                                  AS otopark_sayisi,
+       SUM(kapasite)                                             AS toplam_kapasite,
+       SUM(dolu_sayisi)                                          AS toplam_dolu,
+       SUM(bos_yer)                                              AS bos_yer,
+       ROUND(SUM(dolu_sayisi) * 100.0 / SUM(kapasite), 1)        AS doluluk_orani,
+       COUNT(*) FILTER (WHERE doluluk_durumu = 'dolu')           AS dolu_otopark,
+       MAX(son_guncelleme)                                       AS son_guncelleme
+  FROM otopark_durumu
+ GROUP BY bolge_id, bolge;
+
+-- -----------------------------------------------------------------------------
+-- 9) ESKİ HAREKETLERİN ÖZETLENMESİ (veritabanı büyümesin diye)
+--    arac_hareketleri 5 dakikalık kayıt tutar (~165 bin satır/gün). Belli bir günden eski
+--    kayıtlar saatlik özete taşınır ve silinir; geçmiş bilgisi kaybolmaz, 12 kat yer kazanılır.
+--    Doluluk (dolu_sayisi) etkilenmez: tetikleyici sadece EKLEMEDE çalışır.
+--
+--    Kullanım:  SELECT eski_hareketleri_ozetle();      -- 30 günden eskiler
+--               SELECT eski_hareketleri_ozetle(7);     -- 7 günden eskiler
+--    Dönen sayı: silinen 5 dakikalık kayıt sayısı.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS arac_hareketleri_saatlik (
+    otopark_id    INTEGER NOT NULL REFERENCES otoparklar(id) ON DELETE CASCADE,
+    saat          TIMESTAMPTZ NOT NULL,                       -- saatin başlangıcı (ör. 09:00)
+    giris_sayisi  INTEGER NOT NULL DEFAULT 0 CHECK (giris_sayisi >= 0),
+    cikis_sayisi  INTEGER NOT NULL DEFAULT 0 CHECK (cikis_sayisi >= 0),
+    PRIMARY KEY (otopark_id, saat)
+);
+
+CREATE OR REPLACE FUNCTION eski_hareketleri_ozetle(p_gun INTEGER DEFAULT 30)
+RETURNS INTEGER AS $$
+DECLARE
+    sinir   TIMESTAMPTZ := date_trunc('hour', now() - make_interval(days => p_gun));
+    silinen INTEGER;
+BEGIN
+    IF p_gun IS NULL OR p_gun < 1 THEN
+        RAISE EXCEPTION 'Gün sayısı en az 1 olmalı (verilen: %)', p_gun;
+    END IF;
+
+    INSERT INTO arac_hareketleri_saatlik (otopark_id, saat, giris_sayisi, cikis_sayisi)
+    SELECT otopark_id, date_trunc('hour', zaman - INTERVAL '1 second'),
+           SUM(giris_sayisi), SUM(cikis_sayisi)
+      FROM arac_hareketleri
+     WHERE zaman <= sinir
+     GROUP BY 1, 2
+    ON CONFLICT (otopark_id, saat) DO UPDATE
+       SET giris_sayisi = arac_hareketleri_saatlik.giris_sayisi + EXCLUDED.giris_sayisi,
+           cikis_sayisi = arac_hareketleri_saatlik.cikis_sayisi + EXCLUDED.cikis_sayisi;
+
+    DELETE FROM arac_hareketleri WHERE zaman <= sinir;
+    GET DIAGNOSTICS silinen = ROW_COUNT;
+    RETURN silinen;
+END;
+$$ LANGUAGE plpgsql;
+
 COMMIT;

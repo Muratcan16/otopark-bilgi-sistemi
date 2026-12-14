@@ -42,6 +42,8 @@ DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
 | `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) | 572 |
 | `arac_hareketleri` | 5 dakikalık giriş/çıkış özeti (simülasyon yazar) | büyür |
 | `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer`, `egilim` + il ve bölge adı | — |
+| `il_ozeti`, `bolge_ozeti` (görünüm) | İl ve bölge başına otopark sayısı, kapasite, boş yer, doluluk oranı | 79 / 7 |
+| `arac_hareketleri_saatlik` | Eski hareketlerin saatlik özeti (`eski_hareketleri_ozetle()` doldurur) | büyür, yavaş |
 
 ### `otoparklar` için kurallar
 
@@ -120,6 +122,26 @@ SELECT ad, ucret_hesapla(id, 210) AS ucret
   FROM otopark_durumu WHERE sehir_id = 61
  ORDER BY ucret, ad;
 ```
+
+### İl ve bölge özeti
+
+```sql
+SELECT * FROM il_ozeti WHERE plaka = 61;                         -- Trabzon'da kaç boş yer var
+SELECT il, doluluk_orani FROM il_ozeti ORDER BY doluluk_orani DESC LIMIT 10;   -- en dolu iller
+SELECT * FROM bolge_ozeti;                                        -- Türkiye geneli, bölge bölge
+```
+
+`doluluk_orani` = toplam dolu / toplam kapasite. Haritada illeri doluluğa göre renklendirmek için kullanılabilir.
+
+## Bakım: eski kayıtların özetlenmesi
+
+`arac_hareketleri` günde ~165 bin satır büyür. Ara sıra (ör. haftada bir) çalıştırın:
+
+```sql
+SELECT eski_hareketleri_ozetle();     -- 30 günden eski 5 dakikalık kayıtları saatliğe çevirir
+```
+
+Eski kayıtlar `arac_hareketleri_saatlik` tablosuna toplanır ve silinir. Geçmiş kaybolmaz, doluluk etkilenmez.
 
 Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
 
