@@ -131,6 +131,10 @@ ALTER TABLE otoparklar ADD COLUMN IF NOT EXISTS konum geography(Point, 4326)
     GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(boylam, enlem), 4326)::geography) STORED;
 CREATE INDEX IF NOT EXISTS idx_otoparklar_konum ON otoparklar USING GIST (konum);
 
+-- Geçici kapalı: API'nin "şu an kapalı" dediği otopark (İSPARK isOpen = 0, İzmir status <> 'Opened').
+-- Çalışma saatinden bağımsızdır; otopark_durumu.acik_mi bunu da hesaba katar. Simülasyonda hep FALSE.
+ALTER TABLE otoparklar ADD COLUMN IF NOT EXISTS gecici_kapali BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- -----------------------------------------------------------------------------
 -- 4) ARAÇ HAREKETLERİ (5 dakikalık özet)
 --    Her otopark için her 5 dakikada bir satır: o aralıkta kaç araç girdi, kaç araç çıktı.
@@ -260,7 +264,7 @@ CREATE VIEW otopark_durumu AS
 SELECT o.id, o.sehir_id, o.ad, o.ilce, o.adres, o.enlem, o.boylam, o.kapasite, o.tur, o.profil,
        o.ucretsiz_dakika, o.ucret_1saat, o.ucret_2saat, o.ucret_4saat, o.ucret_gunluk, o.abonman_aylik,
        o.tarife_kaynagi, o.acilis_saati, o.kapanis_saati, o.hafta_sonu, o.kaynak, o.dis_id,
-       o.dolu_sayisi, o.son_guncelleme,
+       o.dolu_sayisi, o.son_guncelleme, o.gecici_kapali,
        s.ad AS il,
        b.id AS bolge_id,
        b.ad AS bolge,
@@ -278,7 +282,7 @@ SELECT o.id, o.sehir_id, o.ad, o.ilce, o.adres, o.enlem, o.boylam, o.kapasite, o
            WHEN e.net * 100.0 / o.kapasite <= -2    THEN 'bosaliyor'
            ELSE 'sabit'
        END AS egilim,
-       acik_mi(o.acilis_saati, o.kapanis_saati, o.hafta_sonu) AS acik_mi
+       (NOT o.gecici_kapali AND acik_mi(o.acilis_saati, o.kapanis_saati, o.hafta_sonu)) AS acik_mi
   FROM otoparklar o
   JOIN sehirler s ON s.plaka = o.sehir_id
   JOIN bolgeler b ON b.id = s.bolge_id
@@ -551,7 +555,17 @@ $$ LANGUAGE sql STABLE;
 --
 --    Örnek: SELECT api_otopark_guncelle('ispark', '1234', 34, 'Kadıköy Otoparkı',
 --                                       40.99, 29.03, 200, 150, 'Kadıköy', 'kapali');
+--
+--    İsteğe bağlı ek bilgiler (Muratcan, 14.12.2026): adres, çalışma saatleri, ücretsiz dakika, tarife,
+--    hafta sonu ve geçici kapalı. NULL gönderilen alan DEĞİŞMEZ (mevcut değer korunur), bu yüzden eski
+--    çağrılar aynen çalışır. Adla vermek en okunaklısı:
+--      SELECT api_otopark_guncelle(p_kaynak := 'ispark', p_dis_id := '1234', ..., p_dolu_sayisi := 150,
+--                                  p_acilis_saati := '08:00', p_kapanis_saati := '20:00',
+--                                  p_ucret_1saat := 110, p_ucret_gunluk := 370, p_gecici_kapali := FALSE);
 -- -----------------------------------------------------------------------------
+-- Parametre listesi değişti: eski (11 parametreli) sürüm silinir, yoksa ikisi yan yana kalırdı.
+DROP FUNCTION IF EXISTS api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE PRECISION, DOUBLE PRECISION,
+                                             INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ);
 CREATE OR REPLACE FUNCTION api_otopark_guncelle(
     p_kaynak      TEXT,
     p_dis_id      TEXT,
@@ -563,7 +577,19 @@ CREATE OR REPLACE FUNCTION api_otopark_guncelle(
     p_dolu_sayisi INTEGER,
     p_ilce        TEXT DEFAULT NULL,
     p_tur         TEXT DEFAULT NULL,
-    p_zaman       TIMESTAMPTZ DEFAULT now())
+    p_zaman       TIMESTAMPTZ DEFAULT now(),
+    p_adres           TEXT    DEFAULT NULL,
+    p_acilis_saati    TEXT    DEFAULT NULL,
+    p_kapanis_saati   TEXT    DEFAULT NULL,
+    p_hafta_sonu      TEXT    DEFAULT NULL,
+    p_ucretsiz_dakika INTEGER DEFAULT NULL,
+    p_ucret_1saat     INTEGER DEFAULT NULL,
+    p_ucret_2saat     INTEGER DEFAULT NULL,
+    p_ucret_4saat     INTEGER DEFAULT NULL,
+    p_ucret_gunluk    INTEGER DEFAULT NULL,
+    p_abonman_aylik   INTEGER DEFAULT NULL,
+    p_tarife_kaynagi  TEXT    DEFAULT NULL,
+    p_gecici_kapali   BOOLEAN DEFAULT NULL)
 RETURNS INTEGER
 SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -631,6 +657,22 @@ BEGIN
                ilce = COALESCE(p_ilce, ilce), tur = COALESCE(p_tur, tur)
          WHERE id = v_id;
     END IF;
+
+    -- İsteğe bağlı ek bilgiler: sadece gönderilenler yazılır (NULL = değiştirme)
+    UPDATE otoparklar SET
+           adres           = COALESCE(NULLIF(btrim(p_adres), ''), adres),
+           acilis_saati    = COALESCE(p_acilis_saati, acilis_saati),
+           kapanis_saati   = COALESCE(p_kapanis_saati, kapanis_saati),
+           hafta_sonu      = COALESCE(p_hafta_sonu, hafta_sonu),
+           ucretsiz_dakika = COALESCE(p_ucretsiz_dakika, ucretsiz_dakika),
+           ucret_1saat     = COALESCE(p_ucret_1saat, ucret_1saat),
+           ucret_2saat     = COALESCE(p_ucret_2saat, ucret_2saat),
+           ucret_4saat     = COALESCE(p_ucret_4saat, ucret_4saat),
+           ucret_gunluk    = COALESCE(p_ucret_gunluk, ucret_gunluk),
+           abonman_aylik   = COALESCE(p_abonman_aylik, abonman_aylik),
+           tarife_kaynagi  = COALESCE(p_tarife_kaynagi, tarife_kaynagi),
+           gecici_kapali   = COALESCE(p_gecici_kapali, gecici_kapali)
+     WHERE id = v_id;
 
     RETURN v_id;
 END;
@@ -805,10 +847,14 @@ REVOKE EXECUTE ON FUNCTION simulasyonu_sifirla() FROM PUBLIC, otopark_okuyucu, o
 -- API otoparklarını yazan fonksiyon yönetici yetkisiyle çalışır (SECURITY DEFINER);
 -- PostgreSQL yeni fonksiyonları varsayılan olarak herkese açtığı için sadece backend'e bırakılır.
 REVOKE EXECUTE ON FUNCTION api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE PRECISION, DOUBLE PRECISION,
-                                                INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ)
+                                                INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ,
+                                                TEXT, TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, INTEGER,
+                                                INTEGER, INTEGER, TEXT, BOOLEAN)
     FROM PUBLIC, otopark_simulasyon;
 GRANT EXECUTE ON FUNCTION api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE PRECISION, DOUBLE PRECISION,
-                                               INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ)
+                                               INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ,
+                                               TEXT, TEXT, TEXT, TEXT, INTEGER, INTEGER, INTEGER, INTEGER,
+                                               INTEGER, INTEGER, TEXT, BOOLEAN)
     TO otopark_okuyucu;
 REVOKE EXECUTE ON FUNCTION doluluk_guncelle() FROM PUBLIC;
 

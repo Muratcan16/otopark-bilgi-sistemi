@@ -312,7 +312,7 @@ Gaziantep'in API'si bozuk olduğu için API şehirlerinden çıkarıldı; diğer
 
 ## Backend ile yapılan değişiklikler (Muratcan)
 
-Bu bölüm, backend tarafında veritabanında yapılanları özetler. Şemaya (`schema.sql`) dokunulmadı.
+Bu bölüm, backend tarafında veritabanında yapılanları özetler. `schema.sql`'deki değişiklik 4. maddede.
 
 ### 1. İzmir: 75 otopark CSV'ye eklendi (`ege.csv`, plaka 35)
 
@@ -340,6 +340,33 @@ Bu bölüm, backend tarafında veritabanında yapılanları özetler. Şemaya (`
 
 API'si 12–14.12.2026 arası hep hata verdi. API şehirlerinden çıkarıldı; `schema.sql`'de zaten `'simulasyon'`.
 
+### 4. `schema.sql` değişikliği: `api_otopark_guncelle()` genişletildi (14.12.2026)
+
+Önceden API otoparkları "24 saat açık / fiyat bilgisi yok" görünüyordu. Değişenler:
+
+- **Fonksiyona 12 isteğe bağlı parametre** eklendi (hepsi `DEFAULT NULL`, sona eklendi):
+  `p_adres, p_acilis_saati, p_kapanis_saati, p_hafta_sonu, p_ucretsiz_dakika, p_ucret_1saat, p_ucret_2saat,
+  p_ucret_4saat, p_ucret_gunluk, p_abonman_aylik, p_tarife_kaynagi, p_gecici_kapali`.
+  **NULL gönderilen alan değişmez** (`COALESCE`), eski 10–11 parametreli çağrılar aynen çalışır.
+- Parametre listesi değiştiği için eski sürüm `DROP FUNCTION` ile siliniyor (yoksa iki sürüm yan yana kalırdı);
+  dosyanın sonundaki `GRANT/REVOKE` satırları yeni imzaya göre güncellendi (yine sadece `otopark_okuyucu`).
+- **Yeni sütun `otoparklar.gecici_kapali`** (BOOLEAN, varsayılan FALSE): API'nin "şu an kapalı" dediği otopark
+  (İSPARK `isOpen = 0`, İzmir `status <> 'Opened'`). Simülasyon otoparklarında hep FALSE.
+- **`otopark_durumu`:** `gecici_kapali` sütunu eklendi; `acik_mi` = `NOT gecici_kapali AND acik_mi(saatler)`.
+  Diğer fonksiyonlar (`yakindaki_otoparklar`, `otopark_ara`…) açık/kapalıyı görünümden okuduğu için kendiliğinden uyar.
+
+Sonuç (backend 5 dakikada bir yazıyor):
+
+| | İSPARK (233) | İzmir (7) |
+|---|---|---|
+| Gerçek tarife | 232 (İSPARK `ParkDetay`, günde bir kez çekilir) | 4 (İZELMAN 2026 ücret tablosu; 3 yol kenarının tarifesi yayınlanmamış) |
+| Çalışma saati | 233 (`workHours`) | 7 (API `openingHours`) |
+| Ücretsiz dakika | 233 (`freeTime`) | — |
+| Adres | 233 | 7 (İZELMAN listesinden) |
+| Geçici kapalı | 24 | 0 |
+
+**Ekip için:** `git pull` sonrası `schema.sql`'i bir kez çalıştırın (pgAdmin → F5). Veri silinmez.
+
 ### Sayılar
 
 | | Otopark |
@@ -351,11 +378,8 @@ API'si 12–14.12.2026 arası hep hata verdi. API şehirlerinden çıkarıldı; 
 
 ## Açık konular
 
-- **`api_otopark_guncelle()` saat, fiyat ve ücretsiz dakika almıyor:** API otoparkları (240) sitede "24 saat açık"
-  ve "fiyat bilgisi yok" görünüyor. Oysa İSPARK çalışma saatini (`workHours`) ve ücretsiz süreyi (`freeTime`),
-  İZELMAN sensörlü 7 otoparkın saat ve fiyatını yayınlıyor. Fonksiyona isteğe bağlı `acilis_saati`, `kapanis_saati`,
-  `ucretsiz_dakika` ve ücret parametreleri eklenirse backend bunları da yazar (İrfan ↔ Muratcan).
-- **İSPARK'ın `isOpen` alanı** (otopark geçici kapalı mı) şu an kullanılmıyor; aynı fonksiyon değişikliğiyle eklenebilir.
+- ~~`api_otopark_guncelle()` saat ve fiyat almıyor~~ → çözüldü, bkz. [4. madde](#4-schemasql-değişikliği-api_otopark_guncelle-genişletildi-14122026).
+- **İzmir'in 3 yol kenarı sensörlü otoparkının** tarifesi İZELMAN tablosunda yok; sitede "fiyat bilgisi yok".
 - **Belediye otoparkı (`carsi`):** 59 ilde yok (`veri_kontrol()` listeler). Rehber her ilde en az bir tane istiyor;
   OpenStreetMap'te bu illerde kayıtlı belediye otoparkı bulunamadı, elle eklenebilir.
 - **`yol_ustu` ve `konut`:** Şemada tanımlı ama henüz bu türde/profilde otopark yok.

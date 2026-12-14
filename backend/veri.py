@@ -117,6 +117,7 @@ def otoparklari_yukle():
         o["egilim"] = None
         o["net_degisim_30dk"] = None
         o["acik_mi"] = None  # CSV modunda main.py hesaplar
+        o["gecici_kapali"] = False
     return sorted(otoparklar, key=lambda o: o["id"])
 
 
@@ -160,7 +161,8 @@ def _satirdan_otopark(r):
         "son_guncelleme": r["son_guncelleme"].isoformat() if veri_var and r["son_guncelleme"] else None,
         "egilim": r["egilim"],
         "net_degisim_30dk": r["net_degisim_30dk"],
-        "acik_mi": r["acik_mi"],  # resmi tatilleri de bilir
+        "acik_mi": r["acik_mi"],  # resmi tatilleri ve geçici kapanmayı da bilir
+        "gecici_kapali": r.get("gecici_kapali", False),  # API "şu an kapalı" dedi (İSPARK isOpen = 0)
     }
 
 

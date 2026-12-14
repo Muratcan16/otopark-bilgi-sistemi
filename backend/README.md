@@ -16,8 +16,9 @@ siteyi de ana adresten yayınlar. İstanbul (İSPARK) ve İzmir'in canlı verisi
   Aralık `.env`'de `DIS_API_DAKIKA=10` gibi değiştirilebilir; `DIS_API_DAKIKA=0` hiç çekmez.
 - Her otopark veritabanındaki `api_otopark_guncelle()` ile yazılır (yoksa eklenir, varsa doluluğu güncellenir).
 - Bir kaynak hata verirse (ör. İzmir API'si yavaş) diğeri etkilenmez. Son çalışmanın sonucu `/api/durum`'da.
-- **Eksik:** `api_otopark_guncelle()` saat ve fiyat almadığı için API otoparkları "24 saat açık / fiyat bilgisi yok"
-  görünür → [database/README.md](../database/README.md#açık-konular).
+- Doluluğun yanında **çalışma saati, ücretsiz dakika, gerçek tarife, adres ve "geçici kapalı"** bilgisi de yazılır.
+  İSPARK'ın tarife ve adresi otopark başına ayrı istekle (`ParkDetay`) alındığı için **günde bir kez** çekilir
+  (233 istek, ~2 dakika; sunucu açılışında da çalışır). İzmir'in tarifesi/adresi `dis_api.py`'de (İZELMAN açık verisi).
 
 ## Veri kaynağı: veritabanı ya da CSV
 

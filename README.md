@@ -45,7 +45,7 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 
 - [x] Repo, klasör yapısı, çalışma kuralları
 - [x] Otopark listeleri: **7 bölgenin hepsi** — 80 il, 647 otopark (İzmir'in 75'i İZELMAN açık verisinden) + **240 canlı API otoparkı** = **887**
-- [x] Fiyat tarifeleri ve çalışma saatleri (CSV'deki 647 otoparkın hepsi; API otoparklarında henüz yok)
+- [x] Fiyat tarifeleri ve çalışma saatleri (887 otoparkın hepsi; İSPARK'ın 232'si ve İzmir'in 18'i gerçek tarife)
 - [x] Backend iskeleti: otopark listelerini API olarak sunuyor, "şu an açık mı" hesaplıyor → [backend/README.md](backend/README.md)
 
 ### Yapılacaklar
@@ -56,7 +56,7 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 - [ ] **Berk:** Canlı araç giriş/çıkış verisi (simülasyon)
 - [x] **Backend:** Veritabanından okuma (`.env` yoksa CSV'den) → [backend/README.md](backend/README.md)
 - [x] **Backend:** İstanbul (İSPARK) ve İzmir API entegrasyonu, 5 dakikada bir → [backend/README.md](backend/README.md)
-- [ ] **İrfan + Muratcan:** API otoparklarının saat ve fiyatı için `api_otopark_guncelle()`'ye parametre eklemek → [database/README.md](database/README.md#açık-konular)
+- [x] **Muratcan:** `api_otopark_guncelle()` genişletildi: API otoparklarında saat, gerçek fiyat, adres, geçici kapalı → [database/README.md](database/README.md#backend-ile-yapılan-değişiklikler-muratcan)
 - [x] **Gaziantep:** Belediyenin otopark API'si bozuk olduğu için API şehirlerinden **çıkarıldı**;
   diğer iller gibi `guneydogu.csv` içinde, doluluğu simülasyondan gelir
 - [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)

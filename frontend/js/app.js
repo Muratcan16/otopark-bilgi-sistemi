@@ -78,6 +78,7 @@ const renkAdi = (r) => ({ yesil: t("bos"), sari: t("dolmakUzere"), kirmizi: t("d
 
 function saatYazi(o) {
   const s = o.calisma_saatleri;
+  if (o.gecici_kapali) return t("geciciKapali");
   if (o.acik_mi) return s.yirmi_dort_saat ? t("acik24") : t("acikSaat", { a: s.acilis, k: s.kapanis });
   const gun = new Date().getDay(); // 0 pazar, 6 cumartesi
   if ((gun === 0 || gun === 6) && !s.hafta_sonu_acik) return t("kapaliHaftaSonu");
