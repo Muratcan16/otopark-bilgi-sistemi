@@ -2,52 +2,12 @@
 
 Sorumlu: Muratcan
 
-Python + FastAPI. Otopark verisini **PostgreSQL veritabanından** okuyup frontend'e REST API olarak sunar,
-siteyi de ana adresten yayınlar. İstanbul (İSPARK) ve İzmir'in canlı verisini **5 dakikada bir** çekip veritabanına yazar.
+Python + FastAPI. Otopark verisini **PostgreSQL veritabanından** okuyup REST API olarak sunar, siteyi de
+ana adresten yayınlar. İstanbul (İSPARK) ve İzmir'in canlı verisini **5 dakikada bir** çekip veritabanına yazar.
 
-## Canlı veri: İSPARK ve İzmir (`dis_api.py`)
+## Çalıştırma
 
-| Kaynak | Adres | Otopark |
-|--------|-------|---------|
-| İSPARK | `https://api.ibb.gov.tr/ispark/Park` | 233 (hepsi anlık boş yer) |
-| İzmir (İZUM) | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | 7 sensörlü otopark |
-
-- Sunucu açılınca hemen, sonra **5 dakikada bir** arka planda çalışır (sadece veritabanı modunda).
-  Aralık `.env`'de `DIS_API_DAKIKA=10` gibi değiştirilebilir; `DIS_API_DAKIKA=0` hiç çekmez.
-- Her otopark veritabanındaki `api_otopark_guncelle()` ile yazılır (yoksa eklenir, varsa doluluğu güncellenir).
-- Bir kaynak hata verirse (ör. İzmir API'si yavaş) diğeri etkilenmez. Son çalışmanın sonucu `/api/durum`'da.
-- Doluluğun yanında **çalışma saati, ücretsiz dakika, gerçek tarife, adres ve "geçici kapalı"** bilgisi de yazılır.
-  İSPARK'ın tarife ve adresi otopark başına ayrı istekle (`ParkDetay`) alındığı için **günde bir kez** çekilir
-  (233 istek, ~2 dakika; sunucu açılışında da çalışır). İzmir'in tarifesi/adresi `dis_api.py`'de (İZELMAN açık verisi).
-
-## Veri kaynağı: veritabanı ya da CSV
-
-| `backend/.env` | Backend ne okur | Doluluk | Açık / kapalı |
-|----------------|-----------------|---------|---------------|
-| `DATABASE_URL` **var** | PostgreSQL → `otopark_durumu` görünümü | Canlı (simülasyon / API) | Veritabanı hesaplar, **resmi tatilleri bilir** |
-| **yok** | `database/seed/*.csv` | Yok (`null`) | Backend hesaplar (tatilleri bilmez) |
-
-Böylece PostgreSQL kurmamış biri de projeyi çalıştırabilir. Hangi kaynağın kullanıldığını
-**http://127.0.0.1:8000/api/durum** gösterir.
-
-### Veritabanına bağlamak (bir kez)
-
-1. PostgreSQL + PostGIS kurun, `otopark` veritabanını ve `backend` kullanıcısını açın → [database/README.md](../database/README.md)
-2. `backend/.env.example` dosyasını kopyalayıp adını **`.env`** yapın, içine `backend` kullanıcısının şifresini yazın.
-   `.env` GitHub'a gönderilmez (`.gitignore`), herkes kendi bilgisayarında kendi şifresiyle oluşturur.
-
-> **Türkçe Windows'ta PostgreSQL kurulumu** "locale name Turkish_Türkiye.1254 contains non-ASCII characters"
-> hatasıyla veritabanını oluşturamayabilir (programlar kurulur ama hizmet çalışmaz). Çözüm: veritabanını
-> Türkçe ayarın ASCII adıyla elle oluşturmak — yönetici PowerShell'de:
-> ```
-> & "C:\Program Files\PostgreSQL\17\bin\initdb.exe" -D "C:\Program Files\PostgreSQL\17\data" -U postgres -E UTF8 --locale-provider=icu --icu-locale=tr-TR --locale=tr-TR --auth=scram-sha-256 --pwprompt
-> & "C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe" register -N postgresql-x64-17 -U "NT AUTHORITY\NetworkService" -D "C:\Program Files\PostgreSQL\17\data" -S auto
-> Start-Service postgresql-x64-17
-> ```
-
-## Çalıştırma (ilk kez)
-
-`backend` klasöründe:
+İlk kez (`backend` klasöründe):
 
 ```
 python -m venv venv
@@ -63,68 +23,117 @@ Sonraki seferlerde sadece:
 uvicorn main:app --reload
 ```
 
-- Site: **http://127.0.0.1:8000** (backend `frontend` klasörünü de sunar)
-- API dokümanı: **http://127.0.0.1:8000/docs** → tüm endpoint'leri buradan deneyebilirsin.
+| Adres | Ne |
+|-------|----|
+| http://127.0.0.1:8000 | Site (backend `frontend` klasörünü de sunar) |
+| http://127.0.0.1:8000/docs | API dokümanı: bütün endpoint'ler buradan denenebilir |
+| http://127.0.0.1:8000/api/durum | Veritabanı mı CSV mi, kaç otopark, canlı veri en son ne zaman çekildi |
 
-> PowerShell "running scripts is disabled" hatası verirse bir kere şunu çalıştır:
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+> PowerShell "running scripts is disabled" hatası verirse bir kez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## Veri kaynağı: veritabanı ya da CSV
+
+| `backend/.env` | Backend ne okur | Doluluk | Açık / kapalı |
+|----------------|-----------------|---------|---------------|
+| `DATABASE_URL` **var** | PostgreSQL → `otopark_durumu` görünümü | Canlı (API / simülasyon) | Veritabanı hesaplar: resmi tatiller ve geçici kapanma dahil |
+| **yok** | `database/seed/*.csv` | Yok (`null`) | Backend hesaplar (tatilleri bilmez) |
+
+Böylece PostgreSQL kurmamış biri de projeyi çalıştırabilir.
+
+### Veritabanına bağlamak (bir kez)
+
+1. PostgreSQL + PostGIS kurun, `otopark` veritabanını ve `backend` kullanıcısını açın → [database/README.md](../database/README.md#kurulum-her-bilgisayarda-bir-kez)
+2. `backend/.env.example` dosyasını kopyalayıp adını **`.env`** yapın, içine `backend` kullanıcısının şifresini yazın.
+   `.env` GitHub'a gönderilmez; herkes kendi bilgisayarında kendi şifresiyle oluşturur.
+
+> **Türkçe Windows'ta PostgreSQL kurulumu** "locale name Turkish_Türkiye.1254 contains non-ASCII characters"
+> hatasıyla veritabanını oluşturamayabilir (programlar kurulur ama hizmet çalışmaz). Çözüm: veritabanını
+> Türkçe ayarın ASCII adıyla elle oluşturmak. **Yönetici** PowerShell'de:
+> ```
+> & "C:\Program Files\PostgreSQL\17\bin\initdb.exe" -D "C:\Program Files\PostgreSQL\17\data" -U postgres -E UTF8 --locale-provider=icu --icu-locale=tr-TR --locale=tr-TR --auth=scram-sha-256 --pwprompt
+> & "C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe" register -N postgresql-x64-17 -U "NT AUTHORITY\NetworkService" -D "C:\Program Files\PostgreSQL\17\data" -S auto
+> Start-Service postgresql-x64-17
+> ```
+
+## Canlı veri
+
+`dis_api.py`, sunucu açılınca hemen ve sonra **5 dakikada bir** arka planda çalışır (sadece veritabanı modunda).
+
+| Kaynak | Adres | Otopark | Gelen bilgi |
+|--------|-------|---------|-------------|
+| İSPARK | `https://api.ibb.gov.tr/ispark/Park` | 233 | Anlık boş yer, çalışma saati, ücretsiz dakika, geçici kapalı (`isOpen`) |
+| İSPARK detay | `https://api.ibb.gov.tr/ispark/ParkDetay?id=…` | 233 | Gerçek tarife ve adres. Otopark başına bir istek (~2 dk) olduğu için **günde bir kez** |
+| İzmir (İZUM) | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | 7 sensörlü | Anlık doluluk, çalışma saati. Ad, ilçe, adres ve tarife İZELMAN açık verisinden (`dis_api.py` içinde) |
+
+- Her otopark veritabanındaki `api_otopark_guncelle()` ile yazılır: yoksa eklenir, varsa güncellenir
+  (bkz. [database/README.md](../database/README.md#backend-ile-yapılan-değişiklikler-muratcan)).
+- Bir kaynak hata verirse diğeri etkilenmez. Son çalışmanın sonucu `/api/durum`'da.
+- Aralık `.env`'de değiştirilebilir: `DIS_API_DAKIKA=10`. `DIS_API_DAKIKA=0` yazılırsa hiç çekilmez.
+- **Sunucu kapalıyken canlı veri güncellenmez**; doluluk en son çekildiği haliyle kalır.
 
 ## Endpoint'ler
 
-| Endpoint                          | Açıklama                                           |
-|-----------------------------------|----------------------------------------------------|
-| `GET /api/durum`                  | Kullanılan kaynak (`veritabani` / `csv`), otopark ve canlı otopark sayısı, son İSPARK/İzmir güncellemesi |
-| `GET /api/bolgeler`               | 7 bölge, il ve otopark sayılarıyla                 |
-| `GET /api/sehirler`               | 81 il (`?bolge_id=1` ile filtrelenebilir). `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` |
-| `GET /api/sehirler/{plaka}`       | Tek il                                             |
-| `GET /api/otoparklar`             | Otoparklar (`?plaka=16`, `?bolge_id=1`, `?profil=hastane`) |
-| `GET /api/otoparklar/{id}`        | Tek otopark (id = plaka × 1000 + sıra, ör. `16001`) |
+| Endpoint                    | Açıklama |
+|-----------------------------|----------|
+| `GET /api/durum`            | Kaynak (`veritabani` / `csv`), otopark ve canlı otopark sayısı, son İSPARK/İzmir güncellemesi |
+| `GET /api/bolgeler`         | 7 bölge, il ve otopark sayılarıyla |
+| `GET /api/sehirler`         | 81 il (`?bolge_id=1`). `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` |
+| `GET /api/sehirler/{plaka}` | Tek il |
+| `GET /api/otoparklar`       | Otoparklar (`?plaka=16`, `?bolge_id=1`, `?profil=hastane`) |
+| `GET /api/otoparklar/{id}`  | Tek otopark (id = plaka × 1000 + sıra, ör. `16001`) |
 
 Veritabanı kapalıysa ya da şifre yanlışsa endpoint'ler **503** döner.
 
-### Örnek otopark
+### Örnek otopark (İSPARK)
 
 ```json
 {
-  "id": 16001,
-  "plaka": 16,
-  "ad": "Yüksek İhtisas Eğitim ve Araştırma Hastanesi Otoparkı",
-  "ilce": "Yıldırım",
-  "adres": "Mimar Sinan Mahallesi, Mimar Sinan Bulvarı, 16310 Yıldırım/Bursa",
-  "enlem": 40.18489,
-  "boylam": 29.12881,
-  "kapasite": 430,
-  "tur": "acik",
-  "profil": "hastane",
-  "ucretsiz_dakika": 30,
+  "id": 34001,
+  "plaka": 34,
+  "ad": "15 Temmuz Şehitler Meydanı Zeminaltı Otoparkı",
+  "ilce": "Ümraniye",
+  "adres": "Ümraniye 15 Temmuz Şehitler Meydanı",
+  "enlem": 41.0246,
+  "boylam": 29.0915,
+  "kapasite": 1029,
+  "tur": "kapali",
+  "profil": null,
+  "ucretsiz_dakika": 15,
   "tarife": {
-    "ucret_1saat": 30, "ucret_2saat": 40, "ucret_4saat": 50,
-    "ucret_gunluk": 70, "abonman_aylik": 800,
-    "ucretsiz": false, "kaynak": "tahmini"
+    "ucret_1saat": 110, "ucret_2saat": 140, "ucret_4saat": 170,
+    "ucret_gunluk": 370, "abonman_aylik": 3500,
+    "ucretsiz": false, "kaynak": "gercek"
   },
   "calisma_saatleri": {
     "acilis": "00:00", "kapanis": "24:00",
     "hafta_sonu_acik": true, "yirmi_dort_saat": true
   },
-  "kaynak": "simulasyon",
+  "kaynak": "ispark",
   "acik_mi": true,
-  "dolu_sayisi": null,
-  "doluluk_orani": null,
-  "son_guncelleme": null,
-  "egilim": null,
-  "net_degisim_30dk": null
+  "gecici_kapali": false,
+  "dolu_sayisi": 767,
+  "doluluk_orani": 74.5,
+  "son_guncelleme": "2026-12-14T17:55:00+03:00",
+  "egilim": "sabit",
+  "net_degisim_30dk": 4
 }
 ```
 
-- `dolu_sayisi`, `doluluk_orani`, `son_guncelleme`: Otoparkın **hiç araç hareketi kaydı yoksa** `null`
-  ("doluluk verisi bekleniyor"). Simülasyon başlamadan veritabanında doluluk 0 görünür; bunu "boş" diye
-  göstermemek için böyle yapılır.
-- `egilim`: `doluyor` / `bosaliyor` / `sabit` (son 30 dakika) ya da `null`. `net_degisim_30dk`: aynı sürede araç farkı.
-- `kaynak`: `simulasyon`, `ispark` ya da `izmir`.
+| Alan | Anlamı |
+|------|--------|
+| `kaynak` | `ispark` / `izmir` (gerçek, canlı) ya da `simulasyon` |
+| `dolu_sayisi`, `doluluk_orani`, `son_guncelleme` | Otoparkın **hiç araç hareketi kaydı yoksa** `null` ("doluluk verisi bekleniyor"). Simülasyon başlamadan veritabanında doluluk 0 görünür; bunu "boş" diye göstermemek için |
+| `acik_mi` | Şu an açık mı (Türkiye saati, resmi tatiller, geçici kapanma dahil) |
+| `gecici_kapali` | API "şu an kapalı" dedi (İSPARK `isOpen = 0`). Sitede "Geçici olarak kapalı" |
+| `egilim` | `doluyor` / `bosaliyor` / `sabit` (son 30 dakika) ya da `null`; `net_degisim_30dk`: aynı sürede araç farkı |
+| `tarife` | `null` ise fiyat bilinmiyor; `ucretsiz: true` ise ücretsiz otopark |
 
 ## Dosyalar
 
-- `main.py` → endpoint'ler, kaynak seçimi, CSV modunda açık/kapalı hesabı, 5 dakikalık API döngüsü
-- `dis_api.py` → İSPARK ve İzmir API'lerinden veri çekip veritabanına yazma
-- `veri.py` → il/bölge listesi; veritabanından (`otopark_durumu`) ya da CSV'den okuma
-- `.env.example` → `.env` için şablon (şifresiz)
+| Dosya | İçerik |
+|-------|--------|
+| `main.py` | Endpoint'ler, kaynak seçimi, CSV modunda açık/kapalı hesabı, 5 dakikalık canlı veri döngüsü |
+| `dis_api.py` | İSPARK ve İzmir API'lerinden veri çekip veritabanına yazma |
+| `veri.py` | İl/bölge listesi; veritabanından (`otopark_durumu`) ya da CSV'den okuma |
+| `.env.example` | `.env` için şifresiz şablon |
+| `requirements.txt` | Python paketleri |

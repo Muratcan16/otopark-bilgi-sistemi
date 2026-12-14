@@ -229,6 +229,19 @@ SELECT api_otopark_guncelle(
 - Doluluk değişimini araç hareketi olarak yazar: API otoparkları da eğilim, geçmiş, yoğun saatler ve tahminden yararlanır.
 - Kapasitesi 0 ya da boş gelen otopark atlanır (`NULL` döner). Aynı ilde aynı ad varsa adın sonuna API numarası eklenir.
 - API otoparklarının tarifesi yoksa `ucret_hesapla` `NULL` döner; profil ve çalışma saati boşsa 24 saat açık sayılır.
+- **İsteğe bağlı ek bilgiler** (adres, çalışma saatleri, ücretsiz dakika, tarife, geçici kapalı) adla verilir;
+  NULL verilen alan değişmez. Backend'in kullandığı tam çağrı `backend/dis_api.py` → `GUNCELLE_SQL`:
+
+```sql
+SELECT api_otopark_guncelle(p_kaynak := 'ispark', p_dis_id := '3068', p_sehir_id := 34,
+       p_ad := '15 Temmuz Şehitler Meydanı Zeminaltı Otoparkı', p_enlem := 41.0246, p_boylam := 29.0915,
+       p_kapasite := 1029, p_dolu_sayisi := 767, p_ilce := 'Ümraniye', p_tur := 'kapali',
+       p_acilis_saati := '00:00', p_kapanis_saati := '24:00', p_ucretsiz_dakika := 15,
+       p_ucret_1saat := 110, p_ucret_2saat := 140, p_ucret_4saat := 170, p_ucret_gunluk := 370,
+       p_abonman_aylik := 3500, p_tarife_kaynagi := 'gercek', p_gecici_kapali := FALSE);
+```
+
+  Ayrıntı: [Backend ile yapılan değişiklikler → 4](#4-schemasql-değişikliği-api_otopark_guncelle-genişletildi-14122026).
 
 ### Arama
 

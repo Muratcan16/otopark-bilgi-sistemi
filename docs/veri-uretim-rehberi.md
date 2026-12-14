@@ -1,24 +1,29 @@
 # Otopark Verisi Hazırlama Rehberi
 
-Her kişi kendi bölgesindeki illerin otoparklarını hazırlar.
-Araç giriş/çıkış verisini **veritabanı ekibi (İrfan, Berk)** üretecek.
-Biz sadece otoparkların **listesini ve özelliklerini** hazırlıyoruz.
+Otopark listelerinin (`database/seed/*.csv`) nasıl hazırlandığını ve yeni otopark eklerken uyulacak kuralları anlatır.
+**7 bölgenin hepsi hazır** (647 otopark); bu rehber yeni otopark eklemek ya da bir satırı düzeltmek içindir.
+Araç giriş/çıkış (doluluk) verisi bu dosyalarda değil; simülasyon (Berk) ve API'ler (backend) üretir.
+
+> **Bir CSV'yi değiştirdikten sonra:** `python database/araclar/yukle_sql_olustur.py` çalıştırın, oluşan
+> `database/yukle.sql`'i pgAdmin'de çalıştırın ve ikisini birlikte commit'leyin ([database/README.md](../database/README.md#dosyalar)).
 
 > **Sadece kamuya ait otoparklar:** belediye otoparkları (katlı, açık, yol üstü), devlet hastaneleri,
 > devlet üniversiteleri, otogarlar, garlar, havalimanları (DHMİ), adliye vb. kamu binaları.
 > AVM, özel hastane, otel gibi **özel işletmeler eklenmez.**
 
-## Kim hangi dosyayı hazırlıyor?
+## Dosyalar ve hazırlayanlar
 
-| Kişi     | Dosya(lar)                                                        |
-|----------|-------------------------------------------------------------------|
-| Muratcan | `database/seed/marmara.csv`, `database/seed/ege.csv`              |
-| İrfan    | `database/seed/karadeniz.csv`                                     |
-| Berk     | `database/seed/ic_anadolu.csv`, `database/seed/guneydogu.csv`     |
-| Tunç     | `database/seed/dogu_anadolu.csv`, `database/seed/akdeniz.csv`     |
+| Dosya | Bölge | Otopark | Hazırlayan | Kaynak |
+|-------|-------|---------|------------|--------|
+| `marmara.csv` | Marmara | 85 | Muratcan | OpenStreetMap |
+| `ege.csv` | Ege | 135 | Muratcan | OpenStreetMap; İzmir'in 75'i İZELMAN açık verisi |
+| `akdeniz.csv` | Akdeniz | 70 | Muratcan (Tunç'un yerine) | OpenStreetMap |
+| `dogu_anadolu.csv` | Doğu Anadolu | 81 | Muratcan (Tunç'un yerine) | OpenStreetMap |
+| `karadeniz.csv` | Karadeniz | 116 | İrfan | OpenStreetMap |
+| `ic_anadolu.csv` | İç Anadolu | 92 | İrfan (Berk'in yerine) | OpenStreetMap |
+| `guneydogu.csv` | Güneydoğu Anadolu | 68 | İrfan (Berk'in yerine) | OpenStreetMap |
 
-Herkes **sadece kendi dosyasını** değiştirir → Git'te çakışma olmaz.
-Başlamak için `database/seed/ornek.csv` dosyasını kopyalayıp kendi bölgenin adıyla kaydet.
+Bir dosyayı aynı anda iki kişi değiştirmesin (Git çakışması). Biçim örneği: `database/seed/ornek.csv`.
 
 ## Sütunlar
 
@@ -95,8 +100,9 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 
 Her ilde **farklı profiller** olsun (en az bir hastane, bir belediye otoparkı). Hepsi `hastane` olursa canlı veri sıkıcı görünür.
 
-> İstanbul (34) için veri **hazırlamıyoruz** — İSPARK API'sinden gelir. İzmir (35): İZELMAN açık verisindeki 75 otopark `ege.csv`'de,
-> sensörlü 7'si API'den gelir. Gaziantep diğer iller gibi hazırlanır.
+> **İstanbul (34)** CSV'de yok: 233 İSPARK otoparkı API'den gelir. **İzmir (35):** İZELMAN açık verisindeki
+> 75 otopark `ege.csv`'de; sensörlü 7'si API'den gelir, CSV'ye **eklenmez** (yoksa iki kez görünür).
+> **Gaziantep** diğer iller gibi CSV'de (API'si bozuk).
 
 ## Koordinat nasıl alınır?
 
@@ -117,33 +123,34 @@ Alternatif: Dosyayı VS Code ya da Not Defteri ile doğrudan düzenlemek.
 
 ★ = Büyükşehir
 
-### Marmara — Muratcan (11 il)
-10 Balıkesir★ · 11 Bilecik · 16 Bursa★ · 17 Çanakkale · 22 Edirne · ~~34 İstanbul★~~ (API) · 39 Kırklareli · 41 Kocaeli★ · 54 Sakarya★ · 59 Tekirdağ★ · 77 Yalova
+### Marmara (11 il)
+10 Balıkesir★ · 11 Bilecik · 16 Bursa★ · 17 Çanakkale · 22 Edirne · ~~34 İstanbul★~~ (İSPARK API) · 39 Kırklareli · 41 Kocaeli★ · 54 Sakarya★ · 59 Tekirdağ★ · 77 Yalova
 
-### Ege — Muratcan (8 il)
-03 Afyonkarahisar · 09 Aydın★ · 20 Denizli★ · ~~35 İzmir★~~ (API) · 43 Kütahya · 45 Manisa★ · 48 Muğla★ · 64 Uşak
+### Ege (8 il)
+03 Afyonkarahisar · 09 Aydın★ · 20 Denizli★ · 35 İzmir★ (75 CSV + 7 API) · 43 Kütahya · 45 Manisa★ · 48 Muğla★ · 64 Uşak
 
-### Karadeniz — İrfan (18 il)
+### Karadeniz (18 il)
 05 Amasya · 08 Artvin · 14 Bolu · 19 Çorum · 28 Giresun · 29 Gümüşhane · 37 Kastamonu · 52 Ordu★ · 53 Rize · 55 Samsun★ · 57 Sinop · 60 Tokat · 61 Trabzon★ · 67 Zonguldak · 69 Bayburt · 74 Bartın · 78 Karabük · 81 Düzce
 
-### İç Anadolu — Berk (13 il)
+### İç Anadolu (13 il)
 06 Ankara★ · 18 Çankırı · 26 Eskişehir★ · 38 Kayseri★ · 40 Kırşehir · 42 Konya★ · 50 Nevşehir · 51 Niğde · 58 Sivas · 66 Yozgat · 68 Aksaray · 70 Karaman · 71 Kırıkkale
 
-### Güneydoğu Anadolu — Berk (9 il)
+### Güneydoğu Anadolu (9 il)
 02 Adıyaman · 21 Diyarbakır★ · 27 Gaziantep★ · 47 Mardin★ · 56 Siirt · 63 Şanlıurfa★ · 72 Batman · 73 Şırnak · 79 Kilis
 
-### Doğu Anadolu — Tunç (14 il)
+### Doğu Anadolu (14 il)
 04 Ağrı · 12 Bingöl · 13 Bitlis · 23 Elazığ · 24 Erzincan · 25 Erzurum★ · 30 Hakkari · 36 Kars · 44 Malatya★ · 49 Muş · 62 Tunceli · 65 Van★ · 75 Ardahan · 76 Iğdır
 
-### Akdeniz — Tunç (8 il)
+### Akdeniz (8 il)
 01 Adana★ · 07 Antalya★ · 15 Burdur · 31 Hatay★ · 32 Isparta · 33 Mersin★ · 46 Kahramanmaraş★ · 80 Osmaniye
 
 ## Bitince
 
 ```
+python database/araclar/yukle_sql_olustur.py
 git pull
-git add database/seed/
-git commit -m "Karadeniz otopark verisi eklendi"
+git add database/seed/ database/yukle.sql
+git commit -m "Trabzon'a 2 otopark eklendi"
 git pull
 git push
 ```
