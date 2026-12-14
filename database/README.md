@@ -88,6 +88,29 @@ SELECT * FROM otopark_durumu WHERE sehir_id = 61 AND doluluk_durumu = 'dolmak_uz
 `dolmak_uzere` (%60–89, sarı), `dolu` (%90 ve üstü, kırmızı). Eşikler değişecekse
 `schema.sql`'deki görünümde değiştirilir. Kapalı (gri) durumu saate bağlı olduğu için backend hesaplar.
 
+### Ücret hesaplama
+
+`ucret_hesapla(otopark_id, dakika)` kalınacak süre için ödenecek ücreti (TL) döndürür.
+Kurallar sitedeki tarife tablosuyla aynıdır:
+
+| Süre | Ücret |
+|------|-------|
+| Ücretsiz dakikaya kadar | 0 |
+| 1 saate kadar / 2 saate kadar / 4 saate kadar | İlgili kademe |
+| 4–24 saat | Günlük ücret |
+| 24 saatten fazla | Her tam gün için günlük ücret + kalan süre kademeden (en fazla günlük) |
+
+Tarifesi olmayan ya da bulunamayan otopark için `NULL` döner; eksi süre hata verir.
+
+```sql
+SELECT ucret_hesapla(61001, 150);   -- 2,5 saat -> 50
+
+-- Trabzon'da 3,5 saat kalacağım: en ucuz otoparklar
+SELECT ad, ucret_hesapla(id, 210) AS ucret
+  FROM otopark_durumu WHERE sehir_id = 61
+ ORDER BY ucret, ad;
+```
+
 Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
 
 ## Dosyalar

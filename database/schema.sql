@@ -182,4 +182,56 @@ SELECT o.*,
   JOIN sehirler s ON s.plaka = o.sehir_id
   JOIN bolgeler b ON b.id = s.bolge_id;
 
+-- -----------------------------------------------------------------------------
+-- 7) ÜCRET HESAPLAMA
+--    ucret_hesapla(otopark_id, dakika) -> ödenecek ücret (TL)
+--    Kurallar (sitedeki tarife tablosuyla aynı):
+--      * Süre ücretsiz dakikayı geçmezse          -> 0
+--      * 1 saate kadar / 2 saate kadar / 4 saate kadar -> ilgili kademe
+--      * 4 saati geçerse (24 saate kadar)          -> günlük ücret
+--      * 24 saati geçerse: her tam gün için günlük ücret + kalan süre kademeden
+--        (kalan sürenin ücreti hiçbir zaman günlük ücreti geçmez)
+--    Tarifesi olmayan otopark (ör. API'den gelen) ya da bulunamayan otopark -> NULL
+--
+--    Örnek: SELECT ucret_hesapla(61001, 150);   -- 2,5 saat
+--    Örnek: bir ilde 3,5 saat için en ucuz otoparklar:
+--      SELECT ad, ucret_hesapla(id, 210) AS ucret FROM otopark_durumu
+--       WHERE sehir_id = 61 ORDER BY ucret, ad;
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION ucret_hesapla(p_otopark_id INTEGER, p_dakika INTEGER)
+RETURNS INTEGER AS $$
+DECLARE
+    o            otoparklar%ROWTYPE;
+    tam_gun      INTEGER;
+    kalan        INTEGER;
+    kalan_ucret  INTEGER;
+BEGIN
+    IF p_dakika IS NULL OR p_dakika < 0 THEN
+        RAISE EXCEPTION 'Süre 0 ya da daha büyük olmalı (verilen: %)', p_dakika;
+    END IF;
+
+    SELECT * INTO o FROM otoparklar WHERE id = p_otopark_id;
+    IF NOT FOUND OR o.ucret_1saat IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    IF p_dakika <= o.ucretsiz_dakika THEN
+        RETURN 0;
+    END IF;
+
+    tam_gun := p_dakika / 1440;
+    kalan   := p_dakika % 1440;
+
+    kalan_ucret := CASE
+        WHEN kalan = 0    THEN 0
+        WHEN kalan <= 60  THEN o.ucret_1saat
+        WHEN kalan <= 120 THEN o.ucret_2saat
+        WHEN kalan <= 240 THEN o.ucret_4saat
+        ELSE o.ucret_gunluk
+    END;
+
+    RETURN tam_gun * o.ucret_gunluk + LEAST(kalan_ucret, o.ucret_gunluk);
+END;
+$$ LANGUAGE plpgsql STABLE;
+
 COMMIT;
