@@ -445,8 +445,11 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
   .tutamac { display: none; }
   .liste-baslik { padding-top: 12px; touch-action: auto; }
   .onizleme { display: none; }      /* masaüstünde işarete tıklayınca detay panelde açılır */
-  .harita-dugme { bottom: 72px; }
-  .lejant { left: auto; right: 72px; bottom: var(--kenar); max-width: none; }
+  /* Sağ alt köşe: kaynak yazısı (en altta), yakınlaştırma düğmeleri, onların üstünde konum düğmesi */
+  .leaflet-bottom.leaflet-right .leaflet-control-zoom { margin-right: var(--kenar); margin-bottom: 22px; }
+  .harita-dugme { right: var(--kenar); bottom: 120px; }
+  /* Renk açıklaması: haritanın sol altında, soldaki panelin hemen sağında */
+  .lejant { left: calc(var(--kenar) + 400px + 12px); right: auto; bottom: var(--kenar); max-width: none; }
   .sahne[data-panel="tam"] .lejant, .sahne[data-panel="tam"] .harita-dugme { visibility: visible; }
 
   .filtre-penceresi {
