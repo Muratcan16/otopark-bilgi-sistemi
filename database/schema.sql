@@ -2,6 +2,7 @@
 -- Otopark Bilgi Sistemi - PostgreSQL şeması
 -- Dosya: database/schema.sql      Sorumlu: Veritabanı ekibi (İrfan, Berk)
 --
+-- Gereken: PostgreSQL + PostGIS eklentisi (kurulum: database/README.md)
 -- Çalıştırma: pgAdmin -> otopark veritabanı -> Query Tool -> bu dosya -> F5
 -- Tekrar çalıştırılabilir: var olan tabloları ve verileri SİLMEZ.
 --
@@ -12,6 +13,9 @@
 -- =============================================================================
 
 BEGIN;
+
+-- PostGIS: otoparklar arası mesafe sorguları için (bkz. 10. bölüm)
+CREATE EXTENSION IF NOT EXISTS postgis;
 
 -- -----------------------------------------------------------------------------
 -- 1) BÖLGELER (7 coğrafi bölge)
@@ -119,6 +123,12 @@ CREATE TABLE IF NOT EXISTS otoparklar (
 
 CREATE INDEX IF NOT EXISTS idx_otoparklar_sehir ON otoparklar (sehir_id);
 
+-- Konum (PostGIS): enlem/boylam'dan kendiliğinden hesaplanır, elle yazılmaz.
+-- geography tipi mesafeyi metre olarak verir.
+ALTER TABLE otoparklar ADD COLUMN IF NOT EXISTS konum geography(Point, 4326)
+    GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(boylam, enlem), 4326)::geography) STORED;
+CREATE INDEX IF NOT EXISTS idx_otoparklar_konum ON otoparklar USING GIST (konum);
+
 -- -----------------------------------------------------------------------------
 -- 4) ARAÇ HAREKETLERİ (5 dakikalık özet)
 --    Her otopark için her 5 dakikada bir satır: o aralıkta kaç araç girdi, kaç araç çıktı.
@@ -155,14 +165,14 @@ CREATE TRIGGER trg_doluluk_guncelle
     FOR EACH ROW EXECUTE FUNCTION doluluk_guncelle();
 
 -- -----------------------------------------------------------------------------
--- 6) HAZIR GÖRÜNÜM: doluluk oranı, doluluk durumu ve il/bölge adıyla birlikte otoparklar
+-- 6) HAZIR GÖRÜNÜM: doluluk oranı, doluluk durumu, açık/kapalı ve il/bölge adıyla birlikte otoparklar
 --    Backend isterse doğrudan bunu okuyabilir:  SELECT * FROM otopark_durumu;
 --
 --    doluluk_durumu (README'deki renk eşikleri, tek yerde tanımlı):
 --      'bos'          -> %60'ın altı        (yeşil)
 --      'dolmak_uzere' -> %60 - %89          (sarı)
 --      'dolu'         -> %90 ve üstü        (kırmızı)
---    "Kapalı" (gri) durumu saate bağlı olduğu için backend'in acik_mi hesabından gelir.
+--    acik_mi: otopark şu an açık mı (Türkiye saatiyle; backend'deki acik_mi ile aynı kural).
 --
 --    egilim (son 30 dakikadaki giriş - çıkış farkına göre):
 --      'doluyor'   -> net artış kapasitenin %2'si ya da daha fazla   (↑)
@@ -172,10 +182,29 @@ CREATE TRIGGER trg_doluluk_guncelle
 --    "Son 30 dakika" otoparkın en son verisine (son_guncelleme) göre sayılır; böylece
 --    simülasyon geçmiş tarihli veri üretse de doğru çalışır.
 --
---    Not: Yeni sütunlar sadece EN SONA eklenebilir (CREATE OR REPLACE VIEW kuralı).
+--    Görünümler her çalıştırmada silinip yeniden kurulur (veri tutmazlar, kayıp olmaz).
+--    konum sütunu bilerek görünüme alınmadı: API çıktısında okunamaz bir ikili veri olurdu.
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE VIEW otopark_durumu AS
-SELECT o.*,
+CREATE OR REPLACE FUNCTION acik_mi(p_acilis TEXT, p_kapanis TEXT, p_hafta_sonu TEXT,
+                                   p_zaman TIMESTAMPTZ DEFAULT now())
+RETURNS BOOLEAN AS $$
+    SELECT CASE
+        WHEN EXTRACT(ISODOW FROM yerel) >= 6 AND COALESCE(p_hafta_sonu, 'acik') <> 'acik' THEN FALSE
+        WHEN COALESCE(p_acilis, '00:00') = '00:00' AND COALESCE(p_kapanis, '24:00') = '24:00' THEN TRUE
+        WHEN p_acilis <= p_kapanis THEN saat >= p_acilis AND saat < p_kapanis
+        ELSE saat >= p_acilis OR saat < p_kapanis           -- gece yarısını geçen saatler (ör. 18:00-02:00)
+    END
+    FROM (SELECT p_zaman AT TIME ZONE 'Europe/Istanbul' AS yerel,
+                 to_char(p_zaman AT TIME ZONE 'Europe/Istanbul', 'HH24:MI') AS saat) t;
+$$ LANGUAGE sql STABLE;
+
+DROP VIEW IF EXISTS otopark_durumu CASCADE;   -- il_ozeti ve bolge_ozeti aşağıda yeniden kurulur
+
+CREATE VIEW otopark_durumu AS
+SELECT o.id, o.sehir_id, o.ad, o.ilce, o.adres, o.enlem, o.boylam, o.kapasite, o.tur, o.profil,
+       o.ucretsiz_dakika, o.ucret_1saat, o.ucret_2saat, o.ucret_4saat, o.ucret_gunluk, o.abonman_aylik,
+       o.tarife_kaynagi, o.acilis_saati, o.kapanis_saati, o.hafta_sonu, o.kaynak, o.dis_id,
+       o.dolu_sayisi, o.son_guncelleme,
        s.ad AS il,
        b.id AS bolge_id,
        b.ad AS bolge,
@@ -192,7 +221,8 @@ SELECT o.*,
            WHEN e.net * 100.0 / o.kapasite >= 2     THEN 'doluyor'
            WHEN e.net * 100.0 / o.kapasite <= -2    THEN 'bosaliyor'
            ELSE 'sabit'
-       END AS egilim
+       END AS egilim,
+       acik_mi(o.acilis_saati, o.kapanis_saati, o.hafta_sonu) AS acik_mi
   FROM otoparklar o
   JOIN sehirler s ON s.plaka = o.sehir_id
   JOIN bolgeler b ON b.id = s.bolge_id
@@ -263,7 +293,7 @@ $$ LANGUAGE plpgsql STABLE;
 --    Örnek: SELECT * FROM il_ozeti WHERE plaka = 61;
 --    Örnek: SELECT * FROM il_ozeti ORDER BY doluluk_orani DESC LIMIT 10;   -- en dolu iller
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE VIEW il_ozeti AS
+CREATE VIEW il_ozeti AS
 SELECT sehir_id                                                  AS plaka,
        il,
        bolge_id,
@@ -280,7 +310,7 @@ SELECT sehir_id                                                  AS plaka,
   FROM otopark_durumu
  GROUP BY sehir_id, il, bolge_id, bolge;
 
-CREATE OR REPLACE VIEW bolge_ozeti AS
+CREATE VIEW bolge_ozeti AS
 SELECT bolge_id,
        bolge,
        COUNT(DISTINCT sehir_id)                                  AS il_sayisi,
@@ -337,5 +367,36 @@ BEGIN
     RETURN silinen;
 END;
 $$ LANGUAGE plpgsql;
+
+-- -----------------------------------------------------------------------------
+-- 10) YAKINDAKİ MÜSAİT OTOPARKLAR (PostGIS)
+--    yakindaki_otoparklar(otopark_id, yaricap_m, adet)
+--    Bir otoparkın çevresindeki, şu an AÇIK ve DOLU OLMAYAN otoparkları en yakından sıralar.
+--    Kullanıcının konumu kullanılmaz (KVKK): mesafe iki otopark arasındadır.
+--    Varsayılan: 3 km içinde en fazla 5 otopark.
+--
+--    Örnek: SELECT * FROM yakindaki_otoparklar(61001);
+--    Örnek: SELECT * FROM yakindaki_otoparklar(61001, 5000, 3);   -- 5 km, en fazla 3
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION yakindaki_otoparklar(p_otopark_id INTEGER,
+                                                p_yaricap_m  INTEGER DEFAULT 3000,
+                                                p_adet       INTEGER DEFAULT 5)
+RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, mesafe_m INTEGER,
+               doluluk_orani NUMERIC, doluluk_durumu TEXT, bos_yer INTEGER,
+               ucret_1saat INTEGER, enlem DOUBLE PRECISION, boylam DOUBLE PRECISION) AS $$
+    SELECT d.id, d.ad, d.ilce,
+           ROUND(ST_Distance(merkez.konum, o.konum))::INTEGER AS mesafe_m,
+           d.doluluk_orani, d.doluluk_durumu, d.bos_yer, d.ucret_1saat, d.enlem, d.boylam
+      FROM otoparklar merkez
+      JOIN otoparklar o
+        ON o.id <> merkez.id
+       AND ST_DWithin(o.konum, merkez.konum, p_yaricap_m)
+      JOIN otopark_durumu d ON d.id = o.id
+     WHERE merkez.id = p_otopark_id
+       AND d.doluluk_durumu <> 'dolu'
+       AND d.acik_mi
+     ORDER BY ST_Distance(merkez.konum, o.konum)
+     LIMIT p_adet;
+$$ LANGUAGE sql STABLE;
 
 COMMIT;

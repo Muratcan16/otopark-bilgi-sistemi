@@ -15,10 +15,16 @@ PostgreSQL şeması, otopark listeleri (seed) ve canlı araç giriş/çıkış v
 
 ## Kurulum (her bilgisayarda bir kez)
 
-Python gerekmez, sadece PostgreSQL ve pgAdmin.
+Python gerekmez: PostgreSQL, pgAdmin ve PostGIS yeterli.
 
 1. **PostgreSQL'i kurun:** postgresql.org/download/windows adresinden. pgAdmin kurulumla birlikte gelir.
    Kurulumda belirlediğiniz şifreyi not alın.
+   - **PostGIS:** Kurulumun sonunda açılan **Stack Builder**'da PostgreSQL sürümünüzü seçin →
+     **Spatial Extensions** → **PostGIS 3.x Bundle** → kurun.
+     Stack Builder hata verirse PostGIS kurulum dosyasını doğrudan
+     download.osgeo.org/postgis/windows adresinden, PostgreSQL sürümünüzün klasöründen indirin.
+   - Kurulu mu? pgAdmin'de: `SELECT default_version FROM pg_available_extensions WHERE name = 'postgis';`
+     bir sürüm numarası döndürmeli. `schema.sql` eklentiyi veritabanında kendisi açar.
 2. **Veritabanını açın:** pgAdmin → Servers → PostgreSQL → **Databases**'e sağ tık → Create → Database → ad: `otopark` → Save
 3. **Tabloları kurun:** `otopark`'a sağ tık → **Query Tool** → klasör simgesi (Open File) → `database/schema.sql` → **F5**
 4. **Otoparkları yükleyin:** aynı şekilde `database/yukle.sql` → **F5**
@@ -39,9 +45,9 @@ DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
 |-------|----------|-------|
 | `bolgeler` | 7 coğrafi bölge | 7 |
 | `sehirler` | 81 il. `plaka` birincil anahtar; `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` | 81 |
-| `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) | 572 |
+| `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) + `konum` (PostGIS, enlem/boylam'dan otomatik) | 572 |
 | `arac_hareketleri` | 5 dakikalık giriş/çıkış özeti (simülasyon yazar) | büyür |
-| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer`, `egilim` + il ve bölge adı | — |
+| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer`, `egilim`, `acik_mi` + il ve bölge adı | — |
 | `il_ozeti`, `bolge_ozeti` (görünüm) | İl ve bölge başına otopark sayısı, kapasite, boş yer, doluluk oranı | 79 / 7 |
 | `arac_hareketleri_saatlik` | Eski hareketlerin saatlik özeti (`eski_hareketleri_ozetle()` doldurur) | büyür, yavaş |
 
@@ -122,6 +128,28 @@ SELECT ad, ucret_hesapla(id, 210) AS ucret
   FROM otopark_durumu WHERE sehir_id = 61
  ORDER BY ucret, ad;
 ```
+
+### Açık / kapalı
+
+`otopark_durumu.acik_mi` otoparkın şu an açık olup olmadığını Türkiye saatiyle verir
+(backend'deki `acik_mi` ile aynı kural: çalışma saatleri, hafta sonu, gece yarısını geçen saatler).
+
+```sql
+SELECT ad, acilis_saati, kapanis_saati FROM otopark_durumu WHERE sehir_id = 61 AND acik_mi;
+```
+
+### Yakındaki müsait otoparklar (PostGIS)
+
+`yakindaki_otoparklar(otopark_id, yaricap_m, adet)` bir otoparkın çevresindeki, şu an **açık** ve
+**dolu olmayan** otoparkları en yakından sıralar. Dolu bir otoparkın detayında "yakında boş yer var" önerisi için.
+Kullanıcının konumu kullanılmaz (KVKK): mesafe iki otopark arasındadır.
+
+```sql
+SELECT * FROM yakindaki_otoparklar(61001);              -- 3 km içinde en fazla 5
+SELECT * FROM yakindaki_otoparklar(61001, 5000, 3);     -- 5 km içinde en fazla 3
+```
+
+Dönen sütunlar: `id, ad, ilce, mesafe_m, doluluk_orani, doluluk_durumu, bos_yer, ucret_1saat, enlem, boylam`.
 
 ### İl ve bölge özeti
 
