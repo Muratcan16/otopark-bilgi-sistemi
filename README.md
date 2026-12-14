@@ -33,14 +33,12 @@ PostgreSQL kurulu değilse backend CSV dosyalarından okur; site yine çalışı
 
 ## Ekip
 
-| Kişi     | GitHub         | Görev      | Bölgeler                          |
-|----------|----------------|------------|-----------------------------------|
-| Muratcan | Muratcan16     | Backend    | Marmara, Ege                      |
-| İrfan    | Irfan-SAFAK    | Veritabanı | Karadeniz                         |
-| Berk     | BerkEfendioglu | Veritabanı | İç Anadolu, Güneydoğu Anadolu     |
-| Tunç     | TuncKn         | Frontend   | Doğu Anadolu, Akdeniz             |
-
-Bölgesi olan kişi, o bölgedeki illerin otopark listesinden sorumludur.
+| Kişi     | GitHub         | Görev      | Hazırladığı otopark listeleri                       |
+|----------|----------------|------------|-----------------------------------------------------|
+| Muratcan | Muratcan16     | Backend    | Marmara, Ege (İzmir dahil), Akdeniz, Doğu Anadolu   |
+| İrfan    | Irfan-SAFAK    | Veritabanı | Karadeniz, İç Anadolu, Güneydoğu Anadolu            |
+| Berk     | BerkEfendioglu | Veritabanı | — (simülasyon)                                      |
+| Tunç     | TuncKn         | Frontend   | —                                                   |
 
 ## Proje durumu
 
