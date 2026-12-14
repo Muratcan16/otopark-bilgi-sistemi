@@ -54,7 +54,8 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 - [x] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep dahil 9 il)
 - [x] **Veritabanı ekibi:** PostgreSQL tabloları ve fonksiyonları → [database/README.md](database/README.md)
 - [ ] **Berk:** Canlı araç giriş/çıkış verisi (simülasyon)
-- [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
+- [x] **Backend:** Veritabanından okuma (`.env` yoksa CSV'den) → [backend/README.md](backend/README.md)
+- [ ] **Backend:** İstanbul (İSPARK) ve İzmir API entegrasyonu
 - [x] **Gaziantep:** Belediyenin otopark API'si bozuk olduğu için API şehirlerinden **çıkarıldı**;
   diğer iller gibi `guneydogu.csv` içinde, doluluğu simülasyondan gelir
 - [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)

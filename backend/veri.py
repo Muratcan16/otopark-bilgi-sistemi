@@ -1,11 +1,21 @@
 """Bölge, il ve otopark verisi.
 
-Şimdilik otoparklar database/seed/*.csv dosyalarından okunuyor.
-Veritabanı hazır olunca bu dosyadaki fonksiyonlar PostgreSQL'den okuyacak şekilde değişecek;
-main.py'deki endpoint'ler aynı kalacak.
+İki kaynak var:
+- **Veritabanı (PostgreSQL):** backend/.env içinde DATABASE_URL varsa. Doluluk, açık/kapalı (resmi tatiller dahil)
+  ve doluluk eğilimi veritabanındaki `otopark_durumu` görünümünden gelir.
+- **CSV:** DATABASE_URL yoksa database/seed/*.csv okunur (PostgreSQL kurmamış ekip üyeleri için).
+  Bu durumda doluluk boştur ve açık/kapalı main.py'de hesaplanır.
+
+İki kaynak da aynı biçimde sözlük döndürür; main.py'deki endpoint'ler ve site hangisinin kullanıldığını bilmez.
 """
 import csv
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 SEED_KLASORU = Path(__file__).resolve().parent.parent / "database" / "seed"
 
@@ -42,24 +52,24 @@ ILLER = {
 
 # Verisi belediye API'lerinden gelen iller (sitede "CANLI" işaretiyle gösterilir).
 # Gaziantep'in API'si bozuk olduğu için listede değil; diğer iller gibi simülasyonla çalışır.
+# Veritabanı kullanılırken bu bilgi sehirler.veri_kaynagi sütunundan okunur.
 API_ILLERI = {34, 35}
-
 
 TARIFE_ALANLARI = ["ucret_1saat", "ucret_2saat", "ucret_4saat", "ucret_gunluk", "abonman_aylik"]
 
 
 def tarife_oku(satir):
-    """CSV'de tarife sütunları yoksa (henüz eklenmemişse) None döner."""
-    if not satir.get("ucret_1saat"):
+    """Tarife sütunları boşsa (ör. API otoparkı) None döner."""
+    if satir.get("ucret_1saat") in (None, ""):
         return None
-    tarife = {alan: int(satir[alan]) for alan in TARIFE_ALANLARI}
+    tarife = {alan: int(satir[alan] or 0) for alan in TARIFE_ALANLARI}
     tarife["ucretsiz"] = all(v == 0 for v in tarife.values())
     tarife["kaynak"] = satir.get("tarife_kaynagi") or "tahmini"
     return tarife
 
 
 def calisma_saatleri_oku(satir):
-    """CSV'de saat sütunları yoksa her gün 24 saat açık kabul edilir."""
+    """Saat sütunları boşsa her gün 24 saat açık kabul edilir."""
     acilis = satir.get("acilis_saati") or "00:00"
     kapanis = satir.get("kapanis_saati") or "24:00"
     return {
@@ -69,6 +79,8 @@ def calisma_saatleri_oku(satir):
         "yirmi_dort_saat": acilis == "00:00" and kapanis == "24:00",
     }
 
+
+# ================= CSV =================
 
 def otoparklari_yukle():
     """Tüm bölge CSV'lerini okur. Her otoparka plaka + sıra numarasından bir id verilir (ör. 16003)."""
@@ -92,13 +104,77 @@ def otoparklari_yukle():
                     "ucretsiz_dakika": int(satir["ucretsiz_dakika"]),
                     "tarife": tarife_oku(satir),
                     "calisma_saatleri": calisma_saatleri_oku(satir),
+                    "kaynak": "simulasyon",
                 })
 
     sayac = {}
     for o in sorted(otoparklar, key=lambda o: o["plaka"]):
         sayac[o["plaka"]] = sayac.get(o["plaka"], 0) + 1
         o["id"] = o["plaka"] * 1000 + sayac[o["plaka"]]
-        # Canlı veri (veritabanı ekibi) hazır olunca dolacak
         o["dolu_sayisi"] = None
+        o["doluluk_orani"] = None
         o["son_guncelleme"] = None
+        o["egilim"] = None
+        o["net_degisim_30dk"] = None
+        o["acik_mi"] = None  # CSV modunda main.py hesaplar
     return sorted(otoparklar, key=lambda o: o["id"])
+
+
+# ================= Veritabanı =================
+
+# veri_var: otoparkın hiç araç hareketi kaydı var mı? Simülasyon henüz o otopark için veri üretmediyse
+# dolu_sayisi 0 görünür; bunu "boş" diye göstermemek için doluluk None gönderilir ("veri bekleniyor").
+OTOPARK_SORGUSU = """
+    SELECT d.*,
+           (EXISTS (SELECT 1 FROM arac_hareketleri h WHERE h.otopark_id = d.id)
+            OR EXISTS (SELECT 1 FROM arac_hareketleri_saatlik s WHERE s.otopark_id = d.id)) AS veri_var
+      FROM otopark_durumu d
+"""
+
+
+def baglan():
+    import psycopg
+    from psycopg.rows import dict_row
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=5)
+
+
+def _satirdan_otopark(r):
+    veri_var = r["veri_var"] or r["kaynak"] != "simulasyon"
+    return {
+        "id": r["id"],
+        "plaka": r["sehir_id"],
+        "ad": r["ad"],
+        "ilce": r["ilce"],
+        "adres": r["adres"],
+        "enlem": r["enlem"],
+        "boylam": r["boylam"],
+        "kapasite": r["kapasite"],
+        "tur": r["tur"],
+        "profil": r["profil"],
+        "ucretsiz_dakika": r["ucretsiz_dakika"] or 0,
+        "tarife": tarife_oku(r),
+        "calisma_saatleri": calisma_saatleri_oku(r),
+        "kaynak": r["kaynak"],
+        "dolu_sayisi": r["dolu_sayisi"] if veri_var else None,
+        "doluluk_orani": float(r["doluluk_orani"]) if veri_var and r["doluluk_orani"] is not None else None,
+        "son_guncelleme": r["son_guncelleme"].isoformat() if veri_var and r["son_guncelleme"] else None,
+        "egilim": r["egilim"],
+        "net_degisim_30dk": r["net_degisim_30dk"],
+        "acik_mi": r["acik_mi"],  # resmi tatilleri de bilir
+    }
+
+
+def otoparklari_db(otopark_id=None, plaka=None, bolge_id=None, profil=None):
+    kosullar, degerler = [], []
+    for sutun, deger in (("d.id", otopark_id), ("d.sehir_id", plaka), ("d.bolge_id", bolge_id), ("d.profil", profil)):
+        if deger is not None:
+            kosullar.append(f"{sutun} = %s")
+            degerler.append(deger)
+    sorgu = OTOPARK_SORGUSU + (" WHERE " + " AND ".join(kosullar) if kosullar else "") + " ORDER BY d.id"
+    with baglan() as c:
+        return [_satirdan_otopark(r) for r in c.execute(sorgu, degerler)]
+
+
+def api_illeri_db():
+    with baglan() as c:
+        return {r["plaka"] for r in c.execute("SELECT plaka FROM sehirler WHERE veri_kaynagi = 'api'")}

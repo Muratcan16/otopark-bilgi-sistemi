@@ -586,7 +586,7 @@ function olaylariBagla() {
   });
 
   // Açık/kapalı durumu zamanla değişir: her 5 dakikada veriyi tazele
-  setInterval(veriyiYenile, 5 * 60 * 1000);
+  setInterval(() => veriyiYenile().catch(() => { /* sunucu geçici olarak kapalı: bir sonraki denemede yenilenir */ }), 5 * 60 * 1000);
 }
 
 /* ================= Başlangıç ================= */
