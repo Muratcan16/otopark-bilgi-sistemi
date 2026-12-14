@@ -371,8 +371,6 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
 .canli-simge .dalga { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; animation: dalga 2s ease-in-out infinite; }
 .canli-simge .d2 { animation-delay: .35s; }
 @keyframes dalga { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
-:root[data-tema="koyu"] .canli-simge, :root[data-tema="koyu"] .lejant-canli { color: #ff4d55; }
-.lejant-canli { color: var(--kirmizi-ana); }
-.lejant-canli > span { color: var(--yazi); }
+:root[data-tema="koyu"] .canli-simge { color: #ff4d55; }
 .detay h2 .canli-simge svg { width: 24px; height: 17px; }
 @media (prefers-reduced-motion: reduce) { .canli-simge .dalga { animation: none; opacity: 1; } }

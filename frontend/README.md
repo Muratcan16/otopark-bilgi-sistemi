@@ -47,8 +47,8 @@ tarafından sunulur. Önce telefon için tasarlandı; 960 px üstünde masaüst�
 ### Canlı veri simgesi
 
 Doluluğu belediye API'sinden gelen **her otoparkta** (İSPARK 233, İzmir 7) adın yanında yazısız bir **yayın dalgası
-simgesi** (nokta + titreşen yaylar), haritadaki işaretin köşesinde küçük bir nokta vardır. Anlamı renk açıklamasının
-sonunda ("Belediyeden anlık veri") ve simgenin üzerine gelince yazar. "CANLI" yazısı kullanılmaz.
+simgesi** (nokta + titreşen yaylar), haritadaki işaretin köşesinde küçük bir nokta vardır. Anlamı simgenin
+üzerine gelince yazar. "CANLI" yazısı kullanılmaz.
 
 ### Konum ve uzaklık
 
