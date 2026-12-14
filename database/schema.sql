@@ -462,6 +462,106 @@ RETURNS NUMERIC AS $$
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
+-- 13) API OTOPARKLARI (İSPARK, İzmir) İÇİN GÜNCELLEME
+--    api_otopark_guncelle(kaynak, dis_id, sehir_id, ad, enlem, boylam, kapasite, dolu_sayisi, ...)
+--    Backend API'den her veri çektiğinde her otopark için bu fonksiyonu çağırır:
+--      * Otopark yoksa ekler (numara: plaka x 1000 + sıra, ör. 34001)
+--      * Varsa bilgilerini günceller (numara değişmez)
+--      * Doluluk değişimini araç hareketi olarak yazar; böylece API otoparkları da
+--        eğilim, geçmiş grafiği, yoğun saatler ve tahminden yararlanır
+--    Döner: otoparkın numarası. Kapasite 0 ya da boşsa otopark atlanır ve NULL döner.
+--    İSPARK "boş yer" verir: dolu_sayisi = kapasite - bos_yer olarak gönderin.
+--    SECURITY DEFINER: backend (otopark_okuyucu) tablolara yazma yetkisi olmadan sadece
+--    bu fonksiyonla API otoparklarını güncelleyebilir; simülasyon otoparklarına dokunamaz.
+--
+--    Örnek: SELECT api_otopark_guncelle('ispark', '1234', 34, 'Kadıköy Otoparkı',
+--                                       40.99, 29.03, 200, 150, 'Kadıköy', 'kapali');
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION api_otopark_guncelle(
+    p_kaynak      TEXT,
+    p_dis_id      TEXT,
+    p_sehir_id    INTEGER,
+    p_ad          TEXT,
+    p_enlem       DOUBLE PRECISION,
+    p_boylam      DOUBLE PRECISION,
+    p_kapasite    INTEGER,
+    p_dolu_sayisi INTEGER,
+    p_ilce        TEXT DEFAULT NULL,
+    p_tur         TEXT DEFAULT NULL,
+    p_zaman       TIMESTAMPTZ DEFAULT now())
+RETURNS INTEGER
+SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+    v_id       INTEGER;
+    v_ad       TEXT := btrim(p_ad);
+    v_kap_eski INTEGER;
+    v_eski     INTEGER;
+    v_hedef    INTEGER;
+    v_fark     INTEGER;
+    v_eklendi  INTEGER;
+BEGIN
+    IF p_kaynak IS NULL OR p_kaynak = 'simulasyon' THEN
+        RAISE EXCEPTION 'Bu fonksiyon sadece API otoparkları içindir (ispark, izmir)';
+    END IF;
+    IF p_kapasite IS NULL OR p_kapasite <= 0 THEN
+        RETURN NULL;                                  -- kapasitesi bilinmeyen otopark atlanır
+    END IF;
+    v_hedef := LEAST(GREATEST(COALESCE(p_dolu_sayisi, 0), 0), p_kapasite);
+
+    SELECT id, kapasite INTO v_id, v_kap_eski FROM otoparklar WHERE kaynak = p_kaynak AND dis_id = p_dis_id;
+
+    IF v_id IS NULL THEN
+        -- Aynı ilde aynı adlı başka otopark varsa adın sonuna API numarası eklenir
+        IF EXISTS (SELECT 1 FROM otoparklar WHERE sehir_id = p_sehir_id AND ad = v_ad) THEN
+            v_ad := v_ad || ' (' || p_dis_id || ')';
+        END IF;
+        INSERT INTO otoparklar (id, sehir_id, ad, ilce, enlem, boylam, kapasite, tur,
+                                kaynak, dis_id, dolu_sayisi, son_guncelleme)
+        SELECT COALESCE(MAX(id), p_sehir_id * 1000) + 1, p_sehir_id, v_ad, p_ilce, p_enlem, p_boylam,
+               p_kapasite, p_tur, p_kaynak, p_dis_id, 0, p_zaman
+          FROM otoparklar WHERE sehir_id = p_sehir_id
+        RETURNING id INTO v_id;
+        v_kap_eski := p_kapasite;
+    END IF;
+
+    -- Kapasite arttıysa önce kapasite güncellenir (yeni doluluk eski kapasiteyi aşabilir)
+    IF p_kapasite >= v_kap_eski THEN
+        UPDATE otoparklar SET enlem = p_enlem, boylam = p_boylam, kapasite = p_kapasite,
+               ilce = COALESCE(p_ilce, ilce), tur = COALESCE(p_tur, tur)
+         WHERE id = v_id;
+    END IF;
+
+    -- Doluluk farkı HER ZAMAN araç hareketi olarak yazılır; böylece geçmiş grafiği tutarlı kalır
+    SELECT dolu_sayisi INTO v_eski FROM otoparklar WHERE id = v_id;
+    v_fark := v_hedef - v_eski;
+    INSERT INTO arac_hareketleri (otopark_id, zaman, giris_sayisi, cikis_sayisi)
+    VALUES (v_id, p_zaman, GREATEST(v_fark, 0), GREATEST(-v_fark, 0))
+    ON CONFLICT (otopark_id, zaman) DO NOTHING;      -- eklenince tetikleyici dolu_sayisi'nı günceller
+    GET DIAGNOSTICS v_eklendi = ROW_COUNT;
+
+    IF v_eklendi = 0 THEN
+        -- Aynı an için ikinci çağrı: var olan satıra eklenir, doluluk elle yazılır
+        UPDATE arac_hareketleri
+           SET giris_sayisi = giris_sayisi + GREATEST(v_fark, 0),
+               cikis_sayisi = cikis_sayisi + GREATEST(-v_fark, 0)
+         WHERE otopark_id = v_id AND zaman = p_zaman;
+        UPDATE otoparklar SET dolu_sayisi = v_hedef,
+               son_guncelleme = GREATEST(son_guncelleme, p_zaman)
+         WHERE id = v_id;
+    END IF;
+
+    -- Kapasite düştüyse doluluk indirildikten SONRA kapasite güncellenir
+    IF p_kapasite < v_kap_eski THEN
+        UPDATE otoparklar SET enlem = p_enlem, boylam = p_boylam, kapasite = p_kapasite,
+               ilce = COALESCE(p_ilce, ilce), tur = COALESCE(p_tur, tur)
+         WHERE id = v_id;
+    END IF;
+
+    RETURN v_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- -----------------------------------------------------------------------------
 -- 11) KULLANICI YETKİLERİ
 --    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
 --      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.

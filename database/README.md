@@ -77,7 +77,7 @@ Bakım (`eski_hareketleri_ozetle()`) ve şema değişiklikleri `postgres` hesab�
   Numara bir kez verilir ve değişmez: aynı il + aynı ad = aynı otopark. Bir otoparkın adını değiştirirseniz yeni numara alır.
 - **Canlı veri:** `dolu_sayisi` ve `son_guncelleme`. Backend bu ikisini okur. Elle değil, `arac_hareketleri` üzerinden güncellenir.
 - **Saatler** `"SS:DD"` metni olarak tutulur; 24 saat açık = `00:00`–`24:00`.
-- **`kaynak` / `dis_id`:** API'den gelen otoparklar için (`ispark`, `izmir`). Simülasyon otoparklarında `kaynak = 'simulasyon'`, `dis_id` boş.
+- **`kaynak` / `dis_id`:** API'den gelen otoparklar için (`ispark`, `izmir`). Simülasyon otoparklarında `kaynak = 'simulasyon'`, `dis_id` boş. API otoparkları `api_otopark_guncelle()` ile yazılır.
 - Veritabanı kuralları: doluluk 0 ile kapasite arasında olmalı, aynı ilde aynı ad iki kez olamaz, `id` ile `sehir_id` uyumlu olmalı.
 
 ## Canlı veri (simülasyon için)
@@ -190,6 +190,30 @@ SELECT tahmini_doluluk(61001, 60);
 Tahmin kuralı: şu anki doluluk + (geçmişte hedef saatteki ortalama − geçmişte şu anki saatteki ortalama).
 Yani "geçen haftalarda bu saatten o saate doluluk nasıl değiştiyse yine öyle değişir".
 
+### API otoparkları (İSPARK, İzmir)
+
+Backend API'den veri çektiğinde her otopark için `api_otopark_guncelle(...)` çağırır.
+Tablolara doğrudan yazma yetkisi gerekmez (`otopark_okuyucu` kullanıcısıyla çalışır), simülasyon otoparklarına dokunamaz.
+
+```sql
+SELECT api_otopark_guncelle(
+    'ispark',            -- kaynak: 'ispark' ya da 'izmir'
+    '1234',              -- API'deki otopark numarası (dis_id)
+    34,                  -- il plakası
+    'Kadıköy Otoparkı',  -- ad
+    40.99, 29.03,        -- enlem, boylam
+    200,                 -- kapasite
+    150,                 -- dolu araç sayısı (İSPARK boş yer verir: kapasite - boş yer)
+    'Kadıköy',           -- ilçe (isteğe bağlı)
+    'kapali'             -- tür: acik / kapali / yol_ustu (isteğe bağlı)
+);  -- döner: otopark numarası (ör. 34001)
+```
+
+- Otopark yoksa ekler, varsa günceller; numara değişmez.
+- Doluluk değişimini araç hareketi olarak yazar: API otoparkları da eğilim, geçmiş, yoğun saatler ve tahminden yararlanır.
+- Kapasitesi 0 ya da boş gelen otopark atlanır (`NULL` döner). Aynı ilde aynı ad varsa adın sonuna API numarası eklenir.
+- API otoparklarının tarifesi yoksa `ucret_hesapla` `NULL` döner; profil ve çalışma saati boşsa 24 saat açık sayılır.
+
 ### İl ve bölge özeti
 
 ```sql
@@ -244,5 +268,5 @@ Gaziantep'in API'si bozuk olduğu için şimdilik listede (`guneydogu.csv`).
 ## Açık konular
 
 - **İzmir:** API'de ~80 otoparkın sadece 7'sinde anlık doluluk var. Sadece bu 7'si mi gösterilecek, yoksa kalanlar simüle mi edilecek?
-- **API otoparkları:** İSPARK ve İzmir otoparkları `otoparklar` tablosuna `kaynak = 'ispark'` / `'izmir'` ile girecek. Yazan: backend.
+- **API otoparkları:** İSPARK ve İzmir otoparkları `api_otopark_guncelle()` ile `otoparklar` tablosuna girecek. Yazan: backend.
 - **Gaziantep:** API düzelirse `sehirler.veri_kaynagi` `'api'` yapılır, CSV'deki Gaziantep satırları çıkarılır.
