@@ -33,11 +33,31 @@ Python gerekmez: PostgreSQL, pgAdmin ve PostGIS yeterli.
 `git pull` sonrası CSV'ler değiştiyse sadece 4. adımı tekrarlayın. İki dosya da tekrar çalıştırılabilir:
 var olan veriyi silmez, otopark numaralarını değiştirmez.
 
+### Kullanıcılar ve yetkiler
+
+Backend ve simülasyon `postgres` yönetici hesabıyla değil, sınırlı yetkili kullanıcılarla bağlanır.
+`schema.sql` iki yetki grubunu kurar:
+
+| Grup | Ne yapabilir | Kim kullanır |
+|------|--------------|--------------|
+| `otopark_okuyucu` | Her şeyi okur, fonksiyonları çağırır. Hiçbir şeyi değiştiremez. | Backend |
+| `otopark_simulasyon` | Okur + sadece `arac_hareketleri`'ne ekler. Doluluk tetikleyiciyle güncellenir. | Simülasyon |
+
+Kendi bilgisayarınızda (bir kez, pgAdmin'de `otopark` → Query Tool) şifreli kullanıcı açın.
+Şifreyi kendiniz belirleyin; GitHub'a yazmayın:
+
+```sql
+CREATE ROLE backend    LOGIN PASSWORD 'kendi-sifreniz' IN ROLE otopark_okuyucu;
+CREATE ROLE simulasyon LOGIN PASSWORD 'kendi-sifreniz' IN ROLE otopark_simulasyon;
+```
+
 Python'dan bağlanmak için `.env` dosyasına (GitHub'a gitmez):
 
 ```
-DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
+DATABASE_URL=postgresql://backend:kendi-sifreniz@localhost:5432/otopark
 ```
+
+Bakım (`eski_hareketleri_ozetle()`) ve şema değişiklikleri `postgres` hesabıyla yapılır.
 
 ## Tablolar
 

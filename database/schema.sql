@@ -149,7 +149,8 @@ CREATE TABLE IF NOT EXISTS arac_hareketleri (
 --    kendiliğinden güncellenir. Simülasyon sadece arac_hareketleri'ne yazar.
 --    Kapasiteyi aşan ya da eksiye düşen bir kayıt hata verir ve eklenmez.
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION doluluk_guncelle() RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION doluluk_guncelle() RETURNS TRIGGER
+SECURITY DEFINER SET search_path = public AS $$
 BEGIN
     UPDATE otoparklar
        SET dolu_sayisi    = dolu_sayisi + NEW.giris_sayisi - NEW.cikis_sayisi,
@@ -398,5 +399,41 @@ RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, mesafe_m INTEGER,
      ORDER BY ST_Distance(merkez.konum, o.konum)
      LIMIT p_adet;
 $$ LANGUAGE sql STABLE;
+
+-- -----------------------------------------------------------------------------
+-- 11) KULLANICI YETKİLERİ
+--    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
+--      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.
+--      otopark_simulasyon-> okur + SADECE arac_hareketleri'ne yazar (simülasyon).
+--                           Doluluk tetikleyiciyle güncellenir; otoparkları değiştiremez.
+--    Bunlar giriş yapamayan GRUPLARDIR. Kendi bilgisayarınızda şifreli bir kullanıcı açıp
+--    gruba eklersiniz (şifre GitHub'a gitmez):
+--      CREATE ROLE backend    LOGIN PASSWORD 'kendi-sifreniz' IN ROLE otopark_okuyucu;
+--      CREATE ROLE simulasyon LOGIN PASSWORD 'kendi-sifreniz' IN ROLE otopark_simulasyon;
+--    Bağlantı adresi: postgresql://backend:kendi-sifreniz@localhost:5432/otopark
+-- -----------------------------------------------------------------------------
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'otopark_okuyucu') THEN
+        CREATE ROLE otopark_okuyucu NOLOGIN;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'otopark_simulasyon') THEN
+        CREATE ROLE otopark_simulasyon NOLOGIN;
+    END IF;
+END
+$$;
+
+GRANT CONNECT ON DATABASE otopark TO otopark_okuyucu, otopark_simulasyon;
+GRANT USAGE ON SCHEMA public TO otopark_okuyucu, otopark_simulasyon;
+
+-- Okuma: bütün tablo ve görünümler, bütün fonksiyonlar
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO otopark_okuyucu, otopark_simulasyon;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO otopark_okuyucu, otopark_simulasyon;
+
+-- Yazma: sadece simülasyon, sadece araç hareketleri
+GRANT INSERT ON arac_hareketleri TO otopark_simulasyon;
+
+-- Bakım fonksiyonu sadece yöneticide kalsın (eski kayıtları siler)
+REVOKE EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
 
 COMMIT;
