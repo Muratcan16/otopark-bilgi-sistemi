@@ -64,6 +64,11 @@
           <label for="il-secim" data-i18n="il">İl</label>
           <select id="il-secim"></select>
         </div>
+        <div class="arama">
+          <label class="gizli-etiket" for="arama" data-i18n="ara">Ara</label>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="arama" data-i18n-placeholder="araYer" placeholder="Otopark, ilçe ya da adres ara" autocomplete="off" enterkeyhint="search">
+        </div>
         <div class="alan-satir">
           <div class="alan">
             <label for="siralama" data-i18n="siralama">Sıralama</label>
@@ -76,6 +81,12 @@
           <button id="filtre-ac" class="dugme ikincil" aria-expanded="false" aria-controls="filtreler">
             <span data-i18n="filtreler">Filtreler</span> <span id="filtre-sayisi" class="sayac" hidden></span>
           </button>
+        </div>
+        <div class="hizli" role="group" data-i18n-aria="hizliFiltreler">
+          <button class="hizli-dugme" data-hizli="yer" aria-pressed="false" data-i18n="hYerVar">Yer var</button>
+          <button class="hizli-dugme" data-hizli="acik" aria-pressed="false" data-i18n="hAcik">Açık</button>
+          <button class="hizli-dugme" data-hizli="ucretsiz" aria-pressed="false" data-i18n="hUcretsiz">Ücretsiz</button>
+          <button class="hizli-dugme" data-hizli="yakin" aria-pressed="false" data-i18n="hYakin">Yakınımda</button>
         </div>
 
         <div id="filtreler" class="filtreler" hidden>
@@ -144,6 +155,7 @@
       <section class="liste-alani" aria-live="polite">
         <div class="liste-baslik">
           <h2 id="liste-ozet" class="ozet"></h2>
+          <p id="guncelleme" class="guncelleme" hidden></p>
           <p id="liste-not" class="liste-not"></p>
         </div>
         <ul id="liste" class="liste"></ul>
@@ -174,14 +186,6 @@
   </main>
 
   <div id="perde" class="perde" hidden></div>
-
-  <footer class="alt">
-    <div class="alt-ic">
-      <p class="alt-baslik" data-i18n="baslik">OTOPARK BİLGİ SİSTEMİ</p>
-      <p data-i18n="altKaynak">Veri kaynakları: OpenStreetMap katkıcıları (konum, adres), İBB Açık Veri Portalı, İzmir Büyükşehir Belediyesi Açık Veri Portalı.</p>
-      <p data-i18n="altNot">Kapasite, fiyat ve çalışma saatlerinin bir kısmı tahminidir. Uzaklıklar kuş uçuşudur. Bu site bir ders projesidir.</p>
-    </div>
-  </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="js/dil.js"></script>

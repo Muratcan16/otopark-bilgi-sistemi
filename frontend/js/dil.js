@@ -5,6 +5,17 @@
 const METINLER = {
   tr: {
     baslik: "OTOPARK BİLGİ SİSTEMİ",
+    ara: "Ara",
+    araYer: "Otopark, ilçe ya da adres ara",
+    hizliFiltreler: "Hızlı filtreler",
+    hYerVar: "Yer var", hAcik: "Açık", hUcretsiz: "Ücretsiz", hYakin: "Yakınımda",
+    yakinKonum: "Yakınınızdaki otoparkları görmek için konum izni verin.",
+    aramaIcin: "“{q}” araması",
+    kartBos: "boş", kartDolu: "dolu", kartKapali: "kapalı", kartVeriYok: "veri yok",
+    acikKapanis: "Açık · Kapanış {k}",
+    sonGuncelleme: "Son güncelleme · {z}",
+    azOnce: "az önce", dkOnce: "{n} dk önce", saatOnce: "{n} saat önce", gunOnce: "{n} gün önce",
+
     favorilerim: "Favorilerim",
     demoUyari: "Test modu: doluluk değerleri <b>rastgele</b> üretiliyor. Gerçek veri bağlanınca bu uyarı kalkar.",
     il: "İl",
@@ -35,8 +46,6 @@ const METINLER = {
     konumuma: "Konumuma git",
     kapat: "Kapat",
     otoparkBilgisi: "Otopark bilgisi",
-    altKaynak: "Veri kaynakları: OpenStreetMap katkıcıları (konum, adres), İBB Açık Veri Portalı, İzmir Büyükşehir Belediyesi Açık Veri Portalı.",
-    altNot: "Kapasite, fiyat ve çalışma saatlerinin bir kısmı tahminidir. Uzaklıklar kuş uçuşudur. Bu site bir ders projesidir.",
 
     ozetTurkiye: "Türkiye geneli",
     ozetFavori: "Favorilerim",
@@ -90,6 +99,17 @@ const METINLER = {
 
   en: {
     baslik: "CAR PARK INFORMATION SYSTEM",
+    ara: "Search",
+    araYer: "Search car park, district or address",
+    hizliFiltreler: "Quick filters",
+    hYerVar: "Spaces free", hAcik: "Open", hUcretsiz: "Free", hYakin: "Near me",
+    yakinKonum: "Allow location access to see car parks near you.",
+    aramaIcin: "search “{q}”",
+    kartBos: "free", kartDolu: "full", kartKapali: "closed", kartVeriYok: "no data",
+    acikKapanis: "Open · Closes {k}",
+    sonGuncelleme: "Updated · {z}",
+    azOnce: "just now", dkOnce: "{n} min ago", saatOnce: "{n} h ago", gunOnce: "{n} d ago",
+
     favorilerim: "Favourites",
     demoUyari: "Test mode: occupancy values are generated <b>randomly</b>. This notice disappears once live data is connected.",
     il: "Province",
@@ -120,8 +140,6 @@ const METINLER = {
     konumuma: "Go to my location",
     kapat: "Close",
     otoparkBilgisi: "Car park details",
-    altKaynak: "Data sources: OpenStreetMap contributors (location, address), Istanbul Metropolitan Municipality Open Data Portal, Izmir Metropolitan Municipality Open Data Portal.",
-    altNot: "Some capacity, price and opening hour figures are estimates. Distances are straight-line. This website is a student project.",
 
     ozetTurkiye: "All of Türkiye",
     ozetFavori: "Favourites",
@@ -191,6 +209,7 @@ function sabitMetinleriCevir() {
   document.title = DIL === "tr" ? "Otopark Bilgi Sistemi" : "Car Park Information System";
   document.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = t(e.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((e) => { e.placeholder = t(e.dataset.i18nPlaceholder); });
   document.querySelectorAll("[data-i18n-title]").forEach((e) => { e.title = t(e.dataset.i18nTitle); });
   document.querySelectorAll("[data-i18n-aria]").forEach((e) => {
     e.setAttribute("aria-label", t(e.dataset.i18nAria));

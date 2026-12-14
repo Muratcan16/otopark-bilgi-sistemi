@@ -22,6 +22,8 @@ const durum = {
   konum: null,              // { enlem, boylam }
   seciliId: null,
   favoriler: new Set(favorileriOku()),
+  yerVar: false,            // hızlı filtre: açık ve boş yeri olan
+  arama: "",
 };
 
 const $ = (s) => document.querySelector(s);
@@ -83,6 +85,29 @@ function saatYazi(o) {
   const gun = new Date().getDay(); // 0 pazar, 6 cumartesi
   if ((gun === 0 || gun === 6) && !s.hafta_sonu_acik) return t("kapaliHaftaSonu");
   return t("kapaliAcilis", { a: s.acilis });
+}
+
+/** Kartta kısa saat yazısı: "24 saat açık" / "Açık · Kapanış 22:00" / "Kapalı · Açılış 08:00" */
+function saatKisa(o) {
+  const s = o.calisma_saatleri;
+  if (o.acik_mi && !s.yirmi_dort_saat) return t("acikKapanis", { k: s.kapanis });
+  return saatYazi(o);
+}
+
+/** "3 dk önce" gibi */
+function goreliZaman(iso) {
+  const dk = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (dk < 1) return t("azOnce");
+  if (dk < 60) return t("dkOnce", { n: dk });
+  if (dk < 48 * 60) return t("saatOnce", { n: Math.round(dk / 60) });
+  return t("gunOnce", { n: Math.round(dk / 1440) });
+}
+
+/** Arama için: küçük harf, Türkçe karakterler sadeleşir ("Şehir" -> "sehir", "İzmir" -> "izmir") */
+function aramaMetni(m) {
+  return String(m ?? "").toLocaleLowerCase("tr-TR")
+    .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+    .replace(/[^a-z0-9 ]+/g, " ");
 }
 
 function fiyatYazi(o) {
@@ -151,7 +176,9 @@ function demoDoluluk(o) {
 const harita = L.map("harita", { zoomControl: true, attributionControl: true, zoomSnap: 0.25 });
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  // Veri kaynakları (lisans gereği): OpenStreetMap (ODbL), İBB açık veri (CC BY 4.0), İzmir BB açık veri
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · '
+    + '<a href="https://data.ibb.gov.tr">İBB</a> · <a href="https://acikveri.bizizmir.com">İzmir BB</a>',
 }).addTo(harita);
 harita.attributionControl.setPrefix(false);
 harita.createPane("maske").style.zIndex = 350;   // karolar (200) ile işaretler (600) arası
@@ -209,7 +236,8 @@ function ilHaritasiniGoster(plaka) {
   katmanlar.sinir = L.geoJSON(geo, { pane: "maske", renderer: maskeCizici, style: { color: "#1a1a1a", weight: 1.5, fill: false }, interactive: false }).addTo(harita);
 
   const sinirlar = katmanlar.sinir.getBounds();
-  harita.fitBounds(sinirlar, { padding: [12, 12] });
+  // Animasyonsuz: animasyon sürerken aşağıdaki sınır ayarları yakınlaştırmayı yarıda kesiyordu
+  harita.fitBounds(sinirlar, { padding: [12, 12], animate: false });
   harita.setMinZoom(harita.getBoundsZoom(sinirlar, false, [12, 12]) - 0.5);
   harita.setMaxBounds(sinirlar.pad(0.15));
 }
@@ -235,11 +263,13 @@ function filtreDegerleri() {
     acik: el.fAcik.checked,
     tur: el.fTur.value,
     profil: el.fProfil.value,
+    yerVar: durum.yerVar,
+    arama: aramaMetni(durum.arama).split(" ").filter(Boolean),
   };
 }
 
 function aktifFiltreSayisi(f) {
-  return [f.mesafeKm, f.renkler.length, f.ucretsiz, f.maxFiyat != null, f.acik, f.tur, f.profil].filter(Boolean).length;
+  return [f.mesafeKm, f.renkler.length, f.ucretsiz, f.maxFiyat != null, f.acik, f.tur, f.profil, f.yerVar].filter(Boolean).length;
 }
 
 function filtreyeUyar(o, f) {
@@ -250,6 +280,11 @@ function filtreyeUyar(o, f) {
   if (f.acik && !o.acik_mi) return false;
   if (f.tur && o.tur !== f.tur) return false;
   if (f.profil && o.profil !== f.profil) return false;
+  if (f.yerVar && !(o.acik_mi && o.doluluk_orani != null && o.kapasite - o.dolu_sayisi > 0)) return false;
+  if (f.arama.length) {
+    o._aranan ??= aramaMetni(`${o.ad} ${o.ilce} ${o.adres ?? ""} ${ilAdiBul(o.plaka)}`);
+    if (!f.arama.every((kelime) => o._aranan.includes(kelime))) return false;
+  }
   return true;
 }
 
@@ -293,19 +328,49 @@ function yildizDugmesi(o) {
 
 function kartHTML(o) {
   const r = renk(o);
-  const yer = durum.seciliIl == null ? `${o.ilce}, ${ilAdiBul(o.plaka)}` : o.ilce;
-  const doluluk = o.doluluk_orani == null
-    ? `<span>${t("dolulukBekleniyor")}</span>`
-    : `<span class="olcek ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></span>
-       <span class="metin-dol">${t("yuzdeDolu", { d: Math.round(o.doluluk_orani) })}</span>
-       <span>${t("bosYer", { b: sayi(o.kapasite - o.dolu_sayisi) })}</span>`;
+  const yer = durum.seciliIl == null ? `${o.ilce ?? ""}, ${ilAdiBul(o.plaka)}` : (o.ilce ?? "");
+  // Solda tek büyük bilgi: boş yer sayısı (rengi doluluğu anlatır)
+  let sayiYazi, etiket;
+  if (r === "gri") { sayiYazi = "–"; etiket = t("kartKapali"); }
+  else if (r === "bekliyor") { sayiYazi = "–"; etiket = t("kartVeriYok"); }
+  else {
+    const bos = o.kapasite - o.dolu_sayisi;
+    sayiYazi = sayi(bos);
+    etiket = bos > 0 ? t("kartBos") : t("kartDolu");
+  }
+  const alt = [
+    `<span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatKisa(o)}</span>`,
+    `<span>${fiyatYazi(o)}</span>`,
+  ].join('<span class="ayrac" aria-hidden="true">·</span>');
   return `<li class="kart${o.id === durum.seciliId ? " secili" : ""}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${renkAdi(r)}">
-    <h3 class="kart-ad">${kacis(o.ad)}${canliOtopark(o) ? ` ${canliSimge()}` : ""}</h3>
-    <div class="kart-uzaklik">${yildizDugmesi(o)}${o._uzaklik != null ? `<b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
-    <div class="kart-yer">${kacis(yer)}</div>
-    <div class="kart-durum"><i class="kare ${r === "bekliyor" ? "" : r}" style="background:${RENK_KODU[r]}"></i>${doluluk}</div>
-    <div class="kart-alt"><span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatYazi(o)}</span><span>${fiyatYazi(o)}</span></div>
+    <div class="kart-sayi ${r}"><b>${sayiYazi}</b><span>${etiket}</span></div>
+    <div class="kart-govde">
+      <h3 class="kart-ad">${kacis(o.ad)}${canliOtopark(o) ? ` ${canliSimge()}` : ""}</h3>
+      <div class="kart-yer">${kacis(yer)}${o._uzaklik != null ? ` · <b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
+      <div class="kart-alt">${alt}</div>
+    </div>
+    ${yildizDugmesi(o)}
   </li>`;
+}
+
+/** Hızlı filtre düğmelerini filtrelerin gerçek durumuna göre işaretler */
+function hizliDugmeleriGuncelle() {
+  const durumlar = {
+    yer: durum.yerVar,
+    acik: el.fAcik.checked,
+    ucretsiz: el.fUcretsiz.checked,
+    yakin: !!durum.konum && el.fMesafe.value === "5",
+  };
+  document.querySelectorAll(".hizli-dugme").forEach((b) => b.setAttribute("aria-pressed", String(!!durumlar[b.dataset.hizli])));
+}
+
+/** Görünen otoparkların en yeni doluluk zamanı: "Son güncelleme · 3 dk önce" */
+function guncellemeYazisi(liste) {
+  const zamanlar = liste.filter((o) => o.son_guncelleme && o.doluluk_orani != null).map((o) => new Date(o.son_guncelleme).getTime());
+  const p = $("#guncelleme");
+  if (!zamanlar.length) { p.hidden = true; return; }
+  p.hidden = false;
+  p.textContent = t("sonGuncelleme", { z: goreliZaman(Math.max(...zamanlar)) });
 }
 
 function listeyiCiz() {
@@ -320,7 +385,10 @@ function listeyiCiz() {
   const notlar = [];
   if (fs) notlar.push(t("filtreli"));
   if (el.siralama.value === "uzaklik" && !durum.konum) notlar.push(t("konumGerek"));
+  if (f.arama.length) notlar.unshift(t("aramaIcin", { q: durum.arama.trim() }));
   el.listeNot.textContent = notlar.join(" · ");
+  hizliDugmeleriGuncelle();
+  guncellemeYazisi(liste);
 
   if (!liste.length) {
     let mesaj = t("bosFiltre");
@@ -351,6 +419,7 @@ function detayAc(id) {
         <div class="buyuk-sayi" style="color:${RENK_KODU[r]}">${sayi(o.kapasite - o.dolu_sayisi)}<small>${t("bosYerKisa")}</small></div>
         <div class="olcek ${r}"><i style="width:${Math.min(100, o.doluluk_orani)}%"></i></div>
         <div>${t("yuzdeDolu", { d: Math.round(o.doluluk_orani) })} · ${sayi(o.dolu_sayisi)} / ${sayi(o.kapasite)} ${t("arac")}</div>
+        ${o.son_guncelleme ? `<div class="kaynak-not">${t("sonGuncelleme", { z: goreliZaman(o.son_guncelleme) })}</div>` : ""}
       </div>`;
 
   const tarifeHTML = !tr ? `<p>${t("fiyatYok")}</p>` : tr.ucretsiz ? `<p><b>${t("ucretsizOtopark")}</b></p>` : `
@@ -445,7 +514,8 @@ function uzakliklariHesapla() {
   for (const o of durum.otoparklar) o._uzaklik = durum.konum ? uzaklikMetre(durum.konum, o) : null;
 }
 
-function konumIste() {
+/** sonra: izin alınınca çalışacak iş (ör. "Yakınımda" düğmesi) */
+function konumIste(sonra) {
   if (!("geolocation" in navigator)) return;
   navigator.geolocation.getCurrentPosition(
     (p) => {
@@ -455,6 +525,7 @@ function konumIste() {
       el.fMesafe.disabled = false;
       el.fMesafeNot.hidden = true;
       benimKonumumuCiz();
+      if (sonra) { sonra(); return; }
       // Kullanıcı henüz il seçmediyse bulunduğu ili seç
       if (ilkKez && durum.seciliIl == null && !kayitliIl()) {
         for (const [plaka, geo] of durum.sinirlar) {
@@ -557,10 +628,28 @@ function olaylariBagla() {
     el.filtreAc.setAttribute("aria-expanded", String(acilacak));
   });
   el.filtreler.addEventListener("input", listeyiCiz);
+
+  // Arama: yazdıkça süzer
+  $("#arama").addEventListener("input", (e) => { durum.arama = e.target.value; listeyiCiz(); });
+
+  // Hızlı filtreler: filtre panelindeki aynı ayarları açıp kapatır (ikisi hep uyumlu kalır)
+  document.querySelectorAll(".hizli-dugme").forEach((b) => b.addEventListener("click", () => {
+    const acik = b.getAttribute("aria-pressed") !== "true";
+    if (b.dataset.hizli === "yer") durum.yerVar = acik;
+    if (b.dataset.hizli === "acik") el.fAcik.checked = acik;
+    if (b.dataset.hizli === "ucretsiz") el.fUcretsiz.checked = acik;
+    if (b.dataset.hizli === "yakin") {
+      if (acik && !durum.konum) { el.listeNot.textContent = t("yakinKonum"); konumIste(() => { el.fMesafe.value = "5"; el.siralama.value = "uzaklik"; listeyiCiz(); }); return; }
+      el.fMesafe.value = acik ? "5" : "";
+      if (acik) el.siralama.value = "uzaklik";
+    }
+    listeyiCiz();
+  }));
   $("#filtre-temizle").addEventListener("click", () => {
     el.filtreler.querySelectorAll("input[type=checkbox]").forEach((i) => (i.checked = false));
     el.filtreler.querySelectorAll("select").forEach((s) => (s.value = ""));
     el.fMaxFiyat.value = "";
+    durum.yerVar = false;
     listeyiCiz();
   });
 
@@ -592,6 +681,7 @@ function olaylariBagla() {
   });
 
   // Açık/kapalı durumu zamanla değişir: her 5 dakikada veriyi tazele
+  setInterval(() => guncellemeYazisi(gorunenOtoparklar()), 60 * 1000);
   setInterval(() => veriyiYenile().catch(() => { /* sunucu geçici olarak kapalı: bir sonraki denemede yenilenir */ }), 5 * 60 * 1000);
 }
 
