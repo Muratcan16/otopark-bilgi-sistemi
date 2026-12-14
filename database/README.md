@@ -171,6 +171,25 @@ SELECT * FROM yakindaki_otoparklar(61001, 5000, 3);     -- 5 km içinde en fazla
 
 Dönen sütunlar: `id, ad, ilce, mesafe_m, doluluk_orani, doluluk_durumu, bos_yer, ucret_1saat, enlem, boylam`.
 
+### Doluluk geçmişi, yoğun saatler ve tahmin
+
+Geçmiş doluluk ayrıca saklanmaz; şu anki doluluktan geriye doğru araç hareketleri çıkarılarak hesaplanır.
+Simülasyon birkaç gün veri üretmeden yoğun saatler boş, tahmin `NULL` döner.
+
+```sql
+-- Son 6 saatin doluluk eğrisi (detay ekranında çizgi grafik): zaman, dolu_sayisi, doluluk_orani
+SELECT * FROM doluluk_gecmisi(61001, 6);
+
+-- Yoğun saatler (Google'daki "popüler saatler" gibi): gun (1=Pzt ... 7=Paz), saat, ortalama_doluluk
+SELECT * FROM yogun_saatler(61001) WHERE gun = 1;      -- son 28 günün pazartesileri
+
+-- 1 saat sonra tahmini doluluk oranı (%)
+SELECT tahmini_doluluk(61001, 60);
+```
+
+Tahmin kuralı: şu anki doluluk + (geçmişte hedef saatteki ortalama − geçmişte şu anki saatteki ortalama).
+Yani "geçen haftalarda bu saatten o saate doluluk nasıl değiştiyse yine öyle değişir".
+
 ### İl ve bölge özeti
 
 ```sql

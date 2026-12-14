@@ -401,6 +401,67 @@ RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, mesafe_m INTEGER,
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
+-- 12) DOLULUK GEÇMİŞİ, YOĞUN SAATLER VE TAHMİN
+--    Geçmiş doluluk ayrıca saklanmaz: şu anki dolu_sayisi'ndan geriye doğru araç hareketleri
+--    çıkarılarak her 5 dakikalık an için yeniden hesaplanır.
+--
+--    doluluk_gecmisi(otopark_id, saat)      -> son N saatin doluluk eğrisi (grafik için)
+--    yogun_saatler(otopark_id, gun)         -> haftanın günü x saat ortalama doluluk ("Pzt 14:00'te %80")
+--    tahmini_doluluk(otopark_id, dakika)    -> X dakika sonra tahmini doluluk oranı
+--
+--    Simülasyon en az birkaç gün veri üretmeden yoğun saatler ve tahmin boş/NULL döner.
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION doluluk_gecmisi(p_otopark_id INTEGER, p_saat INTEGER DEFAULT 6)
+RETURNS TABLE (zaman TIMESTAMPTZ, dolu_sayisi INTEGER, doluluk_orani NUMERIC) AS $$
+    SELECT h.zaman,
+           (o.dolu_sayisi - COALESCE(SUM(h.giris_sayisi - h.cikis_sayisi) OVER (
+               ORDER BY h.zaman DESC ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0))::INTEGER,
+           ROUND((o.dolu_sayisi - COALESCE(SUM(h.giris_sayisi - h.cikis_sayisi) OVER (
+               ORDER BY h.zaman DESC ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0))
+               * 100.0 / o.kapasite, 1)
+      FROM otoparklar o
+      JOIN arac_hareketleri h ON h.otopark_id = o.id
+     WHERE o.id = p_otopark_id
+       AND h.zaman > o.son_guncelleme - make_interval(hours => p_saat)
+     ORDER BY h.zaman;
+$$ LANGUAGE sql STABLE;
+
+-- gun: 1 = Pazartesi ... 7 = Pazar (Türkiye saatiyle)
+CREATE OR REPLACE FUNCTION yogun_saatler(p_otopark_id INTEGER, p_gun INTEGER DEFAULT 28)
+RETURNS TABLE (gun SMALLINT, saat SMALLINT, ortalama_doluluk NUMERIC, olcum_sayisi INTEGER) AS $$
+    SELECT EXTRACT(ISODOW FROM g.zaman AT TIME ZONE 'Europe/Istanbul')::SMALLINT,
+           EXTRACT(HOUR   FROM g.zaman AT TIME ZONE 'Europe/Istanbul')::SMALLINT,
+           ROUND(AVG(g.doluluk_orani), 1),
+           COUNT(*)::INTEGER
+      FROM doluluk_gecmisi(p_otopark_id, p_gun * 24) g
+     GROUP BY 1, 2
+     ORDER BY 1, 2;
+$$ LANGUAGE sql STABLE;
+
+-- Tahmin = şu anki doluluk + (geçmişte hedef saatteki ortalama - geçmişte şu anki saatteki ortalama)
+-- Yani "geçen haftalarda bu saatten o saate doluluk nasıl değiştiyse yine öyle değişir" varsayımı.
+-- Yeterli geçmiş yoksa NULL döner.
+CREATE OR REPLACE FUNCTION tahmini_doluluk(p_otopark_id INTEGER, p_dakika INTEGER DEFAULT 60,
+                                           p_zaman TIMESTAMPTZ DEFAULT now())
+RETURNS NUMERIC AS $$
+    WITH y AS (SELECT * FROM yogun_saatler(p_otopark_id)),
+         simdi AS (
+             SELECT EXTRACT(ISODOW FROM p_zaman AT TIME ZONE 'Europe/Istanbul') AS gun,
+                    EXTRACT(HOUR   FROM p_zaman AT TIME ZONE 'Europe/Istanbul') AS saat),
+         hedef AS (
+             SELECT EXTRACT(ISODOW FROM (p_zaman + make_interval(mins => p_dakika)) AT TIME ZONE 'Europe/Istanbul') AS gun,
+                    EXTRACT(HOUR   FROM (p_zaman + make_interval(mins => p_dakika)) AT TIME ZONE 'Europe/Istanbul') AS saat)
+    SELECT ROUND(LEAST(100, GREATEST(0,
+               d.doluluk_orani + (yh.ortalama_doluluk - ys.ortalama_doluluk))), 1)
+      FROM otopark_durumu d, simdi, hedef
+      JOIN y ys ON TRUE
+      JOIN y yh ON TRUE
+     WHERE d.id = p_otopark_id
+       AND ys.gun = simdi.gun AND ys.saat = simdi.saat
+       AND yh.gun = hedef.gun AND yh.saat = hedef.saat;
+$$ LANGUAGE sql STABLE;
+
+-- -----------------------------------------------------------------------------
 -- 11) KULLANICI YETKİLERİ
 --    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
 --      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.
