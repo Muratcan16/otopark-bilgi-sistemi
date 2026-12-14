@@ -233,6 +233,7 @@ SELECT eski_hareketleri_ozetle();     -- 30 günden eski 5 dakikalık kayıtlar�
 ```
 
 Eski kayıtlar `arac_hareketleri_saatlik` tablosuna toplanır ve silinir. Geçmiş kaybolmaz, doluluk etkilenmez.
+En az 28 gün verilebilir: yoğun saatler son 28 günün 5 dakikalık kayıtlarını kullanır.
 
 Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
 

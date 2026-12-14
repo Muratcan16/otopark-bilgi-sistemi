@@ -332,7 +332,8 @@ SELECT bolge_id,
 --    Doluluk (dolu_sayisi) etkilenmez: tetikleyici sadece EKLEMEDE çalışır.
 --
 --    Kullanım:  SELECT eski_hareketleri_ozetle();      -- 30 günden eskiler
---               SELECT eski_hareketleri_ozetle(7);     -- 7 günden eskiler
+--               SELECT eski_hareketleri_ozetle(60);    -- 60 günden eskiler
+--    En az 28 gün: yogun_saatler() son 28 günün 5 dakikalık kayıtlarını okur.
 --    Dönen sayı: silinen 5 dakikalık kayıt sayısı.
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS arac_hareketleri_saatlik (
@@ -349,8 +350,8 @@ DECLARE
     sinir   TIMESTAMPTZ := date_trunc('hour', now() - make_interval(days => p_gun));
     silinen INTEGER;
 BEGIN
-    IF p_gun IS NULL OR p_gun < 1 THEN
-        RAISE EXCEPTION 'Gün sayısı en az 1 olmalı (verilen: %)', p_gun;
+    IF p_gun IS NULL OR p_gun < 28 THEN
+        RAISE EXCEPTION 'Gün sayısı en az 28 olmalı, yoğun saatler son 28 günü kullanır (verilen: %)', p_gun;
     END IF;
 
     INSERT INTO arac_hareketleri_saatlik (otopark_id, saat, giris_sayisi, cikis_sayisi)
@@ -584,7 +585,11 @@ BEGIN
 END
 $$;
 
-GRANT CONNECT ON DATABASE otopark TO otopark_okuyucu, otopark_simulasyon;
+DO $$
+BEGIN   -- veritabanının adı ne olursa olsun çalışsın
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO otopark_okuyucu, otopark_simulasyon', current_database());
+END
+$$;
 GRANT USAGE ON SCHEMA public TO otopark_okuyucu, otopark_simulasyon;
 
 -- Okuma: bütün tablo ve görünümler, bütün fonksiyonlar
@@ -596,5 +601,15 @@ GRANT INSERT ON arac_hareketleri TO otopark_simulasyon;
 
 -- Bakım fonksiyonu sadece yöneticide kalsın (eski kayıtları siler)
 REVOKE EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
+
+-- API otoparklarını yazan fonksiyon yönetici yetkisiyle çalışır (SECURITY DEFINER);
+-- PostgreSQL yeni fonksiyonları varsayılan olarak herkese açtığı için sadece backend'e bırakılır.
+REVOKE EXECUTE ON FUNCTION api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE PRECISION, DOUBLE PRECISION,
+                                                INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ)
+    FROM PUBLIC, otopark_simulasyon;
+GRANT EXECUTE ON FUNCTION api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE PRECISION, DOUBLE PRECISION,
+                                               INTEGER, INTEGER, TEXT, TEXT, TIMESTAMPTZ)
+    TO otopark_okuyucu;
+REVOKE EXECUTE ON FUNCTION doluluk_guncelle() FROM PUBLIC;
 
 COMMIT;
