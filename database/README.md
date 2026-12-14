@@ -41,7 +41,7 @@ DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
 | `sehirler` | 81 il. `plaka` birincil anahtar; `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` | 81 |
 | `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) | 572 |
 | `arac_hareketleri` | 5 dakikalık giriş/çıkış özeti (simülasyon yazar) | büyür |
-| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani` + il ve bölge adı | — |
+| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer` + il ve bölge adı | — |
 
 ### `otoparklar` için kurallar
 
@@ -74,11 +74,19 @@ VALUES (61001, '2026-12-14 09:05+03', 12, 4);
 
 ## Backend için
 
-Doluluk oranı, il ve bölge adıyla birlikte tek sorgu:
+Doluluk oranı, doluluk durumu, boş yer sayısı, il ve bölge adıyla birlikte tek sorgu:
 
 ```sql
-SELECT * FROM otopark_durumu WHERE sehir_id = 16;
+-- Bir ildeki otoparklar, en boştan en doluya
+SELECT * FROM otopark_durumu WHERE sehir_id = 61 ORDER BY doluluk_orani;
+
+-- Sadece dolmak üzere olanlar
+SELECT * FROM otopark_durumu WHERE sehir_id = 61 AND doluluk_durumu = 'dolmak_uzere';
 ```
+
+`doluluk_durumu` sitedeki renklerle aynı eşikleri kullanır: `bos` (%60 altı, yeşil),
+`dolmak_uzere` (%60–89, sarı), `dolu` (%90 ve üstü, kırmızı). Eşikler değişecekse
+`schema.sql`'deki görünümde değiştirilir. Kapalı (gri) durumu saate bağlı olduğu için backend hesaplar.
 
 Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
 

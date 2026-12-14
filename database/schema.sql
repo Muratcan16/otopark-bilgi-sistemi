@@ -155,15 +155,29 @@ CREATE TRIGGER trg_doluluk_guncelle
     FOR EACH ROW EXECUTE FUNCTION doluluk_guncelle();
 
 -- -----------------------------------------------------------------------------
--- 6) HAZIR GÖRÜNÜM: doluluk oranı ve il/bölge adıyla birlikte otoparklar
+-- 6) HAZIR GÖRÜNÜM: doluluk oranı, doluluk durumu ve il/bölge adıyla birlikte otoparklar
 --    Backend isterse doğrudan bunu okuyabilir:  SELECT * FROM otopark_durumu;
+--
+--    doluluk_durumu (README'deki renk eşikleri, tek yerde tanımlı):
+--      'bos'          -> %60'ın altı        (yeşil)
+--      'dolmak_uzere' -> %60 - %89          (sarı)
+--      'dolu'         -> %90 ve üstü        (kırmızı)
+--    "Kapalı" (gri) durumu saate bağlı olduğu için backend'in acik_mi hesabından gelir.
+--
+--    Not: Yeni sütunlar sadece EN SONA eklenebilir (CREATE OR REPLACE VIEW kuralı).
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW otopark_durumu AS
 SELECT o.*,
        s.ad AS il,
        b.id AS bolge_id,
        b.ad AS bolge,
-       ROUND(o.dolu_sayisi * 100.0 / o.kapasite, 1) AS doluluk_orani
+       ROUND(o.dolu_sayisi * 100.0 / o.kapasite, 1) AS doluluk_orani,
+       CASE
+           WHEN o.dolu_sayisi * 100.0 / o.kapasite >= 90 THEN 'dolu'
+           WHEN o.dolu_sayisi * 100.0 / o.kapasite >= 60 THEN 'dolmak_uzere'
+           ELSE 'bos'
+       END AS doluluk_durumu,
+       o.kapasite - o.dolu_sayisi AS bos_yer
   FROM otoparklar o
   JOIN sehirler s ON s.plaka = o.sehir_id
   JOIN bolgeler b ON b.id = s.bolge_id;
