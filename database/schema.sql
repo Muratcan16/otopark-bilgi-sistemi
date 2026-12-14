@@ -15,9 +15,18 @@
 BEGIN;
 
 -- PostGIS: otoparklar arası mesafe sorguları için (bkz. 10. bölüm)
-CREATE EXTENSION IF NOT EXISTS postgis;
 -- pg_trgm: yazım hatasına dayanıklı arama için (bkz. 14. bölüm). PostgreSQL ile birlikte gelir, ayrıca kurulmaz.
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
+-- Supabase'de eklentiler 'extensions' şemasına kurulur (Supabase'in önerisi); kendi bilgisayarınızda public'e.
+DO $$
+DECLARE
+    sema TEXT := CASE WHEN EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'extensions')
+                      THEN 'extensions' ELSE 'public' END;
+BEGIN
+    EXECUTE format('CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA %I', sema);
+    EXECUTE format('CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA %I', sema);
+END
+$$;
+SET LOCAL search_path = public, extensions;   -- bu dosya çalışırken eklenti fonksiyonları bulunsun
 
 -- -----------------------------------------------------------------------------
 -- 1) BÖLGELER (7 coğrafi bölge)
@@ -386,14 +395,16 @@ SELECT bolge_id,
 
 -- -----------------------------------------------------------------------------
 -- 9) ESKİ HAREKETLERİN ÖZETLENMESİ (veritabanı büyümesin diye)
---    arac_hareketleri 5 dakikalık kayıt tutar (~165 bin satır/gün). Belli bir günden eski
+--    arac_hareketleri 5 dakikalık kayıt tutar (~165 bin satır, ~19 MB/gün). Belli bir günden eski
 --    kayıtlar saatlik özete taşınır ve silinir; geçmiş bilgisi kaybolmaz, 12 kat yer kazanılır.
 --    Doluluk (dolu_sayisi) etkilenmez: tetikleyici sadece EKLEMEDE çalışır.
+--    Supabase ücretsiz planı 500 MB: 5 dakikalık kayıtlar 30 gün tutulursa sığmaz, 7 gün tutulursa sığar.
 --
---    Kullanım:  SELECT eski_hareketleri_ozetle();      -- 30 günden eskiler
---               SELECT eski_hareketleri_ozetle(60);    -- 60 günden eskiler
---    En az 28 gün: yogun_saatler() son 28 günün 5 dakikalık kayıtlarını okur.
---    Dönen sayı: silinen 5 dakikalık kayıt sayısı.
+--    Kullanım:  SELECT eski_hareketleri_ozetle();      -- 7 günden eskiler (günde bir kez çalıştırın)
+--               SELECT eski_hareketleri_ozetle(14);    -- 14 günden eskiler
+--    En az 2 gün: doluluk_gecmisi() son saatlerin 5 dakikalık kayıtlarını okur.
+--    yogun_saatler() ve tahmin saatlik veriyle çalışır, özetlemeden etkilenmez.
+--    Simülasyon da çalıştırabilir (geçmişi doldururken arada çağırmak için). Dönen sayı: silinen kayıt sayısı.
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS arac_hareketleri_saatlik (
     otopark_id    INTEGER NOT NULL REFERENCES otoparklar(id) ON DELETE CASCADE,
@@ -403,14 +414,15 @@ CREATE TABLE IF NOT EXISTS arac_hareketleri_saatlik (
     PRIMARY KEY (otopark_id, saat)
 );
 
-CREATE OR REPLACE FUNCTION eski_hareketleri_ozetle(p_gun INTEGER DEFAULT 30)
-RETURNS INTEGER AS $$
+CREATE OR REPLACE FUNCTION eski_hareketleri_ozetle(p_gun INTEGER DEFAULT 7)
+RETURNS INTEGER
+SECURITY DEFINER SET search_path = public AS $$
 DECLARE
     sinir   TIMESTAMPTZ := date_trunc('hour', now() - make_interval(days => p_gun));
     silinen INTEGER;
 BEGIN
-    IF p_gun IS NULL OR p_gun < 28 THEN
-        RAISE EXCEPTION 'Gün sayısı en az 28 olmalı, yoğun saatler son 28 günü kullanır (verilen: %)', p_gun;
+    IF p_gun IS NULL OR p_gun < 2 THEN
+        RAISE EXCEPTION 'Gün sayısı en az 2 olmalı, doluluk geçmişi son saatlerin ayrıntılı kaydını kullanır (verilen: %)', p_gun;
     END IF;
 
     INSERT INTO arac_hareketleri_saatlik (otopark_id, saat, giris_sayisi, cikis_sayisi)
@@ -463,7 +475,8 @@ CREATE OR REPLACE FUNCTION yakindaki_otoparklar(p_otopark_id INTEGER,
                                                 p_adet       INTEGER DEFAULT 5)
 RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, mesafe_m INTEGER,
                doluluk_orani NUMERIC, doluluk_durumu TEXT, bos_yer INTEGER,
-               ucret_1saat INTEGER, enlem DOUBLE PRECISION, boylam DOUBLE PRECISION) AS $$
+               ucret_1saat INTEGER, enlem DOUBLE PRECISION, boylam DOUBLE PRECISION)
+SECURITY DEFINER SET search_path = public, extensions, pg_temp AS $$
     SELECT d.id, d.ad, d.ilce,
            ROUND(ST_Distance(merkez.konum, o.konum))::INTEGER AS mesafe_m,
            d.doluluk_orani, d.doluluk_durumu, d.bos_yer, d.ucret_1saat, d.enlem, d.boylam
@@ -484,7 +497,8 @@ $$ LANGUAGE sql STABLE;
 --    Geçmiş doluluk ayrıca saklanmaz: şu anki dolu_sayisi'ndan geriye doğru araç hareketleri
 --    çıkarılarak her 5 dakikalık an için yeniden hesaplanır.
 --
---    doluluk_gecmisi(otopark_id, saat)      -> son N saatin doluluk eğrisi (grafik için)
+--    doluluk_gecmisi(otopark_id, saat)      -> son N saatin 5 dakikalık doluluk eğrisi (grafik için, en fazla ~2 gün)
+--    saatlik_doluluk(otopark_id, gun)       -> son N günün saat başlarındaki doluluğu (saatlik özet dahil)
 --    yogun_saatler(otopark_id, gun)         -> haftanın günü x saat ortalama doluluk ("Pzt 14:00'te %80")
 --    tahmini_doluluk(otopark_id, dakika)    -> X dakika sonra tahmini doluluk oranı
 --
@@ -505,14 +519,45 @@ RETURNS TABLE (zaman TIMESTAMPTZ, dolu_sayisi INTEGER, doluluk_orani NUMERIC) AS
      ORDER BY h.zaman;
 $$ LANGUAGE sql STABLE;
 
--- gun: 1 = Pazartesi ... 7 = Pazar (Türkiye saatiyle)
+-- Her saatin sonundaki doluluk: 5 dakikalık kayıtlar ve saatlik özet birlikte toplanır,
+-- şu anki dolu_sayisi'ndan geriye doğru çıkarılır. zaman = o saatin bittiği an (ör. 15:00 = 14:00-15:00 sonu).
+CREATE OR REPLACE FUNCTION saatlik_doluluk(p_otopark_id INTEGER, p_gun INTEGER DEFAULT 28)
+RETURNS TABLE (zaman TIMESTAMPTZ, dolu_sayisi INTEGER, doluluk_orani NUMERIC) AS $$
+    WITH o AS (
+        SELECT x.dolu_sayisi AS dolu, x.kapasite AS kap, x.son_guncelleme AS son,
+               x.son_guncelleme - make_interval(days => p_gun) AS bas
+          FROM otoparklar x WHERE x.id = p_otopark_id
+    ),
+    saatler AS (
+        SELECT t.saat, SUM(t.net) AS net
+          FROM (SELECT h.saat, h.giris_sayisi - h.cikis_sayisi AS net
+                  FROM arac_hareketleri_saatlik h, o
+                 WHERE h.otopark_id = p_otopark_id AND h.saat >= o.bas
+                UNION ALL
+                SELECT date_trunc('hour', h.zaman - INTERVAL '1 second'), h.giris_sayisi - h.cikis_sayisi
+                  FROM arac_hareketleri h, o
+                 WHERE h.otopark_id = p_otopark_id AND h.zaman > o.bas) t
+         GROUP BY t.saat
+    ),
+    d AS (
+        SELECT s.saat,
+               o.dolu - COALESCE(SUM(s.net) OVER (ORDER BY s.saat DESC
+                                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS dolu
+          FROM saatler s, o
+    )
+    SELECT LEAST(d.saat + INTERVAL '1 hour', o.son), d.dolu::INTEGER, ROUND(d.dolu * 100.0 / o.kap, 1)
+      FROM d, o
+     ORDER BY 1;
+$$ LANGUAGE sql STABLE;
+
+-- gun: 1 = Pazartesi ... 7 = Pazar (Türkiye saatiyle). Saat başlarındaki doluluğun ortalaması.
 CREATE OR REPLACE FUNCTION yogun_saatler(p_otopark_id INTEGER, p_gun INTEGER DEFAULT 28)
 RETURNS TABLE (gun SMALLINT, saat SMALLINT, ortalama_doluluk NUMERIC, olcum_sayisi INTEGER) AS $$
     SELECT EXTRACT(ISODOW FROM g.zaman AT TIME ZONE 'Europe/Istanbul')::SMALLINT,
            EXTRACT(HOUR   FROM g.zaman AT TIME ZONE 'Europe/Istanbul')::SMALLINT,
            ROUND(AVG(g.doluluk_orani), 1),
            COUNT(*)::INTEGER
-      FROM doluluk_gecmisi(p_otopark_id, p_gun * 24) g
+      FROM saatlik_doluluk(p_otopark_id, p_gun) g
      GROUP BY 1, 2
      ORDER BY 1, 2;
 $$ LANGUAGE sql STABLE;
@@ -686,7 +731,8 @@ $$ LANGUAGE plpgsql;
 --          'uyari' -> bakılmalı, doğru da olabilir (ör. yan yana iki gerçek otopark)
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION veri_kontrol()
-RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT) AS $$
+RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT)
+SECURITY DEFINER SET search_path = public, extensions, pg_temp AS $$
     -- Ücretsiz otoparkta "X dk ücretsiz" anlamsız
     SELECT 'hata', 'Ücretsiz otoparkta ücretsiz dakika', o.id, o.ad,
            o.ucretsiz_dakika || ' dk yazıyor, 0 olmalı'
@@ -771,7 +817,8 @@ $$ LANGUAGE sql IMMUTABLE STRICT;
 
 CREATE OR REPLACE FUNCTION otopark_ara(p_metin TEXT, p_sehir_id INTEGER DEFAULT NULL, p_adet INTEGER DEFAULT 10)
 RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, il TEXT, benzerlik NUMERIC,
-               doluluk_durumu TEXT, bos_yer INTEGER, acik_mi BOOLEAN) AS $$
+               doluluk_durumu TEXT, bos_yer INTEGER, acik_mi BOOLEAN)
+SECURITY DEFINER SET search_path = public, extensions, pg_temp AS $$
     WITH sorgu AS (
         SELECT w FROM unnest(string_to_array(btrim(arama_metni(p_metin)), ' ')) w
          WHERE length(w) >= 2
@@ -829,6 +876,8 @@ $$;
 DO $$
 BEGIN   -- veritabanının adı ne olursa olsun çalışsın
     EXECUTE format('GRANT CONNECT ON DATABASE %I TO otopark_okuyucu, otopark_simulasyon', current_database());
+EXCEPTION WHEN insufficient_privilege THEN
+    NULL;   -- Supabase: veritabanı herkese zaten açık, bu izin gerekmez
 END
 $$;
 GRANT USAGE ON SCHEMA public TO otopark_okuyucu, otopark_simulasyon;
@@ -840,8 +889,9 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO otopark_okuyucu, otopark_simu
 -- Yazma: sadece simülasyon, sadece araç hareketleri
 GRANT INSERT ON arac_hareketleri TO otopark_simulasyon;
 
--- Bakım fonksiyonları sadece yöneticide kalsın (kayıt silerler)
-REVOKE EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
+-- Bakım fonksiyonları: sıfırlama sadece yöneticide; özetleme yönetici + simülasyon (bilgi kaybettirmez)
+REVOKE EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) FROM PUBLIC, otopark_okuyucu;
+GRANT  EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) TO otopark_simulasyon;
 REVOKE EXECUTE ON FUNCTION simulasyonu_sifirla() FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
 
 -- API otoparklarını yazan fonksiyon yönetici yetkisiyle çalışır (SECURITY DEFINER);
@@ -857,5 +907,47 @@ GRANT EXECUTE ON FUNCTION api_otopark_guncelle(TEXT, TEXT, INTEGER, TEXT, DOUBLE
                                                INTEGER, INTEGER, TEXT, BOOLEAN)
     TO otopark_okuyucu;
 REVOKE EXECUTE ON FUNCTION doluluk_guncelle() FROM PUBLIC;
+
+-- Eklenti (PostGIS, pg_trgm) kullanan fonksiyonlar yönetici yetkisiyle çalışır (SECURITY DEFINER):
+-- Supabase'de eklentiler 'extensions' şemasındadır ve bizim gruplarımıza kapalıdır. Sadece iki grup çağırabilir.
+REVOKE EXECUTE ON FUNCTION otopark_ara(TEXT, INTEGER, INTEGER) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION veri_kontrol() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION yakindaki_otoparklar(INTEGER, INTEGER, INTEGER) FROM PUBLIC;
+
+-- Satır düzeyinde güvenlik (RLS): tabloları sadece yukarıdaki iki grup görebilir.
+-- Supabase her tabloyu internete açık bir API'ye (anon / authenticated) bağlar; RLS ve aşağıdaki
+-- REVOKE'lar bunu kapatır. Yönetici (postgres) ve fonksiyonlar etkilenmez.
+DO $$
+DECLARE
+    t TEXT;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['bolgeler', 'sehirler', 'otoparklar', 'arac_hareketleri',
+                             'arac_hareketleri_saatlik', 'resmi_tatiller'] LOOP
+        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+        EXECUTE format('DROP POLICY IF EXISTS okuma ON %I', t);
+        EXECUTE format('CREATE POLICY okuma ON %I FOR SELECT TO otopark_okuyucu, otopark_simulasyon USING (true)', t);
+    END LOOP;
+END
+$$;
+DROP POLICY IF EXISTS simulasyon_yazar ON arac_hareketleri;
+CREATE POLICY simulasyon_yazar ON arac_hareketleri FOR INSERT TO otopark_simulasyon WITH CHECK (true);
+
+-- Supabase'in internete açık API rolleri: hiçbir şeye erişemesin (site verisi backend'den gelir)
+DO $$
+DECLARE
+    r TEXT;
+BEGIN
+    FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+            EXECUTE format('REVOKE ALL ON ALL TABLES    IN SCHEMA public FROM %I', r);
+            EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM %I', r);
+            EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM %I', r);
+            EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES    FROM %I', r);
+            EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I', r);
+            EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM %I', r);
+        END IF;
+    END LOOP;
+END
+$$;
 
 COMMIT;

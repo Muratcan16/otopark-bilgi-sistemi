@@ -61,7 +61,49 @@ Python'dan bağlanmak için `.env` dosyasına (GitHub'a gitmez):
 DATABASE_URL=postgresql://backend:kendi-sifreniz@localhost:5432/otopark
 ```
 
-Bakım (`eski_hareketleri_ozetle()`) ve şema değişiklikleri `postgres` hesabıyla yapılır.
+Şema değişiklikleri ve `simulasyonu_sifirla()` `postgres` hesabıyla yapılır.
+Tablolarda satır düzeyinde güvenlik (RLS) açıktır: tabloları sadece bu iki grup (ve yönetici) görür.
+
+## Supabase (ortak veritabanı)
+
+Ekip aynı veritabanını kullansın diye veritabanı Supabase'de de kurulabilir. Herkes kendi bilgisayarına
+PostgreSQL kurmak zorunda kalmaz. Supabase'de PostGIS ve pg_trgm hazırdır, ayrıca kurulmaz.
+
+**Kurulum (bir kez, projeyi açan ya da yönetici şifresini bilen kişi):**
+
+1. Supabase'de proje sayfası → üstteki **Connect** düğmesi → **Session pooler** bilgilerini not alın:
+   host (`aws-…pooler.supabase.com`), port `5432`, database `postgres`, user `postgres.<proje-kodu>`.
+   Şifre: proje açılırken belirlenen veritabanı şifresi (unutulduysa **Project Settings → Database → Reset password**).
+2. pgAdmin → **Servers**'a sağ tık → **Register → Server**. **Name:** `Supabase`.
+   **Connection:** yukarıdaki host, port, database, user ve şifre. **Parameters:** `SSL mode` = `require` → Save.
+3. **Supabase → Databases → postgres** → Query Tool → `database/schema.sql` → **F5**, sonra `database/yukle.sql` → **F5**.
+   Veritabanının adı Supabase'de `otopark` değil `postgres`'tir; dosyalar ikisinde de çalışır.
+4. Aynı yerde kullanıcıları açın (şifreleri ekibe GitHub'dan değil, özelden iletin):
+
+```sql
+CREATE ROLE backend    LOGIN PASSWORD 'guclu-bir-sifre' IN ROLE otopark_okuyucu;
+CREATE ROLE simulasyon LOGIN PASSWORD 'baska-bir-sifre' IN ROLE otopark_simulasyon;
+```
+
+**Bağlantı adresi** (backend ve simülasyonun `.env` dosyasına). Kullanıcı adının sonuna `.` + proje kodu eklenir:
+
+```
+DATABASE_URL=postgresql://backend.<proje-kodu>:sifre@aws-…pooler.supabase.com:5432/postgres?sslmode=require
+```
+
+**Ekip üyeleri:** Supabase'de **Organization → Team → Invite** ile davet edilen kişi, pgAdmin kurmadan
+tarayıcıdan **SQL Editor** (sorgu) ve **Table Editor** (tablolar) ile çalışabilir.
+
+**Güvenlik:** Supabase her tabloyu internete açık bir API'ye bağlar (`anon` / `authenticated` rolleri, sitenin
+"anon key"i ile). `schema.sql` bu rollerin bütün yetkilerini kaldırır ve RLS'yi açar: site verisi sadece
+backend üzerinden gelir. Supabase'in **Table Editor**'ında tablolar bu yüzden kilit simgesiyle görünür; bu normaldir.
+
+**Ücretsiz plan sınırları:**
+
+- **500 MB veritabanı.** `arac_hareketleri` 887 otoparkla günde ~30 MB büyür. 5 dakikalık kayıtlar
+  7 gün tutulup eskisi saatliğe çevrilirse (bkz. [Bakım](#bakım-eski-kayıtların-özetlenmesi)) toplam ~300 MB'da kalır.
+  Kullanım: **Project Settings → Usage**, ya da `SELECT pg_size_pretty(pg_database_size(current_database()));`
+- Proje bir hafta hiç kullanılmazsa durdurulabilir; Supabase sayfasından **Restore** ile açılır, veri kaybolmaz.
 
 ## Tablolar
 
@@ -105,7 +147,9 @@ VALUES (61001, '2026-12-14 09:05+03', 12, 4);
   `otopark_durumu.acik_mi`'ye bakın (çalışma saatleri, hafta sonu ve resmi tatiller dahil).
 - Satırları **zaman sırasıyla** (eskiden yeniye) yazın: `son_guncelleme` eklenen son satırın zamanı olur.
 - Yoğun saatler ve tahmin için geçmiş gerekir: simülasyon ilk çalıştığında geçmiş birkaç haftayı
-  (ör. 28 gün) geçmiş tarihli satırlarla doldurabilir, sonra canlı devam eder.
+  (ör. 28 gün) geçmiş tarihli satırlarla doldurabilir, sonra canlı devam eder. Doldururken her birkaç
+  günde bir `SELECT eski_hareketleri_ozetle();` çağırın (simülasyon kullanıcısı da çağırabilir);
+  yoksa 28 günün 5 dakikalık kaydı tek seferde ~600 MB eder ve Supabase'e sığmaz.
 - Satır **silmeyin/değiştirmeyin**: doluluk geri alınmaz. Baştan başlamak için (yönetici hesabıyla):
   `SELECT simulasyonu_sifirla();`. Simülasyon otoparklarının bütün hareketlerini siler, dolulukları 0 yapar.
 - Neden her araç ayrı satır değil: ~570 otopark için günde 1–2 milyon satır ederdi. 5 dakikalık özet
@@ -191,10 +235,15 @@ Dönen sütunlar: `id, ad, ilce, mesafe_m, doluluk_orani, doluluk_durumu, bos_ye
 
 Geçmiş doluluk ayrıca saklanmaz; şu anki doluluktan geriye doğru araç hareketleri çıkarılarak hesaplanır.
 Simülasyon birkaç gün veri üretmeden yoğun saatler boş, tahmin `NULL` döner.
+`doluluk_gecmisi` 5 dakikalık kayıtları kullanır (son ~2 gün için); yoğun saatler ve tahmin saat başlarındaki
+doluluğu kullanır (`saatlik_doluluk`), eski kayıtlar saatliğe çevrilse de çalışır.
 
 ```sql
 -- Son 6 saatin doluluk eğrisi (detay ekranında çizgi grafik): zaman, dolu_sayisi, doluluk_orani
 SELECT * FROM doluluk_gecmisi(61001, 6);
+
+-- Son 7 günün saat başlarındaki doluluğu (haftalık grafik için)
+SELECT * FROM saatlik_doluluk(61001, 7);
 
 -- Yoğun saatler (Google'daki "popüler saatler" gibi): gun (1=Pzt ... 7=Paz), saat, ortalama_doluluk
 SELECT * FROM yogun_saatler(61001) WHERE gun = 1;      -- son 28 günün pazartesileri
@@ -283,14 +332,20 @@ bitmek üzere olan resmi tatil listesi.
 
 ## Bakım: eski kayıtların özetlenmesi
 
-`arac_hareketleri` günde ~165 bin satır büyür. Ara sıra (ör. haftada bir) çalıştırın:
+`arac_hareketleri` 887 otoparkla günde ~255 bin satır (~30 MB) büyür. **Günde bir kez** çalıştırın:
 
 ```sql
-SELECT eski_hareketleri_ozetle();     -- 30 günden eski 5 dakikalık kayıtları saatliğe çevirir
+SELECT eski_hareketleri_ozetle();     -- 7 günden eski 5 dakikalık kayıtları saatliğe çevirir
 ```
 
-Eski kayıtlar `arac_hareketleri_saatlik` tablosuna toplanır ve silinir. Geçmiş kaybolmaz, doluluk etkilenmez.
-En az 28 gün verilebilir: yoğun saatler son 28 günün 5 dakikalık kayıtlarını kullanır.
+Eski kayıtlar `arac_hareketleri_saatlik` tablosuna toplanır ve silinir (12 kat daha az yer). Geçmiş kaybolmaz,
+doluluk, yoğun saatler ve tahmin etkilenmez. En az 2 gün verilebilir (`doluluk_gecmisi` son saatleri kullanır).
+
+**Supabase'de kendiliğinden çalışsın:** **Database → Extensions** → `pg_cron`'u açın, sonra SQL Editor'da bir kez:
+
+```sql
+SELECT cron.schedule('hareketleri-ozetle', '0 3 * * *', 'SELECT eski_hareketleri_ozetle()');  -- her gece 06:00 (TSİ)
+```
 
 Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi).
 
