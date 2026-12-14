@@ -470,7 +470,9 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
 .il-dugme:disabled { color: var(--ikincil); cursor: not-allowed; }
 .il-menu {
   background: var(--beyaz); border: 1px solid var(--cizgi-koyu); box-shadow: 0 6px 20px rgba(0,0,0,.18);
-  display: flex; flex-direction: column; max-height: min(60vh, 440px); margin-top: -4px;
+  display: flex; flex-direction: column; max-height: min(60vh, 440px);
+  /* Arama kutusunun hemen altında, diğer öğeleri itmeden üstlerine açılır */
+  position: absolute; z-index: 2; left: 0; right: 0; top: 50px;
 }
 .il-ara { position: relative; border-bottom: 1px solid var(--cizgi); flex: none; }
 .il-ara svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ikincil); }
@@ -484,3 +486,4 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
 .il-plaka { font: 700 13px/1 var(--baslik-font); color: var(--ikincil); border: 1px solid var(--cizgi-koyu); text-align: center; padding: 3px 0; }
 .il-sayi { font-size: 13px; color: var(--ikincil); font-variant-numeric: tabular-nums; }
 .il-bos { padding: 14px; color: var(--ikincil); }
+.ust-arac.menu-acik { z-index: 1000; }

@@ -709,9 +709,18 @@ function ilDugmeYazisi() {
 function ilListesiniDoldur() {
   ilDugmeYazisi();
   const q = aramaMetni(el.ilAra.value).trim();
-  const iller = [...durum.sehirler]
-    .sort((a, b) => a.ad.localeCompare(b.ad, "tr"))
-    .filter((s) => !q || aramaMetni(s.ad).includes(q) || String(s.plaka).padStart(2, "0").startsWith(q.padStart(q.length > 1 ? 2 : 1, "0")));
+  // Sıra: plakası tam eşleşen, adı aranan kelimeyle başlayan, adında geçen; kendi içinde A→Z
+  const puan = (s) => {
+    if (!q) return 0;
+    if (/^\d+$/.test(q)) return s.plaka === Number(q) ? 0 : String(s.plaka).padStart(2, "0").startsWith(q) ? 1 : null;
+    const ad = aramaMetni(s.ad);
+    return ad.startsWith(q) ? 1 : ad.includes(q) ? 2 : null;
+  };
+  const iller = durum.sehirler
+    .map((s) => [s, puan(s)])
+    .filter(([, p]) => p != null)
+    .sort((a, b) => a[1] - b[1] || a[0].ad.localeCompare(b[0].ad, "tr"))
+    .map(([s]) => s);
   const satir = (deger, ad, plaka, sayi) => {
     const secili = String(durum.seciliIl ?? "") === deger;
     return `<li role="option" id="il-${deger || "tr"}" data-il="${deger}" aria-selected="${secili}" class="il-satir${secili ? " secili" : ""}">
@@ -737,6 +746,7 @@ function ilMenuAc() {
   el.ilAra.value = "";
   ilListesiniDoldur();
   el.ilMenu.hidden = false;
+  el.ustArac.classList.add("menu-acik");   // menü, liste panelinin ve renk açıklamasının önünde dursun
   el.ilDugme.setAttribute("aria-expanded", "true");
   el.ilListe.querySelector(".secili")?.scrollIntoView({ block: "center" });
   el.ilAra.focus({ preventScroll: true });
@@ -745,6 +755,7 @@ function ilMenuAc() {
 function ilMenuKapat(odak = false) {
   if (el.ilMenu.hidden) return;
   el.ilMenu.hidden = true;
+  el.ustArac.classList.remove("menu-acik");
   el.ilDugme.setAttribute("aria-expanded", "false");
   if (odak) el.ilDugme.focus({ preventScroll: true });
 }
