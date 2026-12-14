@@ -3,7 +3,21 @@
 Sorumlu: Muratcan
 
 Python + FastAPI. Otopark verisini **PostgreSQL veritabanından** okuyup frontend'e REST API olarak sunar,
-siteyi de ana adresten yayınlar. Dış API entegrasyonu (İSPARK, İzmir) sıradaki iş.
+siteyi de ana adresten yayınlar. İstanbul (İSPARK) ve İzmir'in canlı verisini **5 dakikada bir** çekip veritabanına yazar.
+
+## Canlı veri: İSPARK ve İzmir (`dis_api.py`)
+
+| Kaynak | Adres | Otopark |
+|--------|-------|---------|
+| İSPARK | `https://api.ibb.gov.tr/ispark/Park` | 233 (hepsi anlık boş yer) |
+| İzmir (İZUM) | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | 7 sensörlü otopark |
+
+- Sunucu açılınca hemen, sonra **5 dakikada bir** arka planda çalışır (sadece veritabanı modunda).
+  Aralık `.env`'de `DIS_API_DAKIKA=10` gibi değiştirilebilir; `DIS_API_DAKIKA=0` hiç çekmez.
+- Her otopark veritabanındaki `api_otopark_guncelle()` ile yazılır (yoksa eklenir, varsa doluluğu güncellenir).
+- Bir kaynak hata verirse (ör. İzmir API'si yavaş) diğeri etkilenmez. Son çalışmanın sonucu `/api/durum`'da.
+- **Eksik:** `api_otopark_guncelle()` saat ve fiyat almadığı için API otoparkları "24 saat açık / fiyat bilgisi yok"
+  görünür → [database/README.md](../database/README.md#açık-konular).
 
 ## Veri kaynağı: veritabanı ya da CSV
 
@@ -58,7 +72,7 @@ uvicorn main:app --reload
 
 | Endpoint                          | Açıklama                                           |
 |-----------------------------------|----------------------------------------------------|
-| `GET /api/durum`                  | Kullanılan kaynak (`veritabani` / `csv`), otopark sayısı, doluluk verisi olan otopark sayısı |
+| `GET /api/durum`                  | Kullanılan kaynak (`veritabani` / `csv`), otopark ve canlı otopark sayısı, son İSPARK/İzmir güncellemesi |
 | `GET /api/bolgeler`               | 7 bölge, il ve otopark sayılarıyla                 |
 | `GET /api/sehirler`               | 81 il (`?bolge_id=1` ile filtrelenebilir). `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` |
 | `GET /api/sehirler/{plaka}`       | Tek il                                             |
@@ -109,6 +123,7 @@ Veritabanı kapalıysa ya da şifre yanlışsa endpoint'ler **503** döner.
 
 ## Dosyalar
 
-- `main.py` → endpoint'ler, kaynak seçimi, CSV modunda açık/kapalı hesabı
+- `main.py` → endpoint'ler, kaynak seçimi, CSV modunda açık/kapalı hesabı, 5 dakikalık API döngüsü
+- `dis_api.py` → İSPARK ve İzmir API'lerinden veri çekip veritabanına yazma
 - `veri.py` → il/bölge listesi; veritabanından (`otopark_durumu`) ya da CSV'den okuma
 - `.env.example` → `.env` için şablon (şifresiz)

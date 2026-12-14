@@ -365,23 +365,14 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
   .harita-alani { position: relative; }
 }
 
-/* ================= CANLI işareti (İstanbul, İzmir: belediyeden gerçek veri) ================= */
-.canli {
-  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
-  font: 700 12px/1 var(--govde-font); letter-spacing: .1em; color: var(--kirmizi-ana);
-  padding: 4px 7px; border: 1px solid currentColor; background: var(--beyaz); white-space: nowrap;
-}
-.canli::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none;
-  animation: canli-nabiz 1.6s ease-out infinite;
-}
-.canli.kucuk { font-size: 10px; padding: 2px 5px; gap: 4px; }
-.canli.kucuk::before { width: 6px; height: 6px; }
-.ozet .canli { font-size: 12px; margin-left: 4px; position: relative; top: -2px; }
-:root[data-tema="koyu"] .canli { color: #ff4d55; }
-@keyframes canli-nabiz {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 70%, transparent); }
-  70%  { box-shadow: 0 0 0 6px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-@media (prefers-reduced-motion: reduce) { .canli::before { animation: none; } }
+/* ================= Canlı veri simgesi (verisi belediye API'sinden gelen otoparklar) ================= */
+.canli-simge { display: inline-flex; vertical-align: middle; color: var(--kirmizi-ana); margin-left: 2px; position: relative; top: -1px; }
+.canli-simge svg { display: block; overflow: visible; }
+.canli-simge .dalga { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; animation: dalga 2s ease-in-out infinite; }
+.canli-simge .d2 { animation-delay: .35s; }
+@keyframes dalga { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+:root[data-tema="koyu"] .canli-simge, :root[data-tema="koyu"] .lejant-canli { color: #ff4d55; }
+.lejant-canli { color: var(--kirmizi-ana); }
+.lejant-canli > span { color: var(--yazi); }
+.detay h2 .canli-simge svg { width: 24px; height: 17px; }
+@media (prefers-reduced-motion: reduce) { .canli-simge .dalga { animation: none; opacity: 1; } }

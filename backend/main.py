@@ -1,3 +1,6 @@
+import asyncio
+import os
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -5,20 +8,42 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+import dis_api
 import veri
 from veri import BOLGELER, ILLER
 
+# DATABASE_URL varsa veritabanı, yoksa CSV (bkz. veri.py)
+VERITABANI = bool(veri.DATABASE_URL)
+
+# İSPARK ve İzmir verisi kaç dakikada bir çekilir. DIS_API_DAKIKA=0 yazılırsa (.env) hiç çekilmez.
+DIS_API_DAKIKA = int(os.getenv("DIS_API_DAKIKA", "5"))
+
+
+async def dis_api_dongusu():
+    """Sunucu çalıştığı sürece belediye API'lerinden canlı veriyi çekip veritabanına yazar."""
+    while True:
+        await asyncio.to_thread(dis_api.hepsini_guncelle)   # sunucuyu bekletmemek için ayrı iş parçacığında
+        await asyncio.sleep(DIS_API_DAKIKA * 60)
+
+
+@asynccontextmanager
+async def omur(app):
+    gorev = asyncio.create_task(dis_api_dongusu()) if VERITABANI and DIS_API_DAKIKA > 0 else None
+    yield
+    if gorev:
+        gorev.cancel()
+
+
 app = FastAPI(
+    lifespan=omur,
     title="Otopark Bilgi Sistemi",
     description="Türkiye geneli otopark doluluk bilgi sistemi API'si",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 # Frontend farklı bir adresten (ör. Live Server) istek atabilsin diye
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
-# DATABASE_URL varsa veritabanı, yoksa CSV (bkz. veri.py)
-VERITABANI = bool(veri.DATABASE_URL)
 CSV_OTOPARKLAR = None if VERITABANI else veri.otoparklari_yukle()
 
 # Türkiye 2016'dan beri yaz/kış saati uygulamıyor, her zaman UTC+3
@@ -77,6 +102,9 @@ def durum():
         "kaynak": "veritabani",
         "otopark_sayisi": len(liste),
         "doluluk_verisi_olan": sum(o["doluluk_orani"] is not None for o in liste),
+        "canli_otopark": sum(o["kaynak"] != "simulasyon" for o in liste),
+        "dis_api": dis_api.SON_DURUM or "henüz çalışmadı",
+        "dis_api_aralik_dakika": DIS_API_DAKIKA,
     }
 
 

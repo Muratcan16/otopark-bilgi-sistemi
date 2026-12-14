@@ -7,7 +7,7 @@ Programlama 2 dersi grup projesi.
 
 ## Veri kaynakları
 
-- **İstanbul, İzmir:** Belediyelerin açık veri API'lerinden gerçek veri (sitede **CANLI** işaretiyle)
+- **İstanbul (İSPARK, 233 otopark) ve İzmir'in sensörlü 7 otoparkı:** Belediyelerin açık veri API'lerinden, 5 dakikada bir gerçek veri (sitede canlı veri simgesiyle)
 - **Diğer iller:** Kamu otoparklarının gerçek konumları + canlı üretilen araç giriş/çıkış verisi
 
 ## Teknolojiler
@@ -44,8 +44,8 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 ### Bitenler
 
 - [x] Repo, klasör yapısı, çalışma kuralları
-- [x] Otopark listeleri: **7 bölgenin hepsi** — 79 il, 572 otopark (İstanbul ve İzmir API'den)
-- [x] Fiyat tarifeleri ve çalışma saatleri (572 otoparkın hepsi)
+- [x] Otopark listeleri: **7 bölgenin hepsi** — 80 il, 647 otopark (İzmir'in 75'i İZELMAN açık verisinden) + **240 canlı API otoparkı** = **887**
+- [x] Fiyat tarifeleri ve çalışma saatleri (CSV'deki 647 otoparkın hepsi; API otoparklarında henüz yok)
 - [x] Backend iskeleti: otopark listelerini API olarak sunuyor, "şu an açık mı" hesaplıyor → [backend/README.md](backend/README.md)
 
 ### Yapılacaklar
@@ -55,7 +55,8 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 - [x] **Veritabanı ekibi:** PostgreSQL tabloları ve fonksiyonları → [database/README.md](database/README.md)
 - [ ] **Berk:** Canlı araç giriş/çıkış verisi (simülasyon)
 - [x] **Backend:** Veritabanından okuma (`.env` yoksa CSV'den) → [backend/README.md](backend/README.md)
-- [ ] **Backend:** İstanbul (İSPARK) ve İzmir API entegrasyonu
+- [x] **Backend:** İstanbul (İSPARK) ve İzmir API entegrasyonu, 5 dakikada bir → [backend/README.md](backend/README.md)
+- [ ] **İrfan + Muratcan:** API otoparklarının saat ve fiyatı için `api_otopark_guncelle()`'ye parametre eklemek → [database/README.md](database/README.md#açık-konular)
 - [x] **Gaziantep:** Belediyenin otopark API'si bozuk olduğu için API şehirlerinden **çıkarıldı**;
   diğer iller gibi `guneydogu.csv` içinde, doluluğu simülasyondan gelir
 - [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)
@@ -95,7 +96,7 @@ acilis_saati, kapanis_saati, hafta_sonu, tarife_kaynagi
 | Şehir     | API                                                                 | Durum |
 |-----------|---------------------------------------------------------------------|-------|
 | İstanbul  | `https://api.ibb.gov.tr/ispark/Park`                                | ✅ 233 otopark, anlık boş yer |
-| İzmir     | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar`              | ✅ ~80 otopark, anlık doluluk sadece 7'sinde (yavaş, zaman aşımı olabiliyor) |
+| İzmir     | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar`              | ✅ Sensörlü 7 otopark, hepsinde anlık doluluk. İzmir'in diğer 75 kamu otoparkı İZELMAN açık verisinden CSV'ye eklendi |
 | ~~Gaziantep~~ | `https://acikveriapi.gaziantep.bel.tr/api/Ulasim/OtoparkDolulukDurumu` | ❌ 12–14.12.2026 arası denendi, belediye tarafında hata. **Kullanılmıyor**, Gaziantep simülasyonla çalışır. |
 
 Veri kaynakları sitenin altında yazıyla belirtilecek (İBB verisi CC BY 4.0 lisanslı, kaynak göstermek zorunlu).

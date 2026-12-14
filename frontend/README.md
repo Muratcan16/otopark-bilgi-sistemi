@@ -12,8 +12,9 @@ Resmî bir devlet sitesi izlenimi vermemek için "T.C." ibaresi, arma veya kurum
 **Dil:** Sol üstteki bayraklar (🇹🇷 / 🇬🇧) ile Türkçe–İngilizce geçilir; seçim tarayıcıda hatırlanır.
 Otopark adları ve adresleri veriden geldiği için çevrilmez. **Favorilerim** sağ üstte.
 
-**CANLI işareti:** Verisi belediye API'sinden gelen iller (İstanbul, İzmir — backend'de `API_ILLERI`)
-il listesinde `● CANLI` yazısıyla, seçilince başlıkta ve otopark kartlarında yanıp sönen kırmızı **CANLI** rozetiyle gösterilir.
+**Canlı veri simgesi:** Doluluğu belediye API'sinden gelen **her otoparkta** (`kaynak` = `ispark` / `izmir`)
+adın yanında yazısız bir **yayın dalgası simgesi** (nokta + titreşen yaylar), haritadaki işaretin köşesinde küçük bir nokta.
+Simgenin anlamı renk açıklamasının sonunda ("Belediyeden anlık veri") ve üzerine gelince yazar. "CANLI" yazısı kullanılmaz.
 
 **Tema:** Sağ üstteki **güneş düğmesi** ile Gündüz (açık) / Gece (koyu) tema. Gece moduna geçince ay kayarak güneşin önüne gelir (güneş tutulması), geriye ışık halkası kalır. İlk açılışta cihazın teması kullanılır;
 kullanıcı düğmeye basarsa seçimi hatırlanır. Renkler `css/style.css` başındaki `:root` (açık) ve

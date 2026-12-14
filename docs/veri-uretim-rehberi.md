@@ -95,7 +95,8 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 
 Her ilde **farklı profiller** olsun (en az bir hastane, bir belediye otoparkı). Hepsi `hastane` olursa canlı veri sıkıcı görünür.
 
-> İstanbul (34) ve İzmir (35) için veri **hazırlamıyoruz** — API'den gelecek. Gaziantep diğer iller gibi hazırlanır.
+> İstanbul (34) için veri **hazırlamıyoruz** — İSPARK API'sinden gelir. İzmir (35): İZELMAN açık verisindeki 75 otopark `ege.csv`'de,
+> sensörlü 7'si API'den gelir. Gaziantep diğer iller gibi hazırlanır.
 
 ## Koordinat nasıl alınır?
 

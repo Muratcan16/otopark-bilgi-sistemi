@@ -126,9 +126,14 @@ function noktaIcinde(boylam, enlem, geometri) {
 
 const ilAdiBul = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.ad ?? "";
 
-/** İstanbul ve İzmir: doluluk belediye API'sinden gelen gerçek veri */
-const canliMi = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.veri_kaynagi === "api";
-const canliRozet = (kucuk = false) => `<span class="canli${kucuk ? " kucuk" : ""}" title="${kacis(t("canliAciklama"))}">${t("canli")}</span>`;
+/** Doluluğu belediye API'sinden gelen otoparklar (İSPARK, İzmir) */
+const canliOtopark = (o) => o.kaynak && o.kaynak !== "simulasyon";
+const ilApiMi = (plaka) => durum.sehirler.find((s) => s.plaka === plaka)?.veri_kaynagi === "api";
+/** Yazısız canlı veri simgesi: nokta + iki yanında titreşen yayın dalgaları */
+const canliSimge = () => `<span class="canli-simge" role="img" aria-label="${kacis(t("canliAciklama"))}" title="${kacis(t("canliAciklama"))}">
+  <svg viewBox="0 0 24 16" width="20" height="14" aria-hidden="true"><circle cx="12" cy="8" r="2.6" fill="currentColor"/>
+  <path class="dalga d1" d="M7.8 3.8a6 6 0 0 0 0 8.4M16.2 3.8a6 6 0 0 1 0 8.4"/>
+  <path class="dalga d2" d="M4.6 1.2a9.6 9.6 0 0 0 0 13.6M19.4 1.2a9.6 9.6 0 0 1 0 13.6"/></svg></span>`;
 
 /* ================= Demo doluluk (sadece ?demo ile) ================= */
 
@@ -159,7 +164,8 @@ function pinIkonu(o, secili) {
   const r = RENK_KODU[renk(o)];
   const svg = `<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">
     <path d="M14 1C6.8 1 1 6.7 1 13.9 1 23.6 14 37 14 37s13-13.4 13-23.1C27 6.7 21.2 1 14 1z" fill="${r}" stroke="#fff" stroke-width="2"/>
-    <text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="#fff">P</text></svg>`;
+    <text x="14" y="18.5" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="#fff">P</text>
+    ${canliOtopark(o) ? '<circle class="pin-canli" cx="23" cy="5" r="4" fill="#1a1a1a" stroke="#fff" stroke-width="1.6"/>' : ""}</svg>`;
   return L.divIcon({ html: svg, className: `pin${secili ? " secili" : ""}`, iconSize: [28, 38], iconAnchor: [14, 37], tooltipAnchor: [0, -32] });
 }
 
@@ -293,9 +299,9 @@ function kartHTML(o) {
        <span class="metin-dol">${t("yuzdeDolu", { d: Math.round(o.doluluk_orani) })}</span>
        <span>${t("bosYer", { b: sayi(o.kapasite - o.dolu_sayisi) })}</span>`;
   return `<li class="kart${o.id === durum.seciliId ? " secili" : ""}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${renkAdi(r)}">
-    <h3 class="kart-ad">${kacis(o.ad)}</h3>
+    <h3 class="kart-ad">${kacis(o.ad)}${canliOtopark(o) ? ` ${canliSimge()}` : ""}</h3>
     <div class="kart-uzaklik">${yildizDugmesi(o)}${o._uzaklik != null ? `<b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
-    <div class="kart-yer">${kacis(yer)}${canliMi(o.plaka) ? ` ${canliRozet(true)}` : ""}</div>
+    <div class="kart-yer">${kacis(yer)}</div>
     <div class="kart-durum"><i class="kare ${r === "bekliyor" ? "" : r}" style="background:${RENK_KODU[r]}"></i>${doluluk}</div>
     <div class="kart-alt"><span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatYazi(o)}</span><span>${fiyatYazi(o)}</span></div>
   </li>`;
@@ -309,8 +315,7 @@ function listeyiCiz() {
   el.filtreSayisi.textContent = fs;
 
   const kapsam = durum.favoriGorunumu ? t("ozetFavori") : durum.seciliIl == null ? t("ozetTurkiye") : ilAdiBul(durum.seciliIl);
-  const canli = !durum.favoriGorunumu && durum.seciliIl != null && canliMi(durum.seciliIl);
-  el.ozet.innerHTML = `${kacis(kapsam)} · ${t("otoparkSayisi", { n: liste.length })}${canli ? ` ${canliRozet()}` : ""}`;
+  el.ozet.textContent = `${kapsam} · ${t("otoparkSayisi", { n: liste.length })}`;
   const notlar = [];
   if (fs) notlar.push(t("filtreli"));
   if (el.siralama.value === "uzaklik" && !durum.konum) notlar.push(t("konumGerek"));
@@ -319,7 +324,7 @@ function listeyiCiz() {
   if (!liste.length) {
     let mesaj = t("bosFiltre");
     if (durum.favoriGorunumu && !durum.favoriler.size) mesaj = t("bosFavori");
-    else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = canliMi(durum.seciliIl) ? t("bosIlCanli") : t("bosIl");
+    else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = ilApiMi(durum.seciliIl) ? t("bosIlCanli") : t("bosIl");
     el.liste.innerHTML = `<li class="bos-mesaj">${mesaj}</li>`;
   } else {
     el.liste.innerHTML = liste.map(kartHTML).join("");
@@ -363,7 +368,7 @@ function detayAc(id) {
     : `${s.hafta_sonu_acik ? t("herGun") : t("haftaIci")} ${s.acilis}–${s.kapanis}${s.hafta_sonu_acik ? "" : ` · ${t("haftaSonuKapali")}`}`;
 
   el.detayIcerik.innerHTML = `
-    <h2 id="detay-ad">${kacis(o.ad)}</h2>
+    <h2 id="detay-ad">${kacis(o.ad)}${canliOtopark(o) ? ` ${canliSimge()}` : ""}</h2>
     <p class="adres">${kacis(o.adres || `${o.ilce} / ${ilAdiBul(o.plaka)}`)}</p>
     <div class="bilgi-satiri">
       <div><small>${t("durum")}</small><b class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${o.acik_mi ? (s.yirmi_dort_saat ? t("acik24") : t("acikSaat", { a: s.acilis, k: s.kapanis }).split(" · ")[0]) : t("kapali")}</b></div>
@@ -488,7 +493,7 @@ function ilListesiniDoldur() {
     html += `<optgroup label="${kacis(t("bolge_" + bolgeId))}">`;
     for (const s of iller.sort((a, b) => a.ad.localeCompare(b.ad, "tr"))) {
       const sayi = s.otopark_sayisi ? ` (${s.otopark_sayisi})` : s.veri_kaynagi === "api" ? "" : ` (${t("veriYok")})`;
-      html += `<option value="${s.plaka}">${kacis(s.ad)}${sayi}${s.veri_kaynagi === "api" ? ` ● ${t("canli")}` : ""}</option>`;
+      html += `<option value="${s.plaka}">${kacis(s.ad)}${sayi}</option>`;
     }
     html += "</optgroup>";
   }
