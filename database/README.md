@@ -224,6 +224,19 @@ SELECT * FROM bolge_ozeti;                                        -- Türkiye ge
 
 `doluluk_orani` = toplam dolu / toplam kapasite. Haritada illeri doluluğa göre renklendirmek için kullanılabilir.
 
+## Veri kalitesi kontrolü
+
+CSV'leri değiştirip `yukle.sql`'i çalıştırdıktan sonra:
+
+```sql
+SELECT * FROM veri_kontrol();
+```
+
+`hata` satırları düzeltilmeli; `uyari` satırlarına bakılmalı (doğru da olabilir, ör. yan yana iki gerçek otopark).
+Kontrol edilenler: ücretsiz otoparkta ücretsiz dakika, fiyat sırası, ilçe alanına mahalle yazılması,
+tamamı büyük harf isimler, ek bina/poliklinik kapasitesi, 300 m içinde aynı türde otopark (PostGIS),
+belediye otoparkı olmayan iller, hiç otoparkı olmayan iller, 1 saattir güncellenmeyen API otoparkları.
+
 ## Bakım: eski kayıtların özetlenmesi
 
 `arac_hareketleri` günde ~165 bin satır büyür. Ara sıra (ör. haftada bir) çalıştırın:

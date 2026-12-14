@@ -563,6 +563,72 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- -----------------------------------------------------------------------------
+-- 14) VERİ KALİTESİ KONTROLÜ
+--    SELECT * FROM veri_kontrol();
+--    CSV'ler değiştikten (yukle.sql çalıştırıldıktan) sonra olası sorunları listeler.
+--    onem: 'hata'  -> düzeltilmeli
+--          'uyari' -> bakılmalı, doğru da olabilir (ör. yan yana iki gerçek otopark)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION veri_kontrol()
+RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT) AS $$
+    -- Ücretsiz otoparkta "X dk ücretsiz" anlamsız
+    SELECT 'hata', 'Ücretsiz otoparkta ücretsiz dakika', o.id, o.ad,
+           o.ucretsiz_dakika || ' dk yazıyor, 0 olmalı'
+      FROM otoparklar o
+     WHERE o.ucret_1saat = 0 AND o.ucret_2saat = 0 AND o.ucret_4saat = 0
+       AND o.ucret_gunluk = 0 AND o.ucretsiz_dakika > 0
+    UNION ALL
+    -- Uzun kalmak kısa kalmaktan ucuz olmamalı
+    SELECT 'hata', 'Fiyat sırası bozuk', o.id, o.ad,
+           o.ucret_1saat || ' / ' || o.ucret_2saat || ' / ' || o.ucret_4saat || ' / günlük ' || o.ucret_gunluk
+      FROM otoparklar o
+     WHERE NOT (o.ucret_1saat <= o.ucret_2saat AND o.ucret_2saat <= o.ucret_4saat
+                AND o.ucret_4saat <= o.ucret_gunluk)
+    UNION ALL
+    -- İlçe alanına mahalle adı yazılmış
+    SELECT 'hata', 'İlçe alanı hatalı', o.id, o.ad, 'ilçe: ' || o.ilce
+      FROM otoparklar o
+     WHERE o.ilce ~* '\s(mahallesi|mahalle|mah\.|köyü|belediyesi)$'   -- "Yenimahalle" gibi gerçek ilçeler hariç
+    UNION ALL
+    -- Tamamı büyük harf isim
+    SELECT 'uyari', 'İsim tamamen büyük harf', o.id, o.ad, 'Türkçe yazım kurallarına göre düzeltin'
+      FROM otoparklar o
+     WHERE o.ad = upper(o.ad)
+    UNION ALL
+    -- Ek bina / poliklinik / sağlık merkezi için kapasite yüksek
+    SELECT 'uyari', 'Ek bina/poliklinik için kapasite yüksek', o.id, o.ad, 'kapasite ' || o.kapasite
+      FROM otoparklar o
+     WHERE o.ad ~* '(poliklini|ek bina|ek hizmet|semt|sağlık merkezi|ağız ve diş)' AND o.kapasite > 300
+    UNION ALL
+    -- Aynı ilde, aynı profilde, 300 m içinde iki otopark: tekrar kayıt olabilir (PostGIS)
+    SELECT 'uyari', '300 m içinde aynı türde otopark (tekrar olabilir)', a.id, a.ad,
+           b.ad || ' (' || b.id || '), ' || ROUND(ST_Distance(a.konum, b.konum)) || ' m'
+      FROM otoparklar a
+      JOIN otoparklar b ON a.id < b.id AND a.sehir_id = b.sehir_id AND a.profil = b.profil
+                       AND ST_DWithin(a.konum, b.konum, 300)
+    UNION ALL
+    -- Rehber: her ilde en az bir belediye otoparkı (çarşı)
+    SELECT 'uyari', 'İlde belediye otoparkı (carsi) yok', NULL, s.ad, 'rehber her ilde en az bir tane istiyor'
+      FROM sehirler s
+     WHERE s.veri_kaynagi = 'simulasyon'
+       AND EXISTS (SELECT 1 FROM otoparklar o WHERE o.sehir_id = s.plaka)
+       AND NOT EXISTS (SELECT 1 FROM otoparklar o WHERE o.sehir_id = s.plaka AND o.profil = 'carsi')
+    UNION ALL
+    -- Simülasyon ili olup hiç otoparkı olmayan il
+    SELECT 'hata', 'İlde hiç otopark yok', NULL, s.ad, 'CSV''de bu ilin satırları eksik'
+      FROM sehirler s
+     WHERE s.veri_kaynagi = 'simulasyon'
+       AND NOT EXISTS (SELECT 1 FROM otoparklar o WHERE o.sehir_id = s.plaka)
+    UNION ALL
+    -- API'den 1 saattir veri gelmeyen otopark
+    SELECT 'uyari', 'API verisi eski', o.id, o.ad,
+           'son güncelleme: ' || to_char(o.son_guncelleme AT TIME ZONE 'Europe/Istanbul', 'DD.MM.YYYY HH24:MI')
+      FROM otoparklar o
+     WHERE o.kaynak <> 'simulasyon' AND o.son_guncelleme < now() - INTERVAL '1 hour'
+    ORDER BY 1, 2, 4;
+$$ LANGUAGE sql STABLE;
+
+-- -----------------------------------------------------------------------------
 -- 11) KULLANICI YETKİLERİ
 --    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
 --      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.
