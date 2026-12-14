@@ -64,7 +64,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 51,Niğde Ömer Halisdemir Üniversitesi Otoparkı,Merkez,"Fertek Mahallesi, Galip Bey Caddesi, 51200 Merkez/Niğde",37.93826,34.62387,430,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 51,Niğde Otogarı Otoparkı,Merkez,"Nar Mahallesi, Ulukışla - Niğde Yolu, 51100 Merkez/Niğde",37.95759,34.70139,130,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
 51,Niğde Belediyesi Otoparkı,Merkez,"İnönü Mahallesi, Feridun Zeren Caddesi, 51100 Merkez/Niğde",37.96990,34.67466,110,acik,is_merkezi,30,35,50,70,105,1050,08:00,18:00,kapali,tahmini
-51,Niğde Devlet Hastanesi Otoparkı,Merkez,"Kumluca Mahallesi, Hastane Caddesi, 51200 Merkez/Niğde",37.96804,34.64483,310,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
+51,Niğde Devlet Hastanesi Ek Hizmet Binası Otoparkı,Merkez,"Kumluca Mahallesi, Hastane Caddesi, 51200 Merkez/Niğde",37.96804,34.64483,150,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 58,Sivas Cumhuriyet Üniversitesi Hastanesi Otoparkı,Merkez,"Yenişehir Mahallesi, Cumhuriyet Üniversitesi Yerleşkesi Sokak, 58050 Merkez/Sivas",39.70954,37.03003,450,acik,hastane,0,0,0,0,0,0,00:00,24:00,acik,tahmini
 58,Sivas Namoğlu Otoparkı,Merkez,"Sularbaşı Mahallesi, Kızılay Sokak, 58040 Merkez/Sivas",39.75132,37.01681,230,acik,carsi,15,55,75,120,175,1750,07:00,23:00,acik,tahmini
 58,Sivas Bilim ve Teknoloji Üniversitesi Otoparkı,Merkez,"Gültepe Mahallesi, Mecnun Otyakmaz Caddesi, 58010 Merkez/Sivas",39.72565,36.98872,640,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini

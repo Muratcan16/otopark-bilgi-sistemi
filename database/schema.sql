@@ -16,7 +16,7 @@ BEGIN;
 
 -- PostGIS: otoparklar arası mesafe sorguları için (bkz. 10. bölüm)
 CREATE EXTENSION IF NOT EXISTS postgis;
--- pg_trgm: yazım hatasına dayanıklı arama için (bkz. 15. bölüm). PostgreSQL ile birlikte gelir, ayrıca kurulmaz.
+-- pg_trgm: yazım hatasına dayanıklı arama için (bkz. 14. bölüm). PostgreSQL ile birlikte gelir, ayrıca kurulmaz.
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- -----------------------------------------------------------------------------
@@ -425,6 +425,25 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Simülasyonu sıfırlama (deneme yaparken): simülasyon otoparklarının bütün araç hareketlerini siler,
+-- dolulukları 0 yapar. API otoparkları ve otopark bilgileri etkilenmez. Sadece yönetici (postgres) çalıştırabilir.
+-- Not: arac_hareketleri'nden elle satır SİLMEYİN; doluluk geri alınmaz, tutarsız kalır. Bunu kullanın.
+--    Kullanım:  SELECT simulasyonu_sifirla();     -- dönen sayı: silinen 5 dakikalık kayıt sayısı
+CREATE OR REPLACE FUNCTION simulasyonu_sifirla()
+RETURNS INTEGER AS $$
+DECLARE
+    silinen INTEGER;
+BEGIN
+    DELETE FROM arac_hareketleri h USING otoparklar o
+     WHERE o.id = h.otopark_id AND o.kaynak = 'simulasyon';
+    GET DIAGNOSTICS silinen = ROW_COUNT;
+    DELETE FROM arac_hareketleri_saatlik s USING otoparklar o
+     WHERE o.id = s.otopark_id AND o.kaynak = 'simulasyon';
+    UPDATE otoparklar SET dolu_sayisi = 0, son_guncelleme = now() WHERE kaynak = 'simulasyon';
+    RETURN silinen;
+END;
+$$ LANGUAGE plpgsql;
+
 -- -----------------------------------------------------------------------------
 -- 10) YAKINDAKİ MÜSAİT OTOPARKLAR (PostGIS)
 --    yakindaki_otoparklar(otopark_id, yaricap_m, adet)
@@ -457,7 +476,7 @@ RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, mesafe_m INTEGER,
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
--- 12) DOLULUK GEÇMİŞİ, YOĞUN SAATLER VE TAHMİN
+-- 11) DOLULUK GEÇMİŞİ, YOĞUN SAATLER VE TAHMİN
 --    Geçmiş doluluk ayrıca saklanmaz: şu anki dolu_sayisi'ndan geriye doğru araç hareketleri
 --    çıkarılarak her 5 dakikalık an için yeniden hesaplanır.
 --
@@ -518,7 +537,7 @@ RETURNS NUMERIC AS $$
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
--- 13) API OTOPARKLARI (İSPARK, İzmir) İÇİN GÜNCELLEME
+-- 12) API OTOPARKLARI (İSPARK, İzmir) İÇİN GÜNCELLEME
 --    api_otopark_guncelle(kaynak, dis_id, sehir_id, ad, enlem, boylam, kapasite, dolu_sayisi, ...)
 --    Backend API'den her veri çektiğinde her otopark için bu fonksiyonu çağırır:
 --      * Otopark yoksa ekler (numara: plaka x 1000 + sıra, ör. 34001)
@@ -549,7 +568,7 @@ RETURNS INTEGER
 SECURITY DEFINER SET search_path = public AS $$
 DECLARE
     v_id       INTEGER;
-    v_ad       TEXT := btrim(p_ad);
+    v_ad       TEXT := COALESCE(NULLIF(btrim(p_ad), ''), 'Otopark ' || p_dis_id);   -- adı boş gelirse
     v_kap_eski INTEGER;
     v_eski     INTEGER;
     v_hedef    INTEGER;
@@ -618,7 +637,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- -----------------------------------------------------------------------------
--- 14) VERİ KALİTESİ KONTROLÜ
+-- 13) VERİ KALİTESİ KONTROLÜ
 --    SELECT * FROM veri_kontrol();
 --    CSV'ler değiştikten (yukle.sql çalıştırıldıktan) sonra olası sorunları listeler.
 --    onem: 'hata'  -> düzeltilmeli
@@ -690,7 +709,7 @@ RETURNS TABLE (onem TEXT, kontrol TEXT, otopark_id INTEGER, ad TEXT, detay TEXT)
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
--- 15) AKILLI ARAMA (pg_trgm)
+-- 14) AKILLI ARAMA (pg_trgm)
 --    otopark_ara(metin, sehir_id, adet) -> yazım hatasına ve Türkçe karakter eksikliğine dayanıklı arama
 --      * Aranan HER kelime eşleşmeli ("trabzon otogar" -> Trabzon'daki otogar, Trabzon'daki her yer değil)
 --      * 4+ harfli kelimelerde yazım hatası tolere edilir ("hastne" -> hastanesi)
@@ -743,7 +762,7 @@ RETURNS TABLE (id INTEGER, ad TEXT, ilce TEXT, il TEXT, benzerlik NUMERIC,
 $$ LANGUAGE sql STABLE;
 
 -- -----------------------------------------------------------------------------
--- 16) KULLANICI YETKİLERİ (dosyanın sonunda kalmalı: önceki bütün tablo ve fonksiyonlara izin verir)
+-- 15) KULLANICI YETKİLERİ (dosyanın sonunda kalmalı: önceki bütün tablo ve fonksiyonlara izin verir)
 --    Herkes 'postgres' yönetici hesabıyla bağlanmasın diye iki yetki grubu:
 --      otopark_okuyucu   -> her şeyi OKUR (backend). Hiçbir şeyi değiştiremez.
 --      otopark_simulasyon-> okur + SADECE arac_hareketleri'ne yazar (simülasyon).
@@ -779,8 +798,9 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO otopark_okuyucu, otopark_simu
 -- Yazma: sadece simülasyon, sadece araç hareketleri
 GRANT INSERT ON arac_hareketleri TO otopark_simulasyon;
 
--- Bakım fonksiyonu sadece yöneticide kalsın (eski kayıtları siler)
+-- Bakım fonksiyonları sadece yöneticide kalsın (kayıt silerler)
 REVOKE EXECUTE ON FUNCTION eski_hareketleri_ozetle(INTEGER) FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
+REVOKE EXECUTE ON FUNCTION simulasyonu_sifirla() FROM PUBLIC, otopark_okuyucu, otopark_simulasyon;
 
 -- API otoparklarını yazan fonksiyon yönetici yetkisiyle çalışır (SECURITY DEFINER);
 -- PostgreSQL yeni fonksiyonları varsayılan olarak herkese açtığı için sadece backend'e bırakılır.

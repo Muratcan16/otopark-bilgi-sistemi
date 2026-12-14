@@ -10,6 +10,8 @@ Sonra pgAdmin -> otopark veritabanı -> Query Tool -> database/yukle.sql -> F5
     * Yeni otopark -> eklenir, ilindeki sıradaki numarayı alır (ör. 16014)
     * Var olan otopark (aynı il + aynı ad) -> bilgileri güncellenir, NUMARASI DEĞİŞMEZ
     * Canlı doluluk (dolu_sayisi, son_guncelleme) ve araç hareketleri korunur
+    * CSV'den çıkarılan otopark veritabanından da silinir (sadece simülasyon otoparkları;
+      API'den gelen İSPARK/İzmir otoparklarına dokunulmaz)
 - CSV'de bir otoparkın adını değiştirirseniz aşağıdaki ISIM_DEGISIKLIKLERI listesine ekleyin,
   yoksa yeni otopark sayılır ve yeni numara alır.
 - Numaralar boş veritabanında backend'in CSV'den verdiği numaralarla birebir aynıdır
@@ -33,6 +35,7 @@ SUTUNLAR = [
 ISIM_DEGISIKLIKLERI = [
     (38, "Hunat Otoparkı", "Kayseri Hunat Otoparkı"),
     (58, "Namoğlu Otoparkı", "Sivas Namoğlu Otoparkı"),
+    (51, "Niğde Devlet Hastanesi Otoparkı", "Niğde Devlet Hastanesi Ek Hizmet Binası Otoparkı"),
 ]
 
 SAYI = {"enlem", "boylam", "kapasite", "ucretsiz_dakika", "ucret_1saat", "ucret_2saat",
@@ -82,6 +85,8 @@ def main():
             f"ON CONFLICT (sehir_id, ad) DO UPDATE SET {guncelle};"
         )
 
+    if len(satirlar) < 100:
+        hatalar.append(f"sadece {len(satirlar)} otopark okundu; seed klasöründe CSV eksik olabilir")
     if hatalar:
         sys.exit("CSV'lerde hata var, yukle.sql yazılmadı:\n  " + "\n  ".join(hatalar))
 
@@ -96,6 +101,12 @@ def main():
                     f"   AND NOT EXISTS (SELECT 1 FROM otoparklar WHERE sehir_id = {plaka} AND ad = {y});\n")
         f.write("\n")
         f.write("\n\n".join(komutlar))
+        f.write("\n\n-- CSV'den çıkarılan simülasyon otoparkları silinir (araç hareketleriyle birlikte).\n"
+                "-- Eklemelerden SONRA yapılır: silinen numara yeni bir otoparka verilmesin.\n"
+                "DELETE FROM otoparklar o\n WHERE o.kaynak = 'simulasyon'\n"
+                "   AND NOT EXISTS (SELECT 1 FROM (VALUES\n")
+        f.write(",\n".join(f"        ({p}, {sql_deger('ad', a)})" for p, a in sorted(gorulen)))
+        f.write("\n   ) AS csv(plaka, ad) WHERE csv.plaka = o.sehir_id AND csv.ad = o.ad);")
         f.write("\n\nCOMMIT;\n\n")
         f.write("-- Kontrol: bölge başına otopark sayısı\n")
         f.write("SELECT bolge, COUNT(*) AS otopark, COUNT(DISTINCT il) AS il, SUM(kapasite) AS toplam_kapasite\n"

@@ -33,8 +33,9 @@ Python gerekmez: PostgreSQL, pgAdmin ve PostGIS yeterli.
 4. **Otoparkları yükleyin:** aynı şekilde `database/yukle.sql` → **F5**
 5. **Kontrol:** En altta 7 bölgelik bir tablo çıkmalı, toplam 572 otopark.
 
-`git pull` sonrası CSV'ler değiştiyse sadece 4. adımı tekrarlayın. İki dosya da tekrar çalıştırılabilir:
-var olan veriyi silmez, otopark numaralarını değiştirmez.
+`git pull` sonrası `schema.sql` değiştiyse 3. adımı, CSV'ler değiştiyse 4. adımı tekrarlayın. İki dosya da
+tekrar çalıştırılabilir ve otopark numaralarını değiştirmez. `yukle.sql` sadece CSV'den **çıkarılmış**
+otoparkları siler (API'den gelen İSPARK/İzmir otoparklarına dokunmaz).
 
 ### Kullanıcılar ve yetkiler
 
@@ -100,7 +101,13 @@ VALUES (61001, '2026-12-14 09:05+03', 12, 4);
   Simülasyon önce mevcut `dolu_sayisi`'na bakmalı.
 - Aynı otopark ve aynı `zaman` için ikinci satır eklenemez.
 - Araçların ne zaman gelip ne kadar kalacağını `profil` belirler (bkz. [veri üretim rehberi](../docs/veri-uretim-rehberi.md#profiller)).
-- Kapalı saatlerde (`acilis_saati`/`kapanis_saati`, `hafta_sonu`) giriş üretilmemeli; kapanışa kadar otopark boşalmalı.
+- Kapalı saatlerde giriş üretilmemeli; kapanışa kadar otopark boşalmalı. Açık mı diye
+  `otopark_durumu.acik_mi`'ye bakın (çalışma saatleri, hafta sonu ve resmi tatiller dahil).
+- Satırları **zaman sırasıyla** (eskiden yeniye) yazın: `son_guncelleme` eklenen son satırın zamanı olur.
+- Yoğun saatler ve tahmin için geçmiş gerekir: simülasyon ilk çalıştığında geçmiş birkaç haftayı
+  (ör. 28 gün) geçmiş tarihli satırlarla doldurabilir, sonra canlı devam eder.
+- Satır **silmeyin/değiştirmeyin**: doluluk geri alınmaz. Baştan başlamak için (yönetici hesabıyla):
+  `SELECT simulasyonu_sifirla();`. Simülasyon otoparklarının bütün hareketlerini siler, dolulukları 0 yapar.
 - Neden her araç ayrı satır değil: ~570 otopark için günde 1–2 milyon satır ederdi. 5 dakikalık özet
   günde ~165 bin satır eder ve geçmiş grafiği yine çizilebilir.
 
@@ -278,8 +285,8 @@ Tablo ya da sütun adı değişecekse veritabanı ekibine haber verin (ve tersi)
 
 | Dosya | Ne işe yarar |
 |-------|--------------|
-| `schema.sql` | Tabloları kurar |
-| `yukle.sql` | 572 otoparkı yükler. **Elle değiştirmeyin**, aşağıdaki script üretir |
+| `schema.sql` | Tabloları, görünümleri, fonksiyonları ve yetkileri kurar |
+| `yukle.sql` | 572 otoparkı yükler/günceller, CSV'den çıkarılanları siler. **Elle değiştirmeyin**, aşağıdaki script üretir |
 | `seed/*.csv` | Bölgelerin otopark listeleri. Format: [veri üretim rehberi](../docs/veri-uretim-rehberi.md) |
 | `araclar/bolge_olustur.py` | Bir bölgenin CSV'sini OpenStreetMap'ten üretir: `python database/araclar/bolge_olustur.py karadeniz` |
 | `araclar/yukle_sql_olustur.py` | CSV'lerden `yukle.sql` üretir: `python database/araclar/yukle_sql_olustur.py` |
@@ -307,4 +314,7 @@ Gaziantep'in API'si bozuk olduğu için şimdilik listede (`guneydogu.csv`).
 
 - **İzmir:** API'de ~80 otoparkın sadece 7'sinde anlık doluluk var. Sadece bu 7'si mi gösterilecek, yoksa kalanlar simüle mi edilecek?
 - **API otoparkları:** İSPARK ve İzmir otoparkları `api_otopark_guncelle()` ile `otoparklar` tablosuna girecek. Yazan: backend.
+- **Belediye otoparkı (`carsi`):** 59 ilde yok (`veri_kontrol()` listeler). Rehber her ilde en az bir tane istiyor;
+  OpenStreetMap'te bu illerde kayıtlı belediye otoparkı bulunamadı, elle eklenebilir.
+- **`yol_ustu` ve `konut`:** Şemada tanımlı ama henüz bu türde/profilde otopark yok.
 - **Gaziantep:** API düzelirse `sehirler.veri_kaynagi` `'api'` yapılır, CSV'deki Gaziantep satırları çıkarılır.
