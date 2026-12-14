@@ -164,6 +164,14 @@ CREATE TRIGGER trg_doluluk_guncelle
 --      'dolu'         -> %90 ve üstü        (kırmızı)
 --    "Kapalı" (gri) durumu saate bağlı olduğu için backend'in acik_mi hesabından gelir.
 --
+--    egilim (son 30 dakikadaki giriş - çıkış farkına göre):
+--      'doluyor'   -> net artış kapasitenin %2'si ya da daha fazla   (↑)
+--      'bosaliyor' -> net azalış kapasitenin %2'si ya da daha fazla  (↓)
+--      'sabit'     -> arada                                         (→)
+--      NULL        -> son 30 dakikada hiç hareket kaydı yok (ok gösterilmez)
+--    "Son 30 dakika" otoparkın en son verisine (son_guncelleme) göre sayılır; böylece
+--    simülasyon geçmiş tarihli veri üretse de doğru çalışır.
+--
 --    Not: Yeni sütunlar sadece EN SONA eklenebilir (CREATE OR REPLACE VIEW kuralı).
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW otopark_durumu AS
@@ -177,10 +185,23 @@ SELECT o.*,
            WHEN o.dolu_sayisi * 100.0 / o.kapasite >= 60 THEN 'dolmak_uzere'
            ELSE 'bos'
        END AS doluluk_durumu,
-       o.kapasite - o.dolu_sayisi AS bos_yer
+       o.kapasite - o.dolu_sayisi AS bos_yer,
+       e.net AS net_degisim_30dk,
+       CASE
+           WHEN e.net IS NULL                       THEN NULL
+           WHEN e.net * 100.0 / o.kapasite >= 2     THEN 'doluyor'
+           WHEN e.net * 100.0 / o.kapasite <= -2    THEN 'bosaliyor'
+           ELSE 'sabit'
+       END AS egilim
   FROM otoparklar o
   JOIN sehirler s ON s.plaka = o.sehir_id
-  JOIN bolgeler b ON b.id = s.bolge_id;
+  JOIN bolgeler b ON b.id = s.bolge_id
+  LEFT JOIN LATERAL (
+       SELECT SUM(h.giris_sayisi - h.cikis_sayisi)::INTEGER AS net
+         FROM arac_hareketleri h
+        WHERE h.otopark_id = o.id
+          AND h.zaman > o.son_guncelleme - INTERVAL '30 minutes'
+  ) e ON TRUE;
 
 -- -----------------------------------------------------------------------------
 -- 7) ÜCRET HESAPLAMA

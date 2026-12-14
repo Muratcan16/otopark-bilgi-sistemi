@@ -41,7 +41,7 @@ DATABASE_URL=postgresql://postgres:SIFRENIZ@localhost:5432/otopark
 | `sehirler` | 81 il. `plaka` birincil anahtar; `veri_kaynagi`: `api` (İstanbul, İzmir) / `simulasyon` | 81 |
 | `otoparklar` | Otoparklar. Sütun adları CSV ile aynı (CSV'deki `plaka` → `sehir_id`) | 572 |
 | `arac_hareketleri` | 5 dakikalık giriş/çıkış özeti (simülasyon yazar) | büyür |
-| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer` + il ve bölge adı | — |
+| `otopark_durumu` (görünüm) | `otoparklar` + `doluluk_orani`, `doluluk_durumu`, `bos_yer`, `egilim` + il ve bölge adı | — |
 
 ### `otoparklar` için kurallar
 
@@ -87,6 +87,16 @@ SELECT * FROM otopark_durumu WHERE sehir_id = 61 AND doluluk_durumu = 'dolmak_uz
 `doluluk_durumu` sitedeki renklerle aynı eşikleri kullanır: `bos` (%60 altı, yeşil),
 `dolmak_uzere` (%60–89, sarı), `dolu` (%90 ve üstü, kırmızı). Eşikler değişecekse
 `schema.sql`'deki görünümde değiştirilir. Kapalı (gri) durumu saate bağlı olduğu için backend hesaplar.
+
+`egilim` son 30 dakikadaki giriş-çıkış farkını gösterir: `doluyor` (↑, net artış kapasitenin %2'si ya da fazlası),
+`bosaliyor` (↓), `sabit` (→). Son 30 dakikada hiç kayıt yoksa `NULL` (ok gösterilmez).
+`net_degisim_30dk` aynı sürede kaç araç arttığını/azaldığını verir.
+
+```sql
+-- Trabzon'da şu an dolmakta olan otoparklar
+SELECT ad, doluluk_orani, net_degisim_30dk FROM otopark_durumu
+ WHERE sehir_id = 61 AND egilim = 'doluyor';
+```
 
 ### Ücret hesaplama
 
