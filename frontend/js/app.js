@@ -28,7 +28,8 @@ const durum = {
 
 const $ = (s) => document.querySelector(s);
 const el = {
-  ilSecim: $("#il-secim"), siralama: $("#siralama"), liste: $("#liste"),
+  ilDugme: $("#il-dugme"), ilMenu: $("#il-menu"), ilAra: $("#il-ara"), ilListe: $("#il-liste"),
+  siralama: $("#siralama"), liste: $("#liste"),
   ozet: $("#liste-ozet"), listeNot: $("#liste-not"),
   filtreAc: $("#filtre-ac"), filtreler: $("#filtreler"), filtreSayisi: $("#filtre-sayisi"),
   fMesafe: $("#f-mesafe"), fMesafeNot: $("#f-mesafe-not"), fUcretsiz: $("#f-ucretsiz"),
@@ -295,7 +296,8 @@ function ilHaritasiniGoster(plaka) {
   harita.setMaxBounds(null);
   harita.setMinZoom(0);
 
-  const geo = plaka ? durum.sinirlar.get(plaka) : null;
+  // İl seçiliyse il, değilse (favoriler hariç) Türkiye: dışı örtülür, harita sınır dışına kaydırılamaz
+  const geo = plaka ? durum.sinirlar.get(plaka) : durum.favoriGorunumu ? null : durum.turkiye;
   if (!geo) {
     const liste = gorunenOtoparklar();
     const b = haritaBosluklari();
@@ -642,7 +644,8 @@ function favoriRozeti() {
 function favoriGorunumuDegistir(acik) {
   durum.favoriGorunumu = acik;
   el.favoriDugme.setAttribute("aria-pressed", String(acik));
-  el.ilSecim.disabled = acik;
+  el.ilDugme.disabled = acik;
+  ilMenuKapat();
   detayKapat();
   listeyiCiz();
   ilHaritasiniGoster(acik ? null : durum.seciliIl);
@@ -687,30 +690,85 @@ function kayitliIl() {
 
 function ilSec(plaka) {
   durum.seciliIl = plaka;
-  el.ilSecim.value = plaka ?? "";
+  ilDugmeYazisi();
   try { plaka ? localStorage.setItem("otopark-il", plaka) : localStorage.removeItem("otopark-il"); } catch { /* yok say */ }
   detayKapat();
   listeyiCiz();
   ilHaritasiniGoster(durum.favoriGorunumu ? null : plaka);
 }
 
+/* ---------- Aramalı il seçici ---------- */
+
+let ilAktif = 0;   // klavyeyle üzerinde durulan satır
+
+function ilDugmeYazisi() {
+  $("#il-adi").textContent = durum.seciliIl == null ? t("ilSecin") : ilAdiBul(durum.seciliIl);
+}
+
+/** İl listesini (A→Z) arama metnine göre çizer. "16" gibi plaka da aranabilir. */
 function ilListesiniDoldur() {
-  const bolgeler = new Map();
-  for (const s of durum.sehirler) {
-    if (!bolgeler.has(s.bolge_id)) bolgeler.set(s.bolge_id, []);
-    bolgeler.get(s.bolge_id).push(s);
-  }
-  let html = `<option value="">${t("ilSecin")}</option>`;
-  for (const [bolgeId, iller] of bolgeler) {
-    html += `<optgroup label="${kacis(t("bolge_" + bolgeId))}">`;
-    for (const s of iller.sort((a, b) => a.ad.localeCompare(b.ad, "tr"))) {
-      const sayi = s.otopark_sayisi ? ` (${s.otopark_sayisi})` : s.veri_kaynagi === "api" ? "" : ` (${t("veriYok")})`;
-      html += `<option value="${s.plaka}">${kacis(s.ad)}${sayi}</option>`;
-    }
-    html += "</optgroup>";
-  }
-  el.ilSecim.innerHTML = html;
-  el.ilSecim.value = durum.seciliIl ?? "";
+  ilDugmeYazisi();
+  const q = aramaMetni(el.ilAra.value).trim();
+  const iller = [...durum.sehirler]
+    .sort((a, b) => a.ad.localeCompare(b.ad, "tr"))
+    .filter((s) => !q || aramaMetni(s.ad).includes(q) || String(s.plaka).padStart(2, "0").startsWith(q.padStart(q.length > 1 ? 2 : 1, "0")));
+  const satir = (deger, ad, plaka, sayi) => {
+    const secili = String(durum.seciliIl ?? "") === deger;
+    return `<li role="option" id="il-${deger || "tr"}" data-il="${deger}" aria-selected="${secili}" class="il-satir${secili ? " secili" : ""}">
+      <span class="il-plaka">${plaka}</span><span class="il-ad">${kacis(ad)}</span><span class="il-sayi">${sayi}</span></li>`;
+  };
+  let html = "";
+  if (!q) html += satir("", t("ilSecin"), "TR", sayi(durum.otoparklar.length));
+  html += iller.map((s) => satir(String(s.plaka), s.ad, String(s.plaka).padStart(2, "0"), s.otopark_sayisi ? sayi(s.otopark_sayisi) : "–")).join("");
+  el.ilListe.innerHTML = html || `<li class="il-bos">${t("ilBulunamadi")}</li>`;
+  ilAktif = Math.max(0, [...el.ilListe.querySelectorAll(".il-satir")].findIndex((l) => l.classList.contains("secili")));
+  ilAktifGoster(false);
+}
+
+function ilAktifGoster(kaydir = true) {
+  const satirlar = [...el.ilListe.querySelectorAll(".il-satir")];
+  satirlar.forEach((l, i) => l.classList.toggle("aktif", i === ilAktif));
+  const aktif = satirlar[ilAktif];
+  el.ilAra.setAttribute("aria-activedescendant", aktif ? aktif.id : "");
+  if (aktif && kaydir) aktif.scrollIntoView({ block: "nearest" });
+}
+
+function ilMenuAc() {
+  el.ilAra.value = "";
+  ilListesiniDoldur();
+  el.ilMenu.hidden = false;
+  el.ilDugme.setAttribute("aria-expanded", "true");
+  el.ilListe.querySelector(".secili")?.scrollIntoView({ block: "center" });
+  el.ilAra.focus({ preventScroll: true });
+}
+
+function ilMenuKapat(odak = false) {
+  if (el.ilMenu.hidden) return;
+  el.ilMenu.hidden = true;
+  el.ilDugme.setAttribute("aria-expanded", "false");
+  if (odak) el.ilDugme.focus({ preventScroll: true });
+}
+
+function ilSecimOlaylari() {
+  el.ilDugme.addEventListener("click", () => (el.ilMenu.hidden ? ilMenuAc() : ilMenuKapat()));
+  el.ilAra.addEventListener("input", ilListesiniDoldur);
+  el.ilAra.addEventListener("keydown", (e) => {
+    const satirlar = el.ilListe.querySelectorAll(".il-satir");
+    if (e.key === "ArrowDown") { e.preventDefault(); ilAktif = Math.min(satirlar.length - 1, ilAktif + 1); ilAktifGoster(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); ilAktif = Math.max(0, ilAktif - 1); ilAktifGoster(); }
+    else if (e.key === "Enter") { e.preventDefault(); satirlar[ilAktif]?.click(); }
+    else if (e.key === "Escape") { e.stopPropagation(); ilMenuKapat(true); }
+  });
+  el.ilListe.addEventListener("click", (e) => {
+    const s = e.target.closest(".il-satir");
+    if (!s) return;
+    ilMenuKapat(true);
+    ilSec(s.dataset.il ? Number(s.dataset.il) : null);
+  });
+  // Menünün dışına tıklanınca kapanır
+  document.addEventListener("pointerdown", (e) => {
+    if (!el.ilMenu.hidden && !e.target.closest("#il-menu, #il-dugme")) ilMenuKapat();
+  });
 }
 
 /* ================= Tema ================= */
@@ -755,7 +813,7 @@ function dilDegistir(yeni) {
 
 function olaylariBagla() {
   document.querySelectorAll(".dil").forEach((b) => b.addEventListener("click", () => dilDegistir(b.dataset.dil)));
-  el.ilSecim.addEventListener("change", () => ilSec(el.ilSecim.value ? Number(el.ilSecim.value) : null));
+  ilSecimOlaylari();
   el.siralama.addEventListener("change", listeyiCiz);
   el.favoriDugme.addEventListener("click", () => favoriGorunumuDegistir(!durum.favoriGorunumu));
   $("#tema-dugme").addEventListener("click", temaDegistir);
@@ -863,7 +921,8 @@ async function basla() {
     const [sehirler, sinirlar] = await Promise.all([
       fetch(`${API}/api/sehirler`).then((r) => r.json()),
       fetch("data/iller.geojson").then((r) => (r.ok ? r.json() : { features: [] })).catch(() => ({ features: [] })),
-    ]);
+      fetch("data/turkiye.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([s, i, tr]) => { durum.turkiye = tr?.geometry ?? null; return [s, i]; });
     durum.sehirler = sehirler;
     for (const f of sinirlar.features) durum.sinirlar.set(f.properties.plaka, f.geometry);
     ilListesiniDoldur();

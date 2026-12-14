@@ -458,3 +458,29 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
     animation: none; box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
   }
 }
+
+/* ================= Aramalı il seçici ================= */
+.il-secici { display: flex; border-right: 1px solid var(--cizgi); min-width: 0; }
+.il-dugme {
+  flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px; border: 0; background: var(--beyaz); cursor: pointer; font-weight: 700; font-size: 16px; text-align: left;
+}
+.il-dugme span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.il-dugme[aria-expanded="true"] svg { transform: rotate(180deg); }
+.il-dugme:disabled { color: var(--ikincil); cursor: not-allowed; }
+.il-menu {
+  background: var(--beyaz); border: 1px solid var(--cizgi-koyu); box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  display: flex; flex-direction: column; max-height: min(60vh, 440px); margin-top: -4px;
+}
+.il-ara { position: relative; border-bottom: 1px solid var(--cizgi); flex: none; }
+.il-ara svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ikincil); }
+.il-ara input { width: 100%; min-height: 44px; padding: 0 12px 0 36px; border: 0; background: var(--beyaz); color: var(--yazi); font-size: 16px; }
+.il-ara input:focus { outline: none; }
+.il-liste { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; }
+.il-satir { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 8px; padding: 9px 14px; cursor: pointer; }
+.il-satir:hover, .il-satir.aktif { background: var(--hover); }
+.il-satir.secili .il-ad { font-weight: 700; }
+.il-satir.secili { box-shadow: inset 3px 0 0 var(--kirmizi-ana); }
+.il-plaka { font: 700 13px/1 var(--baslik-font); color: var(--ikincil); border: 1px solid var(--cizgi-koyu); text-align: center; padding: 3px 0; }
+.il-sayi { font-size: 13px; color: var(--ikincil); font-variant-numeric: tabular-nums; }
+.il-bos { padding: 14px; color: var(--ikincil); }
