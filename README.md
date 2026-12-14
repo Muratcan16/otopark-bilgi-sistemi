@@ -50,10 +50,10 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 
 ### Yapılacaklar
 
-- [ ] **İrfan:** `database/seed/karadeniz.csv` (18 il)
-- [ ] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
-- [ ] **Veritabanı ekibi:** PostgreSQL tabloları → taslak [database/README.md](database/README.md)
-- [ ] **Veritabanı ekibi:** Canlı araç giriş/çıkış verisi
+- [x] **İrfan:** `database/seed/karadeniz.csv` (18 il)
+- [x] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
+- [x] **Veritabanı ekibi:** PostgreSQL tabloları → taslak [database/README.md](database/README.md)
+- [x] **Veritabanı ekibi:** Canlı araç giriş/çıkış verisi
 - [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
 - [ ] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
   otopark listesi hazırlanacak (**Berk**, `guneydogu.csv` içine)
