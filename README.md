@@ -44,19 +44,19 @@ Bölgesi olan kişi, o bölgedeki illerin otopark verisini üretmekten sorumludu
 ### Bitenler
 
 - [x] Repo, klasör yapısı, çalışma kuralları
-- [x] Otopark listeleri: **Marmara, Ege, Akdeniz, Doğu Anadolu** — 39 il, 296 otopark
-- [x] Fiyat tarifeleri ve çalışma saatleri (296 otoparkın hepsi)
+- [x] Otopark listeleri: **7 bölgenin hepsi** — 79 il, 572 otopark (İstanbul ve İzmir API'den)
+- [x] Fiyat tarifeleri ve çalışma saatleri (572 otoparkın hepsi)
 - [x] Backend iskeleti: otopark listelerini API olarak sunuyor, "şu an açık mı" hesaplıyor → [backend/README.md](backend/README.md)
 
 ### Yapılacaklar
 
-- [ ] **İrfan:** `database/seed/karadeniz.csv` (18 il)
-- [ ] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
-- [ ] **Veritabanı ekibi:** PostgreSQL tabloları → taslak [database/README.md](database/README.md)
-- [ ] **Veritabanı ekibi:** Canlı araç giriş/çıkış verisi
+- [x] **İrfan:** `database/seed/karadeniz.csv` (18 il)
+- [x] **Berk:** `database/seed/ic_anadolu.csv` (13 il), `database/seed/guneydogu.csv` (Gaziantep hariç 8 il)
+- [x] **Veritabanı ekibi:** PostgreSQL tabloları ve fonksiyonları → [database/README.md](database/README.md)
+- [ ] **Berk:** Canlı araç giriş/çıkış verisi (simülasyon)
 - [ ] **Backend:** İstanbul, İzmir API entegrasyonu; CSV yerine veritabanından okuma
-- [ ] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
-  otopark listesi hazırlanacak (**Berk**, `guneydogu.csv` içine)
+- [x] **Gaziantep:** Belediyenin otopark API'si şu an bozuk (aşağıya bakın) → şimdilik diğer iller gibi
+  otopark listesi `guneydogu.csv` içinde
 - [x] **Frontend:** [Site özellikleri](#site-özellikleri)nin hepsi → [frontend/README.md](frontend/README.md)
 
 ### Veriler nasıl?
