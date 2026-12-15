@@ -19,7 +19,9 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 ## Görünüm
 
 - **Üst kısım:** solda kimlik: **Atatürk portresi** ve omzunun arkasından sağa doğru kodla çizilmiş **dalgalanan Türk bayrağı** (TS 2785 ölçüleri, sağa doğru zemine
-  karışarak solar; hareket azaltma ayarı açıksa durur), yanında **OTOPARK BİLGİ SİSTEMİ**. Sağda sırayla **Favorilerim**, tema düğmesi ve en sağda dil düğmesi. Logo yok.
+  karışarak solar; hareket azaltma ayarı açıksa durur), yanında iki satırlı başlık: üstte küçük
+  "TÜRKİYE KAMU OTOPARKLARI" (480 px'ten dar telefonda gizli), altında **OTOPARK BİLGİ SİSTEMİ**. "T.C." ve arma yok:
+  site resmi bir kurum sitesi izlenimi vermez. Sağda sırayla **Favorilerim**, tema düğmesi ve en sağda dil düğmesi. Logo yok.
 - **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
   filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
 - **Telefonda site liste açık başlar.** Altta ortadaki **Harita** düğmesi listeyi indirip haritayı gösterir,

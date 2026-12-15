@@ -4,7 +4,7 @@
 
 const METINLER = {
   tr: {
-    baslik: "OTOPARK BİLGİ SİSTEMİ",
+    baslik: "OTOPARK BİLGİ SİSTEMİ", ustSatir: "Türkiye Kamu Otoparkları",
     ara: "Ara",
     harita: "Harita", liste: "Liste", otoparklar: "Otoparklar", listeBuyut: "Listeyi büyüt / küçült",
     sDolulukKisa: "Doluluk", sFiyatKisa: "Fiyat", listeyeDon: "Listeye dön",
@@ -102,7 +102,7 @@ const METINLER = {
   },
 
   en: {
-    baslik: "CAR PARK INFORMATION SYSTEM",
+    baslik: "CAR PARK INFORMATION SYSTEM", ustSatir: "Public Car Parks of Türkiye",
     ara: "Search",
     harita: "Map", liste: "List", otoparklar: "Car parks", listeBuyut: "Expand / collapse list",
     sDolulukKisa: "Occupancy", sFiyatKisa: "Price", listeyeDon: "Back to list",
