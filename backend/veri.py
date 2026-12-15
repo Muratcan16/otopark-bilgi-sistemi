@@ -136,6 +136,16 @@ OTOPARK_SORGUSU = """
 _havuz = None
 
 
+def _baglanti_ayarla(baglanti):
+    """Her yeni bağlantıda bir kez. Bağlantı yazma sırasında koparsa Supabase tarafında işlem açık kalıp
+    otopark satırlarını kilitli tutuyordu; sonraki güncellemeler de bu kilidi bekleyip zaman aşımına
+    uğruyordu (15.12.2026). Artık yarım kalan işlem 1 dakikada kendiliğinden kapanır, kilit en fazla
+    15 saniye beklenir."""
+    baglanti.execute("SET idle_in_transaction_session_timeout = '60s'")
+    baglanti.execute("SET lock_timeout = '15s'")
+    baglanti.commit()
+
+
 def baglan():
     """Veritabanı bağlantısı (with ile kullanılır). Bağlantılar bir havuzda açık tutulup tekrar kullanılır:
     Supabase uzak bir sunucuda olduğu için her istekte yeniden bağlanmak ~0,5 sn sürüyordu."""
@@ -147,6 +157,7 @@ def baglan():
             DATABASE_URL, min_size=1, max_size=5, open=True,
             kwargs={"row_factory": dict_row, "connect_timeout": 5},
             check=ConnectionPool.check_connection,   # kopmuş bağlantıyı kullanmadan önce yeniler
+            configure=_baglanti_ayarla,
         )
     return _havuz.connection(timeout=10)
 
