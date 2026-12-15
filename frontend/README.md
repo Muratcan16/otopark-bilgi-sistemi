@@ -51,6 +51,8 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 - Bir **il seçilince** sadece o ilin haritası görünür: harita ilin şekline göre kesilir, il dışı sayfa zemin rengindedir,
   harita il dışına kaydırılamaz. 81 ilin sınırı `data/iller.geojson`'da (OpenStreetMap).
 - Konum izni verilirse ve henüz il seçilmediyse kullanıcının **bulunduğu il** kendiliğinden seçilir.
+- Ekranda 300'den fazla otopark varken (Türkiye görünümü) otoparklar **renkli noktalarla** çizilir (canvas):
+  887 ayrı işaret kaydırıp yakınlaştırırken haritayı kasıyordu. Yaklaşınca ve il seçilince **P işaretleri** gelir.
 - Otoparklar **P işaretleriyle** gösterilir:
 
   | Renk | Anlamı |
@@ -140,6 +142,7 @@ Veri 5 dakikada bir, sayfa yenilenmeden tazelenir.
 | Canlı veri simgesi | `canliOtopark`, `canliSimge` |
 | Açık/kapalı yazıları | `saatYazi` |
 | Konuma git (iPhone → Apple Haritalar) | `yolTarifiLinki`, `cihazIOS` |
+| Nokta / P işareti seçimi (`NOKTA_ESIGI`) | `gorunurIsaretleriGuncelle` |
 | Sadece il haritası (Türkiye'de dünya haritası) | `ilHaritasiniGoster`, `TURKIYE_SINIRI` |
 | Aramalı il seçici | `ilListesiniDoldur`, `ilMenuAc`, `ilSecimOlaylari`, `ilSec` |
 | Liste paneli (sürükleme, boylar) | `panelAyarla`, `panelSuruklemeBagla` |

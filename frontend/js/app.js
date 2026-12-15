@@ -265,8 +265,10 @@ harita.createPane("maske").style.zIndex = 350;   // karolar (200) ile işaretler
 const maskeCizici = L.svg({ pane: "maske", padding: 1.5 });
 harita.setView([39.0, 35.2], 5.5);
 
-const katmanlar = { isaretler: L.layerGroup().addTo(harita), maske: null, sinir: null, ben: null };
-const isaretler = new Map(); // otopark id -> L.marker
+const katmanlar = { isaretler: L.layerGroup().addTo(harita), noktalar: L.layerGroup().addTo(harita), maske: null, sinir: null, ben: null };
+const isaretler = new Map(); // otopark id -> L.marker (P işareti)
+const noktalar = new Map();  // otopark id -> L.circleMarker (uzaktan bakınca renkli nokta)
+const noktaCizici = L.canvas({ padding: 0.3 });
 
 function pinIkonu(o, secili) {
   const r = RENK_KODU[renk(o)];
@@ -283,26 +285,74 @@ function isaretSimgesi(m, o, secili) {
   if (m._imza !== imza) { m.setIcon(pinIkonu(o, secili)); m._imza = imza; }
 }
 
-/** İşaretler bir kez oluşturulur, sonra tekrar kullanılır: filtre/arama değişince sadece eklenir ya da çıkarılır.
- *  (887 işareti her seferinde silip baştan yapmak sayfayı yarım saniye donduruyordu.) */
+/* Haritada çok otopark varken (Türkiye görünümü) her biri ayrı bir P işareti olursa kaydırma ve yakınlaştırma
+   kasıyor. Ekranda NOKTA_ESIGI'nden fazla otopark varsa hepsi tek bir canvas'a renkli nokta olarak çizilir;
+   yaklaşınca ekrandakiler P işaretine döner. İşaretler bir kez oluşturulur, sonra tekrar kullanılır. */
+const NOKTA_ESIGI = 300;
+let haritaListesi = [];
+
 function haritaIsaretleriniCiz(otoparklar) {
-  const gorunecek = new Set();
-  for (const o of otoparklar) {
-    gorunecek.add(o.id);
-    let m = isaretler.get(o.id);
-    if (!m) {
-      m = L.marker([o.enlem, o.boylam], { icon: pinIkonu(o, o.id === durum.seciliId), keyboard: true, title: o.ad, riseOnHover: true })
-        .bindTooltip(kacis(o.ad), { direction: "top" })
-        .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
-      m._imza = `${renk(o)}|${o.id === durum.seciliId}|${canliOtopark(o)}`;
-      isaretler.set(o.id, m);
-    } else {
-      isaretSimgesi(m, o, o.id === durum.seciliId);
+  haritaListesi = otoparklar;
+  gorunurIsaretleriGuncelle();
+}
+
+function isaretAl(o) {
+  let m = isaretler.get(o.id);
+  if (!m) {
+    m = L.marker([o.enlem, o.boylam], { icon: pinIkonu(o, o.id === durum.seciliId), keyboard: true, title: o.ad, riseOnHover: true })
+      .bindTooltip(kacis(o.ad), { direction: "top" })
+      .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
+    m._imza = `${renk(o)}|${o.id === durum.seciliId}|${canliOtopark(o)}`;
+    isaretler.set(o.id, m);
+  } else {
+    isaretSimgesi(m, o, o.id === durum.seciliId);
+  }
+  return m;
+}
+
+function noktaAl(o) {
+  const r = RENK_KODU[renk(o)];
+  let n = noktalar.get(o.id);
+  if (!n) {
+    n = L.circleMarker([o.enlem, o.boylam], { renderer: noktaCizici, radius: 5.5, weight: 1.5, color: "#fff", fillColor: r, fillOpacity: 1 })
+      .bindTooltip(kacis(o.ad), { direction: "top" })
+      .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
+    noktalar.set(o.id, n);
+  } else if (n.options.fillColor !== r) {
+    n.setStyle({ fillColor: r });
+  }
+  return n;
+}
+
+/** Ekrandaki otopark sayısına göre nokta ya da P işareti gösterir (harita her kaydırılınca çalışır) */
+function gorunurIsaretleriGuncelle() {
+  const alan = harita.getBounds().pad(0.25);
+  const ekranda = haritaListesi.filter((o) => alan.contains([o.enlem, o.boylam]));
+  const noktaModu = ekranda.length > NOKTA_ESIGI;
+
+  const pinler = new Set();
+  const noktaIdleri = new Set();
+  if (noktaModu) {
+    for (const o of haritaListesi) {
+      noktaIdleri.add(o.id);
+      const n = noktaAl(o);
+      if (!katmanlar.noktalar.hasLayer(n)) katmanlar.noktalar.addLayer(n);
     }
+    // Seçili otopark nokta modunda da P işaretiyle görünür
+    const secili = haritaListesi.find((o) => o.id === durum.seciliId);
+    if (secili) pinler.add(secili.id);
+  } else {
+    for (const o of ekranda) pinler.add(o.id);
+  }
+  for (const o of haritaListesi) {
+    if (!pinler.has(o.id)) continue;
+    const m = isaretAl(o);
     if (!katmanlar.isaretler.hasLayer(m)) katmanlar.isaretler.addLayer(m);
   }
-  for (const [id, m] of isaretler) if (!gorunecek.has(id) && katmanlar.isaretler.hasLayer(m)) katmanlar.isaretler.removeLayer(m);
+  for (const [id, m] of isaretler) if (!pinler.has(id) && katmanlar.isaretler.hasLayer(m)) katmanlar.isaretler.removeLayer(m);
+  for (const [id, n] of noktalar) if (!noktaIdleri.has(id) && katmanlar.noktalar.hasLayer(n)) katmanlar.noktalar.removeLayer(n);
 }
+harita.on("moveend", gorunurIsaretleriGuncelle);
 
 const TURKIYE_SINIRI = L.latLngBounds([35.8, 25.7], [42.1, 44.8]);
 
@@ -580,6 +630,7 @@ function isaretSec(id) {
     const m = isaretler.get(id);
     if (o && m) isaretSimgesi(m, o, true);
   }
+  gorunurIsaretleriGuncelle();   // noktalar gösteriliyorsa seçili otopark P işaretine döner
 }
 
 /* ================= Detay ================= */
@@ -655,6 +706,7 @@ function detayAc(id) {
     if (eski && m) isaretSimgesi(m, eski, false);
   }
   if (isaretler.has(id)) isaretSimgesi(isaretler.get(id), o, true);
+  gorunurIsaretleriGuncelle();
   if (oncekiId !== id && masaustu()) harita.panTo([o.enlem, o.boylam], { animate: true });
 }
 
