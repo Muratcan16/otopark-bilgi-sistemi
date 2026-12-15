@@ -133,10 +133,22 @@ OTOPARK_SORGUSU = """
 """
 
 
+_havuz = None
+
+
 def baglan():
-    import psycopg
-    from psycopg.rows import dict_row
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=5)
+    """Veritabanı bağlantısı (with ile kullanılır). Bağlantılar bir havuzda açık tutulup tekrar kullanılır:
+    Supabase uzak bir sunucuda olduğu için her istekte yeniden bağlanmak ~0,5 sn sürüyordu."""
+    global _havuz
+    if _havuz is None:
+        from psycopg.rows import dict_row
+        from psycopg_pool import ConnectionPool
+        _havuz = ConnectionPool(
+            DATABASE_URL, min_size=1, max_size=5, open=True,
+            kwargs={"row_factory": dict_row, "connect_timeout": 5},
+            check=ConnectionPool.check_connection,   # kopmuş bağlantıyı kullanmadan önce yeniler
+        )
+    return _havuz.connection(timeout=10)
 
 
 def _satirdan_otopark(r):
