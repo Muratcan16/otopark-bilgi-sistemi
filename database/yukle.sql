@@ -1607,6 +1607,11 @@ SELECT COALESCE(MAX(id), 35000) + 1, 35, 'Smyrna Açık Alan Otoparkı', 'Bayrak
 ON CONFLICT (sehir_id, ad) DO UPDATE SET ilce = EXCLUDED.ilce, adres = EXCLUDED.adres, enlem = EXCLUDED.enlem, boylam = EXCLUDED.boylam, kapasite = EXCLUDED.kapasite, tur = EXCLUDED.tur, profil = EXCLUDED.profil, ucretsiz_dakika = EXCLUDED.ucretsiz_dakika, ucret_1saat = EXCLUDED.ucret_1saat, ucret_2saat = EXCLUDED.ucret_2saat, ucret_4saat = EXCLUDED.ucret_4saat, ucret_gunluk = EXCLUDED.ucret_gunluk, abonman_aylik = EXCLUDED.abonman_aylik, tarife_kaynagi = EXCLUDED.tarife_kaynagi, acilis_saati = EXCLUDED.acilis_saati, kapanis_saati = EXCLUDED.kapanis_saati, hafta_sonu = EXCLUDED.hafta_sonu;
 
 INSERT INTO otoparklar (id, sehir_id, ad, ilce, adres, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika, ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi, acilis_saati, kapanis_saati, hafta_sonu)
+SELECT COALESCE(MAX(id), 35000) + 1, 35, 'Hatay Pazar Yeri Katlı Otoparkı', 'Konak', 'Murat Reis Mahallesi, 255 Sokak No:11/2, Konak/İzmir', 38.40358, 27.11005, 328, 'kapali', 'carsi', 15, 40, 40, 50, 80, 1400, 'gercek', '00:00', '24:00', 'acik'
+  FROM otoparklar WHERE sehir_id = 35
+ON CONFLICT (sehir_id, ad) DO UPDATE SET ilce = EXCLUDED.ilce, adres = EXCLUDED.adres, enlem = EXCLUDED.enlem, boylam = EXCLUDED.boylam, kapasite = EXCLUDED.kapasite, tur = EXCLUDED.tur, profil = EXCLUDED.profil, ucretsiz_dakika = EXCLUDED.ucretsiz_dakika, ucret_1saat = EXCLUDED.ucret_1saat, ucret_2saat = EXCLUDED.ucret_2saat, ucret_4saat = EXCLUDED.ucret_4saat, ucret_gunluk = EXCLUDED.ucret_gunluk, abonman_aylik = EXCLUDED.abonman_aylik, tarife_kaynagi = EXCLUDED.tarife_kaynagi, acilis_saati = EXCLUDED.acilis_saati, kapanis_saati = EXCLUDED.kapanis_saati, hafta_sonu = EXCLUDED.hafta_sonu;
+
+INSERT INTO otoparklar (id, sehir_id, ad, ilce, adres, enlem, boylam, kapasite, tur, profil, ucretsiz_dakika, ucret_1saat, ucret_2saat, ucret_4saat, ucret_gunluk, abonman_aylik, tarife_kaynagi, acilis_saati, kapanis_saati, hafta_sonu)
 SELECT COALESCE(MAX(id), 36000) + 1, 36, 'Kafkas Üniversitesi Sağlık Araştırma ve Uygulama Hastanesi Otoparkı', 'Merkez', 'Şehitler Mahallesi, Üniversite Sok., 36100 Merkez/Kars', 40.58869, 43.07297, 430, 'acik', 'hastane', 0, 0, 0, 0, 0, 0, 'tahmini', '00:00', '24:00', 'acik'
   FROM otoparklar WHERE sehir_id = 36
 ON CONFLICT (sehir_id, ad) DO UPDATE SET ilce = EXCLUDED.ilce, adres = EXCLUDED.adres, enlem = EXCLUDED.enlem, boylam = EXCLUDED.boylam, kapasite = EXCLUDED.kapasite, tur = EXCLUDED.tur, profil = EXCLUDED.profil, ucretsiz_dakika = EXCLUDED.ucretsiz_dakika, ucret_1saat = EXCLUDED.ucret_1saat, ucret_2saat = EXCLUDED.ucret_2saat, ucret_4saat = EXCLUDED.ucret_4saat, ucret_gunluk = EXCLUDED.ucret_gunluk, abonman_aylik = EXCLUDED.abonman_aylik, tarife_kaynagi = EXCLUDED.tarife_kaynagi, acilis_saati = EXCLUDED.acilis_saati, kapanis_saati = EXCLUDED.kapanis_saati, hafta_sonu = EXCLUDED.hafta_sonu;
@@ -3529,6 +3534,7 @@ DELETE FROM otoparklar o
         (35, 'Gündoğdu -2 Yol Kenarı Otoparkı'),
         (35, 'Güneşli Otoparkı'),
         (35, 'Hakimevleri Katlı Otoparkı'),
+        (35, 'Hatay Pazar Yeri Katlı Otoparkı'),
         (35, 'Hilton -1 (gaziosman Paşa Bulvarı) Yol Kenarı Otoparkı'),
         (35, 'Hilton -2 (gaziosman Paşa Bulvarı) Yol Kenarı Otoparkı'),
         (35, 'Hürriyet Bulvarı Yol Kenarı Otoparkı'),

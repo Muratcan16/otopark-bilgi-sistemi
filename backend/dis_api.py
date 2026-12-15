@@ -35,9 +35,12 @@ IZMIR_OTOPARKLAR = {
     "NEDAP-TR-IZM-031": ("Şair Eşref Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", None),
     "NEDAP-TR-IZM-034": ("Sabancı Kültür Merkezi Otoparkı", "Konak", "acik", None),
     "CPS-TR-IZM-N2-01": ("Bostanlı Katlı Otoparkı", "Karşıyaka", "kapali", (40, 40, 50, 80, 1250)),
-    "CPS-TR-IZM-B2-01": ("Hatay Pazar Yeri Katlı Otoparkı", "Konak", "kapali", (40, 40, 50, 80, 1400)),
     "CPS-TR-IZM-M1-01": ("Konak Katlı Otoparkı", "Konak", "kapali", (60, 60, 70, 120, 3000)),
 }
+
+# API'den alınmayan otoparklar: belediye bunları yayınlamayı bıraktı (Hatay Pazar Yeri, 15.12.2026).
+# Diğer iller gibi ege.csv'de ve simülasyonla çalışırlar; API yeniden yayınlarsa iki kez eklenmesin diye atlanır.
+IZMIR_ATLA = {"CPS-TR-IZM-B2-01"}
 
 # API adres vermiyor; İZELMAN listesindeki adresler
 IZMIR_ADRESLER = {
@@ -46,7 +49,6 @@ IZMIR_ADRESLER = {
     "NEDAP-TR-IZM-031": "Kültür Mahallesi, Şair Eşref Bulvarı (Ali Çetinkaya Bulvarı ile Vahap Özaltay Meydanı arası), Konak/İzmir",
     "NEDAP-TR-IZM-034": "Yeşiltepe Mahallesi, Mustafa Kemal Sahil Bulvarı No: 25, Konak/İzmir",
     "CPS-TR-IZM-N2-01": "Bostanlı Mahallesi, Şehitler Bulvarı No:28/2, Karşıyaka/İzmir",
-    "CPS-TR-IZM-B2-01": "Murat Reis Mahallesi, 255 Sokak No:11/2, Konak/İzmir",
     "CPS-TR-IZM-M1-01": "Konak Mahallesi, Milli Kütüphane Caddesi No:41, Konak/İzmir",
 }
 
@@ -167,6 +169,8 @@ def ispark_otoparklari():
 def izmir_otoparklari():
     sonuc = []
     for p in _json_getir(IZMIR_URL, 90):  # bu API yavaş, bazen 30 sn'den uzun sürüyor
+        if p.get("ufid") in IZMIR_ATLA:
+            continue
         toplam = (p.get("occupancy") or {}).get("total") or {}
         bos, dolu = toplam.get("free"), toplam.get("occupied")
         if bos is None or dolu is None:

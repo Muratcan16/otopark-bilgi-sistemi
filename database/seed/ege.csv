@@ -98,6 +98,7 @@ plaka,ad,ilce,adres,enlem,boylam,kapasite,tur,profil,ucretsiz_dakika,ucret_1saat
 35,Güneşli Otoparkı,Konak,"Güneşli Mahallesi, 515/3 Sokak No:10-20, Konak/İzmir",38.40319,27.12698,136,acik,carsi,15,80,110,170,250,2500,07:00,23:00,acik,tahmini
 35,Gaziemir Sakarya Otoparkı,Gaziemir,"Beyazevler Mahallesi, 341 Sokak No:1, Gaziemir/İzmir",38.33603,27.13534,331,acik,carsi,15,80,110,170,250,2500,07:00,22:00,acik,tahmini
 35,Smyrna Açık Alan Otoparkı,Bayraklı,"Adalet Mahallesi, 1586/14 Sk, Bayraklı/İzmir",38.45278,27.17718,145,acik,carsi,15,80,110,170,250,2500,07:00,22:00,acik,tahmini
+35,Hatay Pazar Yeri Katlı Otoparkı,Konak,"Murat Reis Mahallesi, 255 Sokak No:11/2, Konak/İzmir",38.40358,27.11005,328,kapali,carsi,15,40,40,50,80,1400,00:00,24:00,acik,gercek
 43,Kütahya Şehir Hastanesi Otoparkı,Merkez,"Bölücek Mahallesi, Hasan Polatkan Caddesi No:19, 43100 Merkez/Kütahya",39.42641,29.95870,1440,kapali,hastane,30,25,30,40,65,700,00:00,24:00,acik,tahmini
 43,Dumlupınar Üniversitesi Germiyan Yerleşkesi Otoparkı,Merkez,"Dumlupınar Mahallesi, Kervansaray Caddesi, 43020 Merkez/Kütahya",39.39241,30.03985,610,acik,universite,0,15,20,30,40,350,07:00,22:00,acik,tahmini
 43,Tavşanlı Otogarı Otoparkı,Tavşanlı,"Çukurköy Mahallesi, Kütahya - Balıkesir Yolu, 43300 Tavşanlı/Kütahya",39.53922,29.51794,160,acik,otogar_havalimani,15,40,55,85,140,1400,00:00,24:00,acik,tahmini
