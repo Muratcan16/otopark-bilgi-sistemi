@@ -82,7 +82,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 /* Dil düğmesi: sağ üstte küçük, sadece yazı (EN / TR) */
 .dil-dugme {
-  align-self: center; height: 26px; min-width: 32px; padding: 0 6px;
+  align-self: center; height: 32px; min-width: 32px; padding: 0 6px;
   border: 1px solid var(--cizgi); background: var(--beyaz); color: var(--yazi); cursor: pointer;
   font: 700 12px/1 var(--baslik-font); letter-spacing: .08em;
 }
@@ -123,8 +123,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Tema düğmesi: kontrast simgesi; koyu temada simge yarım tur döner */
 .tema-dugme {
-  /* Dil düğmesiyle (EN) aynı boyut */
-  align-self: center; width: 32px; height: 26px; padding: 0; display: grid; place-items: center;
+  /* Sağ üstteki üç düğme aynı yükseklikte (32 px); tema ve dil 32×32 kare */
+  align-self: center; width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
   border: 1px solid var(--cizgi); background: var(--beyaz); cursor: pointer;
 }
 .tema-dugme:hover { border-color: var(--yazi); }
@@ -150,7 +150,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .favori-dugme {
   justify-self: end; display: inline-flex; align-items: center; gap: 6px;
-  min-height: 40px; padding: 0 10px; cursor: pointer;
+  height: 32px; min-width: 32px; padding: 0 6px; justify-content: center; cursor: pointer;
   border: 1px solid var(--cizgi); background: var(--beyaz); font-weight: 600; font-size: 15px;
 }
 .favori-dugme:hover { border-color: var(--yazi); }
@@ -482,6 +482,7 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
    ===================================================================== */
 @media (min-width: 560px) {
   .favori-yazi { display: inline; }
+  .favori-dugme { padding: 0 10px; }
   .ust-ic { padding: 12px 20px; }
 }
 
