@@ -88,8 +88,6 @@ button, input, select { font: inherit; color: inherit; }
 /* Sol: bayrak + başlık (kimlik) */
 .marka { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .bayrak { flex: none; width: 54px; height: 36px; display: block; }
-.marka-yazi { min-width: 0; }
-.alt-baslik { display: none; margin: 2px 0 0; font-size: 13px; color: var(--ikincil); letter-spacing: .01em; }
 
 .baslik {
   margin: 0; text-align: left;
@@ -101,7 +99,6 @@ button, input, select { font: inherit; color: inherit; }
 .sag { justify-self: end; display: flex; align-items: center; gap: 6px; }
 @media (min-width: 560px) {
   .bayrak { width: 72px; height: 48px; }
-  .alt-baslik { display: block; }
 }
 
 /* Tema düğmesi: kontrast simgesi; koyu temada simge yarım tur döner */
