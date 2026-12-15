@@ -1042,6 +1042,8 @@ async function veriyiYenile() {
 }
 
 async function basla() {
+  // Hareket azaltma ayarı açıksa bayrak dalgalanmaz
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) $(".bayrak")?.pauseAnimations();
   sabitMetinleriCevir();
   temaUygula(document.documentElement.dataset.tema);
   el.fMesafe.disabled = true;

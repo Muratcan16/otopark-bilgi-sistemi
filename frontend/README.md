@@ -18,8 +18,9 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 
 ## Görünüm
 
-- **Üst kısım:** **OTOPARK BİLGİ SİSTEMİ** (geniş ekranda ortada, telefonda solda); sağ üstte küçük dil düğmesi,
-  tema düğmesi ve **Favorilerim**. Logo yok.
+- **Üst kısım:** solda kimlik: kodla çizilmiş **dalgalanan Türk bayrağı** (TS 2785 ölçüleri, sağa doğru zemine
+  karışarak solar; hareket azaltma ayarı açıksa durur), yanında **OTOPARK BİLGİ SİSTEMİ** ve geniş ekranda alt başlık
+  "Türkiye'deki kamu otoparkları". Sağda sırayla **Favorilerim**, tema düğmesi ve en sağda dil düğmesi. Logo yok.
 - **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
   filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
 - **Telefonda site liste açık başlar.** Altta ortadaki **Harita** düğmesi listeyi indirip haritayı gösterir,

@@ -24,11 +24,56 @@
 <body>
   <header class="ust">
     <div class="ust-ic">
-      <h1 class="baslik" data-i18n="baslik">OTOPARK BİLGİ SİSTEMİ</h1>
+      <!-- Kimlik: dalgalanan Türk bayrağı (ölçüler TS 2785'e göre, 150×100) + başlık -->
+      <div class="marka">
+        <svg class="bayrak" viewBox="0 0 150 100" aria-hidden="true" focusable="false">
+          <defs>
+            <!-- Kumaşın dalgalı üst ve alt kenarı: iki dalga boyu genişliğinde, direkten dışa doğru kayar -->
+            <clipPath id="bayrak-kenar">
+              <path d="M0 7 Q37.5 1 75 7 T150 7 T225 7 T300 7 L300 93 Q262.5 99 225 93 T150 93 T75 93 T0 93 Z">
+                <animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="2.6s" repeatCount="indefinite"/>
+              </path>
+            </clipPath>
+            <!-- Kıvrımlarda ışık ve gölge -->
+            <linearGradient id="bayrak-isik" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0" spreadMethod="repeat">
+              <stop offset="0" stop-color="#000" stop-opacity="0"/>
+              <stop offset=".25" stop-color="#fff" stop-opacity=".28"/>
+              <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+              <stop offset=".75" stop-color="#000" stop-opacity=".24"/>
+              <stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </linearGradient>
+            <!-- Sağa doğru zemine karışarak solar -->
+            <linearGradient id="bayrak-solma-renk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset=".5" stop-color="#fff"/>
+              <stop offset="1" stop-color="#000"/>
+            </linearGradient>
+            <mask id="bayrak-solma" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="100">
+              <rect width="150" height="100" fill="url(#bayrak-solma-renk)"/>
+            </mask>
+          </defs>
+          <g clip-path="url(#bayrak-kenar)" mask="url(#bayrak-solma)">
+            <rect width="150" height="100" fill="#E30A17"/>
+            <circle cx="53.125" cy="50" r="25" fill="#fff"/>
+            <circle cx="59.375" cy="50" r="20" fill="#E30A17"/>
+            <polygon fill="#fff" points="70.84,50 79.48,47.19 79.48,38.11 84.81,45.46 93.45,42.65 88.11,50 93.45,57.35 84.81,54.54 79.48,61.89 79.48,52.81"/>
+            <rect x="0" width="300" height="100" fill="url(#bayrak-isik)">
+              <animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="2.6s" repeatCount="indefinite"/>
+            </rect>
+          </g>
+        </svg>
+        <div class="marka-yazi">
+          <h1 class="baslik" data-i18n="baslik">OTOPARK BİLGİ SİSTEMİ</h1>
+          <p class="alt-baslik" data-i18n="altBaslik">Türkiye'deki kamu otoparkları</p>
+        </div>
+      </div>
 
       <div class="sag">
-      <!-- Dil: tek düğme, öbür dilin kısaltmasını gösterir (Türkçeyken EN, İngilizceyken TR) -->
-      <button id="dil-dugme" class="dil-dugme" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+      <!-- Sıra: kullanıcı işi (Favorilerim), ayar (tema), en sağda dil -->
+      <button id="favori-dugme" class="favori-dugme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="favori-yazi" data-i18n="favorilerim">Favorilerim</span>
+        <span id="favori-sayisi" class="sayac" hidden></span>
+      </button>
       <button id="tema-dugme" class="tema-dugme" aria-pressed="false">
         <!-- Güneş tutulması: gece modunda ay kayarak güneşin önüne geçer, geriye ışık halkası kalır -->
         <svg class="tutulma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -39,11 +84,8 @@
           <circle class="ay" cx="12" cy="12" r="5.1"/>
         </svg>
       </button>
-      <button id="favori-dugme" class="favori-dugme" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        <span class="favori-yazi" data-i18n="favorilerim">Favorilerim</span>
-        <span id="favori-sayisi" class="sayac" hidden></span>
-      </button>
+      <!-- Dil: tek düğme, öbür dilin kısaltmasını gösterir (Türkçeyken EN, İngilizceyken TR) -->
+      <button id="dil-dugme" class="dil-dugme" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
       </div>
     </div>
   </header>
