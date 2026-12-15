@@ -69,7 +69,6 @@ button, input, select { font: inherit; color: inherit; }
 .ust {
   position: sticky; top: 0; z-index: 1000;
   background: var(--beyaz);
-  border-top: 5px solid var(--kirmizi-ana);
   border-bottom: 1px solid var(--cizgi);
   padding-top: env(safe-area-inset-top);
 }

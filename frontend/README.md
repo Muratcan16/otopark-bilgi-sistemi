@@ -28,7 +28,7 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 - **Liste 20'şer gösterilir:** altta "20 / 887 otopark gösteriliyor" yazısı ve **+20 daha göster** düğmesi vardır
   (son parçada kalan sayı yazar, ör. "+13 daha göster"). Filtre, arama ya da il değişince liste yine 20'den başlar. Haritada bir işarete
   dokununca önce kısa bir **önizleme kartı** çıkar; detay panelin içinde açılır, **Listeye dön** ile geri gelinir.
-- **Tasarım:** kurumsal ama özgün: Türk kırmızısı (#E30A17) şerit, keskin köşeler, ince kenarlıklar.
+- **Tasarım:** kurumsal ama özgün: keskin köşeler, ince kenarlıklar; kırmızı vurguyu (#E30A17) üstteki bayrak taşır.
   Yazı tipleri: başlık **Barlow Semi Condensed**, metin **Source Sans 3** (Google Fonts).
   Resmî bir devlet sitesi izlenimi vermemek için "T.C." ibaresi, arma veya kurum logosu **kullanılmaz**.
 - **Dil:** Türkçe / İngilizce, tek düğmeyle: site Türkçeyken düğmede **EN**, İngilizceyken **TR** yazar.
