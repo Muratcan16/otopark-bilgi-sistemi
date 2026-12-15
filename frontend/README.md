@@ -18,7 +18,8 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 
 ## Görünüm
 
-- **Üst kısım:** sol üstte 🇹🇷 / 🇬🇧 bayrakları (dil), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte tema düğmesi ve **Favorilerim**. Logo yok.
+- **Üst kısım:** **OTOPARK BİLGİ SİSTEMİ** (geniş ekranda ortada, telefonda solda); sağ üstte küçük dil düğmesi,
+  tema düğmesi ve **Favorilerim**. Logo yok.
 - **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
   filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
 - **Telefonda site liste açık başlar.** Altta ortadaki **Harita** düğmesi listeyi indirip haritayı gösterir,
@@ -30,7 +31,8 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 - **Tasarım:** kurumsal ama özgün: Türk kırmızısı (#E30A17) şerit, keskin köşeler, ince kenarlıklar.
   Yazı tipleri: başlık **Barlow Semi Condensed**, metin **Source Sans 3** (Google Fonts).
   Resmî bir devlet sitesi izlenimi vermemek için "T.C." ibaresi, arma veya kurum logosu **kullanılmaz**.
-- **Dil:** Türkçe / İngilizce; seçim tarayıcıda hatırlanır. Otopark adları ve adresleri veriden geldiği için çevrilmez.
+- **Dil:** Türkçe / İngilizce, tek düğmeyle: site Türkçeyken düğmede **EN**, İngilizceyken **TR** yazar.
+  Seçim tarayıcıda hatırlanır. Otopark adları ve adresleri veriden geldiği için çevrilmez.
 - **Tema:** yazısız, tek renk güneş düğmesiyle açık / koyu. Koyu temaya geçerken ay kayarak güneşin önüne gelir
   (güneş tutulması). İlk açılışta cihazın teması kullanılır; düğmeye basılırsa seçim hatırlanır.
   Koyu temada harita görselleri CSS filtresiyle koyulaştırılır.

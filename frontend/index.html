@@ -24,18 +24,11 @@
 <body>
   <header class="ust">
     <div class="ust-ic">
-      <div class="diller" role="group" aria-label="Dil / Language">
-        <button class="dil" data-dil="tr" aria-pressed="true" title="Türkçe" aria-label="Türkçe">
-          <svg viewBox="0 0 1200 800" aria-hidden="true"><rect width="1200" height="800" fill="#E30A17"/><circle cx="425" cy="400" r="200" fill="#fff"/><circle cx="475" cy="400" r="160" fill="#E30A17"/><polygon fill="#fff" points="566.7,400.0 635.8,377.5 635.8,304.9 678.5,363.7 747.6,341.2 704.9,400.0 747.6,458.8 678.5,436.3 635.8,495.1 635.8,422.5"/></svg>
-        </button>
-        <button class="dil" data-dil="en" aria-pressed="false" title="English" aria-label="English">
-          <svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gb-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="gb-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#gb-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gb-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
-        </button>
-      </div>
-
       <h1 class="baslik" data-i18n="baslik">OTOPARK BİLGİ SİSTEMİ</h1>
 
       <div class="sag">
+      <!-- Dil: tek düğme, öbür dilin kısaltmasını gösterir (Türkçeyken EN, İngilizceyken TR) -->
+      <button id="dil-dugme" class="dil-dugme" type="button" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
       <button id="tema-dugme" class="tema-dugme" aria-pressed="false">
         <!-- Güneş tutulması: gece modunda ay kayarak güneşin önüne geçer, geriye ışık halkası kalır -->
         <svg class="tutulma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

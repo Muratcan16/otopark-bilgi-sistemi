@@ -225,5 +225,14 @@ function sabitMetinleriCevir() {
     e.setAttribute("aria-label", t(e.dataset.i18nAria));
     e.title = t(e.dataset.i18nAria);
   });
-  document.querySelectorAll(".dil").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dil === DIL)));
+  // Dil düğmesi öbür dili gösterir: Türkçeyken "EN", İngilizceyken "TR"
+  const dd = document.getElementById("dil-dugme");
+  if (dd) {
+    const obur = DIL === "tr" ? "en" : "tr";
+    const ad = obur === "en" ? "Switch to English" : "Türkçeye geç";
+    dd.textContent = obur.toUpperCase();
+    dd.lang = obur;
+    dd.setAttribute("aria-label", ad);
+    dd.title = ad;
+  }
 }

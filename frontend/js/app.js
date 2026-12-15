@@ -932,7 +932,7 @@ function dilDegistir(yeni) {
 /* ================= Olaylar ================= */
 
 function olaylariBagla() {
-  document.querySelectorAll(".dil").forEach((b) => b.addEventListener("click", () => dilDegistir(b.dataset.dil)));
+  $("#dil-dugme").addEventListener("click", () => dilDegistir(DIL === "tr" ? "en" : "tr"));
   ilSecimOlaylari();
   el.siralama.addEventListener("change", listeyiCiz);
   el.favoriDugme.addEventListener("click", () => favoriGorunumuDegistir(!durum.favoriGorunumu));
