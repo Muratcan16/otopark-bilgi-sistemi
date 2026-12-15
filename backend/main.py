@@ -162,4 +162,14 @@ def otopark_getir(otopark_id: int):
 
 # Site (frontend klasörü) ana adreste sunulur: http://127.0.0.1:8000
 # API endpoint'leri yukarıda tanımlandığı için /api/... istekleri buraya düşmez.
-app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="site")
+class Site(StaticFiles):
+    """Tarayıcı CSS/JS'i her açılışta sunucuya sorar (değişmediyse 304 döner, yeniden indirilmez).
+    Yoksa site güncellendiğinde eski dosyalar önbellekten gelip sayfa bozuk görünebiliyor."""
+
+    async def get_response(self, path, scope):
+        cevap = await super().get_response(path, scope)
+        cevap.headers["Cache-Control"] = "no-cache"
+        return cevap
+
+
+app.mount("/", Site(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="site")

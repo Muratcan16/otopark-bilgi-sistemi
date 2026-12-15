@@ -723,14 +723,14 @@ function ilListesiniDoldur() {
     .filter(([, p]) => p != null)
     .sort((a, b) => a[1] - b[1] || a[0].ad.localeCompare(b[0].ad, "tr"))
     .map(([s]) => s);
-  const satir = (deger, ad, plaka, sayi) => {
+  const satir = (deger, ad, sayi) => {
     const secili = String(durum.seciliIl ?? "") === deger;
     return `<li role="option" id="il-${deger || "tr"}" data-il="${deger}" aria-selected="${secili}" class="il-satir${secili ? " secili" : ""}">
-      <span class="il-plaka">${plaka}</span><span class="il-ad">${kacis(ad)}</span><span class="il-sayi">${sayi}</span></li>`;
+      <span class="il-ad">${kacis(ad)}</span><span class="il-sayi">${sayi}</span></li>`;
   };
   let html = "";
-  if (!q) html += satir("", t("ilSecin"), "TR", sayi(durum.otoparklar.length));
-  html += iller.map((s) => satir(String(s.plaka), s.ad, String(s.plaka).padStart(2, "0"), s.otopark_sayisi ? sayi(s.otopark_sayisi) : "–")).join("");
+  if (!q) html += satir("", t("ilSecin"), sayi(durum.otoparklar.length));
+  html += iller.map((s) => satir(String(s.plaka), s.ad, s.otopark_sayisi ? sayi(s.otopark_sayisi) : "–")).join("");
   el.ilListe.innerHTML = html || `<li class="il-bos">${t("ilBulunamadi")}</li>`;
   ilAktif = Math.max(0, [...el.ilListe.querySelectorAll(".il-satir")].findIndex((l) => l.classList.contains("secili")));
   ilAktifGoster(false);
