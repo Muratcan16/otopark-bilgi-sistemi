@@ -5,6 +5,8 @@
 :root {
   --kirmizi-ana: #e30a17;      /* Türk kırmızısı */
   --kirmizi-koyu: #b5070f;
+  --lacivert: #1f3a6b;          /* Konuma git (yol tarifi) */
+  --lacivert-koyu: #152a50;
   --zemin: #f2f2f0;
   --beyaz: #ffffff;
   --yazi: #1a1a1a;
@@ -31,6 +33,8 @@
 
 /* Koyu tema: renk adları aynı kalır, değerleri değişir (--beyaz = yüzey rengi) */
 :root[data-tema="koyu"] {
+  --lacivert: #3567b8;          /* koyu zeminde okunsun diye daha açık */
+  --lacivert-koyu: #2a5296;
   --zemin: #121212;
   --beyaz: #1c1c1c;
   --yazi: #ececea;
@@ -434,6 +438,9 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
   border: 1px solid var(--kirmizi-ana); background: var(--kirmizi-ana); color: #fff;
 }
 .dugme:hover { background: var(--kirmizi-koyu); border-color: var(--kirmizi-koyu); }
+/* Konuma git: lacivert (kırmızı "dolu" rengiyle karışmasın) */
+.dugme.yol-tarifi { background: var(--lacivert); border-color: var(--lacivert); }
+.dugme.yol-tarifi:hover { background: var(--lacivert-koyu); border-color: var(--lacivert-koyu); }
 .dugme.ikincil { background: var(--beyaz); color: var(--yazi); border-color: var(--cizgi-koyu); }
 .dugme.ikincil:hover { border-color: var(--yazi); }
 

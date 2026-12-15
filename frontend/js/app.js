@@ -597,7 +597,7 @@ function onizlemeGoster(id) {
   el.onizleme.innerHTML = `${li.querySelector(".kart-sayi").outerHTML}${li.querySelector(".kart-govde").outerHTML}
     <button class="kapat" data-onizleme-kapat aria-label="${t("kapat")}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"/></svg></button>
     <div class="onizleme-dugmeler">
-      <a class="dugme" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
+      <a class="dugme yol-tarifi" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
       <button class="dugme ikincil" data-onizleme-detay="${o.id}">${t("ayrintilar")}</button>
     </div>`;
   el.onizleme.dataset.id = id;
@@ -682,7 +682,7 @@ function detayAc(id) {
   // Butonlar kaydırınca da görünsün diye içeriğin dışında, panelin altında
   el.detay.querySelector(".detay-dugmeler")?.remove();
   el.detay.insertAdjacentHTML("beforeend", `<div class="detay-dugmeler">
-      <a class="dugme" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
+      <a class="dugme yol-tarifi" href="${yolTarifiLinki(o)}" target="_blank" rel="noopener">${t("konumaGit")}</a>
       <button class="dugme ikincil" data-favori="${o.id}" aria-pressed="${fav}">${YILDIZ_SVG.replace('width="20" height="20"', 'width="18" height="18"')} ${fav ? t("favoride") : t("favoriButon")}</button>
     </div>`);
 
