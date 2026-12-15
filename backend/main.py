@@ -32,6 +32,7 @@ async def omur(app):
     yield
     if gorev:
         gorev.cancel()
+    veri.kapat()
 
 
 app = FastAPI(

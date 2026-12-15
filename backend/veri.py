@@ -151,6 +151,14 @@ def baglan():
     return _havuz.connection(timeout=10)
 
 
+def kapat():
+    """Sunucu kapanırken havuzdaki bağlantıları düzgünce kapatır."""
+    global _havuz
+    if _havuz is not None:
+        _havuz.close()
+        _havuz = None
+
+
 def _satirdan_otopark(r):
     veri_var = r["veri_var"] or r["kaynak"] != "simulasyon"
     return {
