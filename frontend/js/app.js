@@ -177,7 +177,7 @@ function demoDoluluk(o) {
 /* ================= Panel ve yüzen öğeler ================= */
 
 const masaustu = () => matchMedia("(min-width: 960px)").matches;
-let panelDurumu = "yarim";          // telefonda: kucuk / yarim / tam
+let panelDurumu = "tam";            // telefonda: kucuk / yarim / tam (site liste açık başlar)
 
 /** Panelin her konumda ekranda görünen yüksekliği (px) */
 function panelYukseklikleri() {
@@ -210,7 +210,9 @@ function ustAracOlc() {
 function haritaBosluklari() {
   const ust = el.ustArac.offsetTop + el.ustArac.offsetHeight;
   if (masaustu()) return { solUst: L.point(16 + el.panel.offsetWidth + 16, 16), sagAlt: L.point(16, 16) };
-  return { solUst: L.point(12, ust + 8), sagAlt: L.point(12, panelYukseklikleri()[panelDurumu] + 8) };
+  // Liste tam açıkken harita arkada kalır: "Harita"ya basınca doğru görünsün diye küçük panele göre sığdırılır
+  const y = panelYukseklikleri();
+  return { solUst: L.point(12, ust + 8), sagAlt: L.point(12, (panelDurumu === "tam" ? y.kucuk : y[panelDurumu]) + 8) };
 }
 
 /** Telefonda paneli parmakla sürükleme; kısa dokunuş bir sonraki konuma geçirir */
@@ -609,8 +611,8 @@ function detayKapat() {
   el.listeGorunumu.hidden = false;
   isaretSec(null);
   document.querySelectorAll(".kart.secili").forEach((k) => k.classList.remove("secili"));
-  // "Listeye dön": liste görünsün diye panel en az yarıya açılır
-  if (!masaustu()) panelAyarla("yarim");
+  // "Listeye dön": liste tam açılır
+  if (!masaustu()) panelAyarla("tam");
 }
 
 /* ================= Filtre penceresi ================= */
@@ -890,6 +892,11 @@ function olaylariBagla() {
     else detayKapat();
   });
   panelSuruklemeBagla();
+  // Telefonda "Harita" listeyi aşağı indirir, "Liste" tam açar
+  $("#gorunum-dugme").addEventListener("click", () => {
+    onizlemeKapat();
+    panelAyarla(panelDurumu === "tam" ? "kucuk" : "tam");
+  });
 
   el.konumum.addEventListener("click", () => {
     if (durum.konum) harita.setView([durum.konum.enlem, durum.konum.boylam], Math.max(harita.getZoom(), 14));
@@ -946,7 +953,7 @@ async function basla() {
   }
 
   ustAracOlc();
-  panelAyarla("yarim");
+  panelAyarla("tam");
   // Arama alanının ya da liste başlığının yüksekliği değişirse (dil, yazı tipi, ekran) panel ona uysun
   new ResizeObserver(() => { ustAracOlc(); panelAyarla(panelDurumu); }).observe(el.ustArac);
   const il = kayitliIl();

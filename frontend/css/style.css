@@ -356,6 +356,22 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
 .kare.sari { background: var(--sari); }
 .kare.kirmizi { background: var(--kirmizi); }
 .kare.gri { background: var(--gri); }
+/* Telefonda liste ↔ harita geçiş düğmesi: liste açıkken altta ortada "Harita", harita açıkken renk açıklamasının üstünde "Liste" */
+.gorunum-dugme {
+  position: absolute; z-index: 950; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--panel-gorunen-px, 120px) + 56px);
+  display: inline-flex; align-items: center; height: 42px; padding: 0 18px; cursor: pointer;
+  background: var(--yazi); color: var(--zemin); border: 0; font: 600 15px/1 inherit; font-family: inherit;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .3); transition: bottom .28s cubic-bezier(.3, .7, .3, 1);
+}
+.gorunum-dugme > span { display: inline-flex; align-items: center; gap: 8px; }
+.gorunum-dugme .g-harita { display: none; }
+.sahne[data-panel="tam"] .gorunum-dugme { bottom: calc(20px + env(safe-area-inset-bottom)); }
+.sahne[data-panel="tam"] .gorunum-dugme .g-harita { display: inline-flex; }
+.sahne[data-panel="tam"] .gorunum-dugme .g-liste { display: none; }
+.panel.surukleniyor ~ .gorunum-dugme { transition: none; }
+/* Detay açıkken (alttaki Konuma git düğmeleri) ve önizleme kartı varken gizlenir */
+.sahne:has(#detay:not([hidden])) .gorunum-dugme, .sahne:has(#onizleme:not([hidden])) .gorunum-dugme { display: none; }
 /* Panel tam açıkken arkadaki harita öğeleri gizlenir */
 .sahne[data-panel="tam"] .lejant, .sahne[data-panel="tam"] .harita-dugme { visibility: hidden; }
 
@@ -417,7 +433,7 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
 .detay h2 .canli-simge svg { width: 24px; height: 17px; }
 @media (prefers-reduced-motion: reduce) {
   .canli-simge .dalga { animation: none; opacity: 1; }
-  .panel, .harita-dugme, .lejant { transition: none; }
+  .panel, .harita-dugme, .lejant, .gorunum-dugme { transition: none; }
 }
 
 /* =====================================================================
@@ -442,7 +458,7 @@ select:disabled { background-color: var(--zemin); color: var(--ikincil); cursor:
     transform: none; transition: none; border: 1px solid var(--cizgi);
     box-shadow: 0 2px 14px rgba(0, 0, 0, .14);
   }
-  .tutamac { display: none; }
+  .tutamac, .gorunum-dugme { display: none; }
   .liste-baslik { padding-top: 12px; touch-action: auto; }
   .onizleme { display: none; }      /* masaüstünde işarete tıklayınca detay panelde açılır */
   /* Sağ alt köşe: kaynak yazısı (en altta), yakınlaştırma düğmeleri, onların üstünde konum düğmesi */

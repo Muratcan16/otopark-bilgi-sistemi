@@ -21,6 +21,8 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 - **Üst kısım:** sol üstte 🇹🇷 / 🇬🇧 bayrakları (dil), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte tema düğmesi ve **Favorilerim**. Logo yok.
 - **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
   filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
+- **Telefonda site liste açık başlar.** Altta ortadaki **Harita** düğmesi listeyi indirip haritayı gösterir,
+  **Liste** düğmesi listeyi geri açar (detay ya da önizleme kartı açıkken düğme gizlenir).
 - **Liste paneli:** telefonda tutamaçtan sürüklenerek üç boyda açılır (küçük / yarım / tam). Haritada bir işarete
   dokununca önce kısa bir **önizleme kartı** çıkar; detay panelin içinde açılır, **Listeye dön** ile geri gelinir.
 - **Tasarım:** kurumsal ama özgün: Türk kırmızısı (#E30A17) şerit, keskin köşeler, ince kenarlıklar.
