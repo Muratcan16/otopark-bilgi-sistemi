@@ -99,6 +99,9 @@ Veritabanı kapalıysa ya da şifre yanlışsa endpoint'ler **503** döner.
 **Hız:** yanıtlar gzip ile sıkıştırılır (bütün otoparklar ~590 KB yerine ~50 KB). Bütün otoparkların listesi
 20 saniye bellekte tutulur, her istekte Supabase'e gidilmez; canlı veri çekilince bellek hemen yenilenir.
 
+**Site güncellemeleri:** ana sayfa verilirken CSS/JS adreslerine dosyanın değişme zamanı eklenir
+(`js/app.js?v=…`). Bir dosya değişince adresi de değişir, tarayıcı eski kopyayı önbellekten kullanamaz.
+
 ### Örnek otopark (İSPARK)
 
 ```json

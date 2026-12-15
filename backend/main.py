@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import dis_api
@@ -179,6 +180,22 @@ def otopark_getir(otopark_id: int):
 
 # Site (frontend klasörü) ana adreste sunulur: http://127.0.0.1:8000
 # API endpoint'leri yukarıda tanımlandığı için /api/... istekleri buraya düşmez.
+SITE = Path(__file__).resolve().parent.parent / "frontend"
+SURUMLU = ("css/style.css", "js/dil.js", "js/app.js")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def ana_sayfa():
+    """index.html'deki CSS/JS adreslerine dosyanın değişme zamanı eklenir (ör. js/app.js?v=1765800000).
+    Dosya değişince adres de değişir; tarayıcı eski kopyayı önbellekten kullanamaz. (Bir dosya yeni,
+    diğeri eski gelince sayfada "dahaFazla" gibi çevrilmemiş anahtarlar görünüyordu.)"""
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    for dosya in SURUMLU:
+        html = html.replace(f'"{dosya}"', f'"{dosya}?v={int((SITE / dosya).stat().st_mtime)}"')
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
+
 class Site(StaticFiles):
     """Tarayıcı CSS/JS'i her açılışta sunucuya sorar (değişmediyse 304 döner, yeniden indirilmez).
     Yoksa site güncellendiğinde eski dosyalar önbellekten gelip sayfa bozuk görünebiliyor."""
@@ -189,4 +206,4 @@ class Site(StaticFiles):
         return cevap
 
 
-app.mount("/", Site(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="site")
+app.mount("/", Site(directory=SITE, html=True), name="site")
