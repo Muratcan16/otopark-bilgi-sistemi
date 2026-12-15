@@ -1,11 +1,13 @@
 import asyncio
 import os
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 import dis_api
@@ -23,6 +25,7 @@ async def dis_api_dongusu():
     """Sunucu çalıştığı sürece belediye API'lerinden canlı veriyi çekip veritabanına yazar."""
     while True:
         await asyncio.to_thread(dis_api.hepsini_guncelle)   # sunucuyu bekletmemek için ayrı iş parçacığında
+        ONBELLEK["zaman"] = 0                                 # yeni veri hemen görünsün
         await asyncio.sleep(DIS_API_DAKIKA * 60)
 
 
@@ -44,6 +47,8 @@ app = FastAPI(
 
 # Frontend farklı bir adresten (ör. Live Server) istek atabilsin diye
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+# Yanıtlar sıkıştırılır: bütün otoparklar ~590 KB yerine ~60 KB (telefonda mobil veriyle fark eder)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 CSV_OTOPARKLAR = None if VERITABANI else veri.otoparklari_yukle()
 
@@ -64,13 +69,25 @@ def acik_mi(saatler, simdi=None):
     return saat >= saatler["acilis"] or saat < saatler["kapanis"]  # gece yarısını geçen saatler (ör. 18:00–02:00)
 
 
+# Bütün otoparkların listesi kısa süre bellekte tutulur: site her açıldığında Supabase'e gidilmez
+# (sorgu ~0,4 sn sürüyor). Doluluk zaten en sık 5 dakikada bir değişiyor.
+ONBELLEK_SANIYE = 20
+ONBELLEK = {"zaman": 0.0, "veri": None}
+
+
 def otoparklar(otopark_id=None, plaka=None, bolge_id=None, profil=None):
     """Otoparkları seçili kaynaktan, aynı biçimde döndürür."""
     if VERITABANI:
+        hepsi = otopark_id is None and plaka is None and bolge_id is None and profil is None
+        if hepsi and time.monotonic() - ONBELLEK["zaman"] < ONBELLEK_SANIYE:
+            return ONBELLEK["veri"]
         try:
-            return veri.otoparklari_db(otopark_id, plaka, bolge_id, profil)
+            sonuc = veri.otoparklari_db(otopark_id, plaka, bolge_id, profil)
         except Exception as hata:  # veritabanı kapalı, şifre yanlış vb.
             raise HTTPException(status_code=503, detail=f"Veritabanına bağlanılamadı: {type(hata).__name__}")
+        if hepsi:
+            ONBELLEK.update(zaman=time.monotonic(), veri=sonuc)
+        return sonuc
 
     sonuc = CSV_OTOPARKLAR
     if otopark_id is not None:

@@ -277,16 +277,31 @@ function pinIkonu(o, secili) {
   return L.divIcon({ html: svg, className: `pin${secili ? " secili" : ""}`, iconSize: [28, 38], iconAnchor: [14, 37], tooltipAnchor: [0, -32] });
 }
 
+/** İşaretin simgesini sadece görünüşü değiştiyse yeniler (simge yenilemek pahalı) */
+function isaretSimgesi(m, o, secili) {
+  const imza = `${renk(o)}|${secili}|${canliOtopark(o)}`;
+  if (m._imza !== imza) { m.setIcon(pinIkonu(o, secili)); m._imza = imza; }
+}
+
+/** İşaretler bir kez oluşturulur, sonra tekrar kullanılır: filtre/arama değişince sadece eklenir ya da çıkarılır.
+ *  (887 işareti her seferinde silip baştan yapmak sayfayı yarım saniye donduruyordu.) */
 function haritaIsaretleriniCiz(otoparklar) {
-  katmanlar.isaretler.clearLayers();
-  isaretler.clear();
+  const gorunecek = new Set();
   for (const o of otoparklar) {
-    const m = L.marker([o.enlem, o.boylam], { icon: pinIkonu(o, o.id === durum.seciliId), keyboard: true, title: o.ad, riseOnHover: true })
-      .bindTooltip(kacis(o.ad), { direction: "top" })
-      .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
-    m.addTo(katmanlar.isaretler);
-    isaretler.set(o.id, m);
+    gorunecek.add(o.id);
+    let m = isaretler.get(o.id);
+    if (!m) {
+      m = L.marker([o.enlem, o.boylam], { icon: pinIkonu(o, o.id === durum.seciliId), keyboard: true, title: o.ad, riseOnHover: true })
+        .bindTooltip(kacis(o.ad), { direction: "top" })
+        .on("click", () => (masaustu() ? detayAc(o.id) : onizlemeGoster(o.id)));
+      m._imza = `${renk(o)}|${o.id === durum.seciliId}|${canliOtopark(o)}`;
+      isaretler.set(o.id, m);
+    } else {
+      isaretSimgesi(m, o, o.id === durum.seciliId);
+    }
+    if (!katmanlar.isaretler.hasLayer(m)) katmanlar.isaretler.addLayer(m);
   }
+  for (const [id, m] of isaretler) if (!gorunecek.has(id) && katmanlar.isaretler.hasLayer(m)) katmanlar.isaretler.removeLayer(m);
 }
 
 const TURKIYE_SINIRI = L.latLngBounds([35.8, 25.7], [42.1, 44.8]);
@@ -477,16 +492,51 @@ function listeyiCiz() {
   guncellemeYazisi(liste);
   $("#filtre-sonuc").textContent = t("sonuclariGoster", { n: sayi(liste.length) });
 
+  // Aynı görünüm yeniden çiziliyorsa (favori, 5 dakikalık yenileme) kaydırma yeri korunur; değiştiyse başa dönülür
+  const gorunum = JSON.stringify([durum.seciliIl, durum.favoriGorunumu, f, el.siralama.value]);
+  const ayniGorunum = gorunum === listeParca.gorunum;
+  listeParca.gorunum = gorunum;
+  listeParca.liste = liste;
+  if (!ayniGorunum) el.liste.scrollTop = 0;
+
   if (!liste.length) {
+    listeParca.cizilen = 0;
     let mesaj = t("bosFiltre");
     if (durum.favoriGorunumu && !durum.favoriler.size) mesaj = t("bosFavori");
     else if (!durum.favoriGorunumu && durum.seciliIl != null && !durum.otoparklar.some((o) => o.plaka === durum.seciliIl)) mesaj = ilApiMi(durum.seciliIl) ? t("bosIlCanli") : t("bosIl");
     el.liste.innerHTML = `<li class="bos-mesaj">${mesaj}</li>`;
   } else {
-    el.liste.innerHTML = liste.map(kartHTML).join("");
+    listeParca.cizilen = Math.min(liste.length, Math.max(LISTE_PARCA, ayniGorunum ? listeParca.cizilen : 0));
+    el.liste.innerHTML = liste.slice(0, listeParca.cizilen).map(kartHTML).join("") + listeSonu();
   }
   haritaIsaretleriniCiz(liste);
 }
+
+/* Liste parça parça çizilir: önce 40 kart, aşağı kaydırdıkça 40'ar daha.
+   887 kartın hepsini birden çizmek (13 bin sayfa öğesi) her filtrede sayfayı donduruyordu. */
+const LISTE_PARCA = 40;
+const listeParca = { liste: [], cizilen: 0, gorunum: null };
+const listeSonu = () => (listeParca.cizilen < listeParca.liste.length ? '<li class="liste-sonu" aria-hidden="true"></li>' : "");
+
+function listeyeEkle() {
+  const { liste, cizilen } = listeParca;
+  if (cizilen >= liste.length) return;
+  listeParca.cizilen = Math.min(liste.length, cizilen + LISTE_PARCA);
+  el.liste.querySelector(".liste-sonu")?.remove();
+  el.liste.insertAdjacentHTML("beforeend", liste.slice(cizilen, listeParca.cizilen).map(kartHTML).join("") + listeSonu());
+  listeSonunuIzle();
+}
+
+// Listenin sonundaki boş satır görünmeye yaklaşınca sıradaki kartlar eklenir
+const listeGozcusu = new IntersectionObserver((girdiler) => {
+  if (girdiler.some((g) => g.isIntersecting)) listeyeEkle();
+}, { root: el.liste, rootMargin: "600px 0px" });
+function listeSonunuIzle() {
+  listeGozcusu.disconnect();
+  const son = el.liste.querySelector(".liste-sonu");
+  if (son) listeGozcusu.observe(son);
+}
+new MutationObserver(listeSonunuIzle).observe(el.liste, { childList: true });
 
 /* ================= Önizleme (telefonda işarete dokununca) ================= */
 
@@ -521,12 +571,14 @@ function isaretSec(id) {
   const onceki = durum.seciliId;
   if (onceki != null && onceki !== id) {
     const eski = durum.otoparklar.find((x) => x.id === onceki);
-    if (eski) isaretler.get(onceki)?.setIcon(pinIkonu(eski, false));
+    const m = isaretler.get(onceki);
+    if (eski && m) isaretSimgesi(m, eski, false);
   }
   durum.seciliId = id;
   if (id != null) {
     const o = durum.otoparklar.find((x) => x.id === id);
-    if (o) isaretler.get(id)?.setIcon(pinIkonu(o, true));
+    const m = isaretler.get(id);
+    if (o && m) isaretSimgesi(m, o, true);
   }
 }
 
@@ -599,9 +651,10 @@ function detayAc(id) {
   document.querySelector(`.kart[data-id="${id}"]`)?.classList.add("secili");
   if (oncekiId != null && oncekiId !== id) {
     const eski = durum.otoparklar.find((x) => x.id === oncekiId);
-    if (eski) isaretler.get(oncekiId)?.setIcon(pinIkonu(eski, false));
+    const m = isaretler.get(oncekiId);
+    if (eski && m) isaretSimgesi(m, eski, false);
   }
-  isaretler.get(id)?.setIcon(pinIkonu(o, true));
+  if (isaretler.has(id)) isaretSimgesi(isaretler.get(id), o, true);
   if (oncekiId !== id && masaustu()) harita.panTo([o.enlem, o.boylam], { animate: true });
 }
 
@@ -842,7 +895,13 @@ function olaylariBagla() {
   el.filtreler.addEventListener("input", listeyiCiz);
 
   // Arama: yazdıkça süzer
-  $("#arama").addEventListener("input", (e) => { durum.arama = e.target.value; listeyiCiz(); });
+  // Her harfte değil, yazmaya kısa bir ara verince arar
+  let aramaZamani;
+  $("#arama").addEventListener("input", (e) => {
+    durum.arama = e.target.value;
+    clearTimeout(aramaZamani);
+    aramaZamani = setTimeout(listeyiCiz, 150);
+  });
 
   // Hızlı filtreler: filtre panelindeki aynı ayarları açıp kapatır (ikisi hep uyumlu kalır)
   document.querySelectorAll(".hizli-dugme").forEach((b) => b.addEventListener("click", () => {
