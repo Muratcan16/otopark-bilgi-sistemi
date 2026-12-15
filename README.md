@@ -6,6 +6,8 @@ bu proje bunu **her ile** yaymayı hedefliyor.
 
 Programlama 2 dersi grup projesi.
 
+**Proje dosyası** (amaç, kapsam, görev dağılımı, mimari, iş planı): **[PROJE.md](PROJE.md)**
+
 ## Hızlı başlangıç
 
 `backend` klasöründe (ilk kurulum için: [backend/README.md](backend/README.md#çalıştırma)):
