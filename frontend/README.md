@@ -69,8 +69,9 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 
 ### Canlı veri simgesi
 
-Doluluğu belediye API'sinden gelen **her otoparkta** (İSPARK 233, İzmir 6) adın yanında yazısız bir **yayın dalgası
-simgesi** (nokta + titreşen yaylar), haritadaki işaretin köşesinde küçük bir nokta vardır. Anlamı simgenin
+Doluluğu belediye API'sinden gelen **her otoparkta** (İSPARK 233, İzmir 6) yazısız bir **yayın dalgası simgesi**
+(nokta + titreşen yaylar) vardır: listede kartın alt satırında açık/kapalı yazısının yanında, detayda adın yanında;
+haritadaki işaretin köşesinde de küçük bir nokta. Listede fiyat gösterilmez (detayda var). Anlamı simgenin
 üzerine gelince yazar. "CANLI" yazısı kullanılmaz.
 
 ### Konum ve uzaklık

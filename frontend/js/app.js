@@ -113,12 +113,6 @@ function aramaMetni(m) {
     .replace(/[^a-z0-9 ]+/g, " ");
 }
 
-function fiyatYazi(o) {
-  if (!o.tarife) return t("fiyatYok");
-  if (o.tarife.ucretsiz) return t("ucretsiz");
-  return t("birSaat", { x: tl(o.tarife.ucret_1saat) });
-}
-
 function cihazIOS() {
   const ua = navigator.userAgent;
   // Yeni iPad'ler kendini Mac olarak tanıtıyor: dokunmatik "Mac" = iPad
@@ -489,16 +483,17 @@ function kartHTML(o) {
     sayiYazi = sayi(bos);
     etiket = bos > 0 ? t("kartBos") : t("kartDolu");
   }
-  const alt = [
-    `<span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatKisa(o)}</span>`,
-    `<span>${fiyatYazi(o)}</span>`,
-  ].join('<span class="ayrac" aria-hidden="true">·</span>');
+  // Alt satır: açık/kapalı durumu; doluluğu belediyeden canlı gelen otoparkta yanında canlı veri simgesi
+  // (fiyat listede gösterilmez, ayrıntıda var)
+  const alt = [`<span class="${o.acik_mi ? "acik-yazi" : "kapali-yazi"}">${saatKisa(o)}</span>`];
+  if (canliOtopark(o)) alt.push(canliSimge());
+  const altHTML = alt.join('<span class="ayrac" aria-hidden="true">·</span>');
   return `<li class="kart${o.id === durum.seciliId ? " secili" : ""}" tabindex="0" data-id="${o.id}" aria-label="${kacis(o.ad)}, ${renkAdi(r)}">
     <div class="kart-sayi ${r}"><b>${sayiYazi}</b><span>${etiket}</span></div>
     <div class="kart-govde">
-      <h3 class="kart-ad">${kacis(o.ad)}${canliOtopark(o) ? ` ${canliSimge()}` : ""}</h3>
+      <h3 class="kart-ad">${kacis(o.ad)}</h3>
       <div class="kart-yer">${kacis(yer)}${o._uzaklik != null ? ` · <b>${uzaklikYazi(o._uzaklik)}</b>` : ""}</div>
-      <div class="kart-alt">${alt}</div>
+      <div class="kart-alt">${altHTML}</div>
     </div>
     ${yildizDugmesi(o)}
   </li>`;
