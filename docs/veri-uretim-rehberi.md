@@ -101,7 +101,7 @@ Veritabanı ekibi, araçların ne zaman gelip ne kadar kalacağını bu alana g�
 Her ilde **farklı profiller** olsun (en az bir hastane, bir belediye otoparkı). Hepsi `hastane` olursa canlı veri sıkıcı görünür.
 
 > **İstanbul (34)** CSV'de yok: 233 İSPARK otoparkı API'den gelir. **İzmir (35):** İZELMAN açık verisindeki
-> 75 otopark `ege.csv`'de; sensörlü 7'si API'den gelir, CSV'ye **eklenmez** (yoksa iki kez görünür).
+> 76 otopark `ege.csv`'de; sensörlü 6'sı API'den gelir, CSV'ye **eklenmez** (yoksa iki kez görünür).
 > **Gaziantep** diğer iller gibi CSV'de (API'si bozuk).
 
 ## Koordinat nasıl alınır?

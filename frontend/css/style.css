@@ -110,7 +110,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Tema düğmesi: kontrast simgesi; koyu temada simge yarım tur döner */
 .tema-dugme {
-  width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  /* Dil düğmesiyle (EN) aynı boyut */
+  align-self: center; width: 32px; height: 26px; padding: 0; display: grid; place-items: center;
   border: 1px solid var(--cizgi); background: var(--beyaz); cursor: pointer;
 }
 .tema-dugme:hover { border-color: var(--yazi); }

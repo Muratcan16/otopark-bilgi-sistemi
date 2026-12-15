@@ -30,7 +30,7 @@ Bağlantı bilgisi `backend/.env` dosyasına yazılır ([backend/README.md](back
 | Otopark | **887**, 81 ilin hepsinde |
 | Gerçek (canlı) doluluk | **239** otopark: İstanbul İSPARK 233 + İzmir sensörlü 6, **5 dakikada bir** güncellenir |
 | Simülasyon doluluğu | 648 otopark (Berk'in simülasyonu bağlanınca) |
-| Gerçek fiyat tarifesi | İSPARK 232, İzmir 18, diğer iller 2; kalanlar gerçek tarifelerden türetilmiş tahmin |
+| Fiyat tarifesi | **252 gerçek** (İSPARK 232, İzmir 18, diğer iller 2), **634 tahmini** (gerçek tarifelerden türetilmiş, sitede "tahmini" yazar), 1 yok (sadece ticari araç fiyatı olan Gürpınar Balık Hali) |
 | Kapsam | Sadece **kamu** otoparkları: belediye otoparkı, devlet hastanesi, devlet üniversitesi, otogar, havalimanı, belediye binası, adliye |
 
 ## Ekip
