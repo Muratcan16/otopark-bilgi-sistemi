@@ -207,6 +207,13 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
 }
 .hizli-dugme:hover { border-color: var(--yazi); }
 .hizli-dugme[aria-pressed="true"] { background: var(--yazi); color: var(--zemin); border-color: var(--yazi); }
+/* Telefonlarda (360–500 px) bütün düğmeler sığsın: "Filtreler" sadece simge (yazı ekran okuyucuya kalır) */
+@media (max-width: 499.98px) {
+  .hizli { gap: 4px; }
+  .hizli-dugme { padding: 0 8px; }
+  .filtre-dugme { padding: 0 10px; }
+  .filtre-yazi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* ---------- Liste paneli (telefon: alttan çekilen) ---------- */
 .panel {
