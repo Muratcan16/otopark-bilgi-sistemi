@@ -562,31 +562,31 @@ function listeyiCiz() {
   haritaIsaretleriniCiz(liste);
 }
 
-/* Liste parça parça çizilir: önce 40 kart, aşağı kaydırdıkça 40'ar daha.
+/* Liste önce 20 kart gösterir; altta "20 / 887 otopark gösteriliyor" yazısı ve "+20 daha göster" düğmesi vardır.
    887 kartın hepsini birden çizmek (13 bin sayfa öğesi) her filtrede sayfayı donduruyordu. */
-const LISTE_PARCA = 40;
+const LISTE_PARCA = 20;
 const listeParca = { liste: [], cizilen: 0, gorunum: null };
-const listeSonu = () => (listeParca.cizilen < listeParca.liste.length ? '<li class="liste-sonu" aria-hidden="true"></li>' : "");
 
+function listeSonu() {
+  const { liste, cizilen } = listeParca;
+  if (liste.length <= LISTE_PARCA) return "";
+  const kalan = Math.min(LISTE_PARCA, liste.length - cizilen);
+  return `<li class="liste-sonu">
+    <span>${t("gosterilen", { n: sayi(cizilen), toplam: sayi(liste.length) })}</span>
+    ${kalan > 0 ? `<button class="dugme ikincil" type="button" data-daha-fazla>${t("dahaFazla", { n: kalan })}</button>` : ""}
+  </li>`;
+}
+
+/** "Daha fazla göster": sıradaki 20 kartı ekler */
 function listeyeEkle() {
   const { liste, cizilen } = listeParca;
   if (cizilen >= liste.length) return;
   listeParca.cizilen = Math.min(liste.length, cizilen + LISTE_PARCA);
   el.liste.querySelector(".liste-sonu")?.remove();
   el.liste.insertAdjacentHTML("beforeend", liste.slice(cizilen, listeParca.cizilen).map(kartHTML).join("") + listeSonu());
-  listeSonunuIzle();
+  // Klavyeyle kullanan kişi yeni düğmede kalsın (yoksa odak sayfanın başına düşer)
+  el.liste.querySelector("[data-daha-fazla]")?.focus({ preventScroll: true });
 }
-
-// Listenin sonundaki boş satır görünmeye yaklaşınca sıradaki kartlar eklenir
-const listeGozcusu = new IntersectionObserver((girdiler) => {
-  if (girdiler.some((g) => g.isIntersecting)) listeyeEkle();
-}, { root: el.liste, rootMargin: "600px 0px" });
-function listeSonunuIzle() {
-  listeGozcusu.disconnect();
-  const son = el.liste.querySelector(".liste-sonu");
-  if (son) listeGozcusu.observe(son);
-}
-new MutationObserver(listeSonunuIzle).observe(el.liste, { childList: true });
 
 /* ================= Önizleme (telefonda işarete dokununca) ================= */
 
@@ -978,6 +978,7 @@ function olaylariBagla() {
 
   // Kart ve yıldız tıklamaları (liste ve detay için tek dinleyici)
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-daha-fazla]")) { listeyeEkle(); return; }
     const favori = e.target.closest("[data-favori]");
     if (favori) { e.stopPropagation(); favoriDegistir(Number(favori.dataset.favori)); return; }
     if (e.target.closest("[data-onizleme-kapat]")) { onizlemeKapat(); return; }
