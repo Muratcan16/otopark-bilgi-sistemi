@@ -28,11 +28,14 @@ ISPARK_TUR = {"KAPALI OTOPARK": "kapali", "AÇIK OTOPARK": "acik", "YOL ÜSTÜ":
 # İzmir API'sindeki adlar özensiz ("08 Vasif Cinar Yol Kenarı Otopark"); İZELMAN'ın resmi listesindeki
 # adlar ve ilçeler kullanılır. Bu 7 otopark İZELMAN listesinde de var; ege.csv'ye bu yüzden konmadı.
 # Tarife: İZELMAN 2026 ücret tablosu (açık veri). Bostanlı Katlı tabloda "Bostanlı Migros Katlı" adıyla geçiyor.
-# Yol kenarı otoparkların tarifesi tabloda yok (None). (1 saat, 2 saat, 4 saat, günlük, aylık abonman)
+# Yol kenarı otoparkların tarifesi tabloda yok: ege.csv'deki diğer 45 İzmir yol kenarı otoparkı gibi tahmini
+# tarife verilir (sitede "tahmini" yazar). (1 saat, 2 saat, 4 saat, günlük, aylık abonman)
+IZMIR_YOL_KENARI_TAHMINI = (80, 110, 170, 250, 2500)
+IZMIR_TAHMINI_TARIFE = {"NEDAP-TR-IZM-008", "NEDAP-TR-IZM-014", "NEDAP-TR-IZM-031"}
 IZMIR_OTOPARKLAR = {
-    "NEDAP-TR-IZM-008": ("Vasıfçınar Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", None),
-    "NEDAP-TR-IZM-014": ("Plevne Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", None),
-    "NEDAP-TR-IZM-031": ("Şair Eşref Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", None),
+    "NEDAP-TR-IZM-008": ("Vasıfçınar Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", IZMIR_YOL_KENARI_TAHMINI),
+    "NEDAP-TR-IZM-014": ("Plevne Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", IZMIR_YOL_KENARI_TAHMINI),
+    "NEDAP-TR-IZM-031": ("Şair Eşref Bulvarı Yol Kenarı Otoparkı", "Konak", "yol_ustu", IZMIR_YOL_KENARI_TAHMINI),
     "NEDAP-TR-IZM-034": ("Sabancı Kültür Merkezi Otoparkı", "Konak", "acik", None),
     "CPS-TR-IZM-N2-01": ("Bostanlı Katlı Otoparkı", "Karşıyaka", "kapali", (40, 40, 50, 80, 1250)),
     "CPS-TR-IZM-M1-01": ("Konak Katlı Otoparkı", "Konak", "kapali", (60, 60, 70, 120, 3000)),
@@ -94,16 +97,25 @@ def saat_aralik(metin):
     return acilis, kapanis
 
 
+# Hal otoparklarında tarife araç türüne göre: "0-3 Saat Otomobil : 70,00;0-3 Saat Kamyon : 120,00;..."
+TICARI_ARAC = re.compile(r"kamyon|t[ıi]r\b|minib[üu]s|midib[üu]s|otob[üu]s|jeep|ticari", re.I)
+
+
 def ispark_tarife(metin, abonman):
     """'0-1 Saat : 110,00;1-2 Saat : 140,00;2-4 Saat : 170,00;...;Tam Gün : 370,00'
-    -> (1 saat, 2 saat, 4 saat, günlük, abonman) ya da None"""
+    -> (1 saat, 2 saat, 4 saat, günlük, abonman) ya da None.
+    Tarifede otomobil fiyatı ayrıca yazıyorsa sadece o kullanılır (kamyon, tır vb. atlanır).
+    Sadece ticari araç fiyatı olan otoparkta (Gürpınar Balık Hali) otomobil fiyatı yok: None."""
     if not metin:
         return None
+    otomobil_var = re.search(r"otomobil", metin, re.I) is not None
     kademeler, gunluk = [], None
     for parca in metin.split(";"):
         if ":" not in parca:
             continue
         ad, ucret = parca.rsplit(":", 1)
+        if otomobil_var and TICARI_ARAC.search(ad):
+            continue
         try:
             ucret = round(float(ucret.strip().replace(".", "").replace(",", ".")))
         except ValueError:
@@ -188,6 +200,7 @@ def izmir_otoparklari():
             "kapasite": int(bos) + int(dolu), "dolu": int(dolu), "ilce": ilce, "tur": tur,
             "adres": (p.get("address") or "").strip() or IZMIR_ADRESLER.get(p["ufid"]), "acilis": acilis, "kapanis": kapanis,
             "ucretsiz_dakika": None, "tarife": tarife, "gecici_kapali": p.get("status") != "Opened",
+            "tarife_kaynagi": "tahmini" if p["ufid"] in IZMIR_TAHMINI_TARIFE and p.get("isPaid") is not False else "gercek",
         })
     return sonuc
 
@@ -222,7 +235,7 @@ def guncelle(kaynak):
                 degerler = {**o, "kaynak": kaynak, "zaman": zaman,
                             "u1": t[0] if t else None, "u2": t[1] if t else None, "u4": t[2] if t else None,
                             "ug": t[3] if t else None, "ua": t[4] if t else None,
-                            "tarife_kaynagi": "gercek" if t else None}
+                            "tarife_kaynagi": o.get("tarife_kaynagi", "gercek") if t else None}
                 yazilan += c.execute(GUNCELLE_SQL, degerler).fetchone()["id"] is not None
         SON_DURUM[kaynak] = {"zaman": baslangic.isoformat(timespec="seconds"), "basarili": True,
                              "otopark": yazilan, "sure_sn": round((datetime.now(TURKIYE_SAATI) - baslangic).total_seconds(), 1)}
