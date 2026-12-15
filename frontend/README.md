@@ -18,7 +18,7 @@ panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde dur
 
 ## Görünüm
 
-- **Üst kısım:** solda kimlik: kodla çizilmiş **dalgalanan Türk bayrağı** (TS 2785 ölçüleri, sağa doğru zemine
+- **Üst kısım:** solda kimlik: **Atatürk portresi** ve omzunun arkasından sağa doğru kodla çizilmiş **dalgalanan Türk bayrağı** (TS 2785 ölçüleri, sağa doğru zemine
   karışarak solar; hareket azaltma ayarı açıksa durur), yanında **OTOPARK BİLGİ SİSTEMİ**. Sağda sırayla **Favorilerim**, tema düğmesi ve en sağda dil düğmesi. Logo yok.
 - **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
   filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
@@ -136,6 +136,7 @@ Veri 5 dakikada bir, sayfa yenilenmeden tazelenir.
 | `js/dil.js` | **Türkçe / İngilizce metinler.** Yeni metin eklerken iki dile de ekleyin |
 | `js/app.js` | Bütün mantık: veri çekme, harita, il seçici, panel, filtre/sıralama, favoriler, detay, tema |
 | `data/iller.geojson` | 81 ilin sınırları (OpenStreetMap) |
+| `img/ataturk.png` | Atatürk portresi, 1923 ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mustafa_Kemal_Atat%C3%BCrk_(white_balance).png), kamu malı); arka planı saydam yapılıp kırpıldı |
 
 ### Özellikler kodda nerede? (`js/app.js`)
 

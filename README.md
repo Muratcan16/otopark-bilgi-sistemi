@@ -65,6 +65,7 @@ Bağlantı bilgisi `backend/.env` dosyasına yazılır ([backend/README.md](back
 | **İzmir** (İZUM), `openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | İzmir'in sensörlü 6 otoparkı: anlık doluluk, saat | ✅ 5 dakikada bir |
 | **İZELMAN** açık verisi (acikveri.bizizmir.com) | İzmir'in diğer 76 otoparkı ve 2026 ücret tablosu | ✅ `ege.csv` |
 | **OpenStreetMap** | Diğer illerdeki kamu otoparklarının konumu ve adresi, 81 il sınırı | ✅ CSV'ler |
+| **Wikimedia Commons** | Üst kısımdaki Atatürk portresi (1923, kamu malı) | ✅ `frontend/img/ataturk.png` |
 | ~~Gaziantep açık veri~~ | Otopark API'si 12–14.12.2026 arası hep hata verdi | ❌ Kullanılmıyor, Gaziantep simülasyonla |
 | ~~İzmir: Hatay Pazar Yeri Katlı Otoparkı~~ | Belediye 15.12.2026'da API'de yayınlamayı bıraktı | ❌ API'den alınmıyor, simülasyonla |
 

@@ -24,43 +24,47 @@
 <body>
   <header class="ust">
     <div class="ust-ic">
-      <!-- Kimlik: dalgalanan Türk bayrağı (ölçüler TS 2785'e göre, 150×100) + başlık -->
+      <!-- Kimlik: Atatürk portresi + dalgalanan Türk bayrağı (ölçüler TS 2785'e göre, 150×100) + başlık -->
       <div class="marka">
-        <svg class="bayrak" viewBox="0 0 150 100" aria-hidden="true" focusable="false">
-          <defs>
-            <!-- Kumaşın dalgalı üst ve alt kenarı: iki dalga boyu genişliğinde, direkten dışa doğru kayar -->
-            <clipPath id="bayrak-kenar">
-              <path d="M0 7 Q37.5 1 75 7 T150 7 T225 7 T300 7 L300 93 Q262.5 99 225 93 T150 93 T75 93 T0 93 Z">
+        <div class="marka-gorsel">
+          <svg class="bayrak" viewBox="0 0 150 100" aria-hidden="true" focusable="false">
+            <defs>
+              <!-- Kumaşın dalgalı üst ve alt kenarı: iki dalga boyu genişliğinde, direkten dışa doğru kayar -->
+              <clipPath id="bayrak-kenar">
+                <path d="M0 7 Q37.5 1 75 7 T150 7 T225 7 T300 7 L300 93 Q262.5 99 225 93 T150 93 T75 93 T0 93 Z">
+                  <animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="2.6s" repeatCount="indefinite"/>
+                </path>
+              </clipPath>
+              <!-- Kıvrımlarda ışık ve gölge -->
+              <linearGradient id="bayrak-isik" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0" spreadMethod="repeat">
+                <stop offset="0" stop-color="#000" stop-opacity="0"/>
+                <stop offset=".25" stop-color="#fff" stop-opacity=".28"/>
+                <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+                <stop offset=".75" stop-color="#000" stop-opacity=".24"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0"/>
+              </linearGradient>
+              <!-- Sağa doğru zemine karışarak solar -->
+              <linearGradient id="bayrak-solma-renk" x1="0" y1="0" x2="1" y2="0">
+                <stop offset=".5" stop-color="#fff"/>
+                <stop offset="1" stop-color="#000"/>
+              </linearGradient>
+              <mask id="bayrak-solma" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="100">
+                <rect width="150" height="100" fill="url(#bayrak-solma-renk)"/>
+              </mask>
+            </defs>
+            <g clip-path="url(#bayrak-kenar)" mask="url(#bayrak-solma)">
+              <rect width="150" height="100" fill="#E30A17"/>
+              <circle cx="53.125" cy="50" r="25" fill="#fff"/>
+              <circle cx="59.375" cy="50" r="20" fill="#E30A17"/>
+              <polygon fill="#fff" points="70.84,50 79.48,47.19 79.48,38.11 84.81,45.46 93.45,42.65 88.11,50 93.45,57.35 84.81,54.54 79.48,61.89 79.48,52.81"/>
+              <rect x="0" width="300" height="100" fill="url(#bayrak-isik)">
                 <animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="2.6s" repeatCount="indefinite"/>
-              </path>
-            </clipPath>
-            <!-- Kıvrımlarda ışık ve gölge -->
-            <linearGradient id="bayrak-isik" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0" spreadMethod="repeat">
-              <stop offset="0" stop-color="#000" stop-opacity="0"/>
-              <stop offset=".25" stop-color="#fff" stop-opacity=".28"/>
-              <stop offset=".5" stop-color="#000" stop-opacity="0"/>
-              <stop offset=".75" stop-color="#000" stop-opacity=".24"/>
-              <stop offset="1" stop-color="#000" stop-opacity="0"/>
-            </linearGradient>
-            <!-- Sağa doğru zemine karışarak solar -->
-            <linearGradient id="bayrak-solma-renk" x1="0" y1="0" x2="1" y2="0">
-              <stop offset=".5" stop-color="#fff"/>
-              <stop offset="1" stop-color="#000"/>
-            </linearGradient>
-            <mask id="bayrak-solma" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="100">
-              <rect width="150" height="100" fill="url(#bayrak-solma-renk)"/>
-            </mask>
-          </defs>
-          <g clip-path="url(#bayrak-kenar)" mask="url(#bayrak-solma)">
-            <rect width="150" height="100" fill="#E30A17"/>
-            <circle cx="53.125" cy="50" r="25" fill="#fff"/>
-            <circle cx="59.375" cy="50" r="20" fill="#E30A17"/>
-            <polygon fill="#fff" points="70.84,50 79.48,47.19 79.48,38.11 84.81,45.46 93.45,42.65 88.11,50 93.45,57.35 84.81,54.54 79.48,61.89 79.48,52.81"/>
-            <rect x="0" width="300" height="100" fill="url(#bayrak-isik)">
-              <animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="2.6s" repeatCount="indefinite"/>
-            </rect>
-          </g>
-        </svg>
+              </rect>
+            </g>
+          </svg>
+          <img class="ataturk" src="img/ataturk.png" width="150" height="144" alt="Mustafa Kemal Atatürk"
+               title="Mustafa Kemal Atatürk, 1923 · Wikimedia Commons, kamu malı">
+        </div>
         <h1 class="baslik" data-i18n="baslik">OTOPARK BİLGİ SİSTEMİ</h1>
       </div>
 
