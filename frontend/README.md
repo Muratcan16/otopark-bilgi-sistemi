@@ -3,7 +3,8 @@
 Sorumlu: Tunç
 
 HTML + CSS + JavaScript, harita için [Leaflet](https://leafletjs.com/). Ayrıca kurulum gerektirmez; site backend
-tarafından sunulur. Önce telefon için tasarlandı; 960 px üstünde masaüstü düzenine (solda liste, sağda harita) geçer.
+tarafından sunulur. Önce telefon için tasarlandı. Harita bütün ekranı kaplar; liste telefonda alttan çekilen bir
+panelde, 960 px üstünde (masaüstü) haritanın solunda yüzen bir panelde durur.
 
 ## Çalıştırma
 
@@ -18,19 +19,33 @@ tarafından sunulur. Önce telefon için tasarlandı; 960 px üstünde masaüst�
 ## Görünüm
 
 - **Üst kısım:** sol üstte 🇹🇷 / 🇬🇧 bayrakları (dil), ortada **OTOPARK BİLGİ SİSTEMİ**, sağ üstte tema düğmesi ve **Favorilerim**. Logo yok.
-- **Tasarım:** kurumsal kamu sitesi düzeni: Türk kırmızısı (#E30A17) şerit, keskin köşeler, ince kenarlıklar, koyu alt bilgi.
+- **Arama çubuğu** (haritanın üstünde yüzer): solda **il seçici**, sağda otopark / ilçe / adres araması. Altında hızlı
+  filtre düğmeleri: **Yer var**, **Açık**, **Ücretsiz**, **Yakınımda** ve diğer filtreler için **Filtreler**.
+- **Liste paneli:** telefonda tutamaçtan sürüklenerek üç boyda açılır (küçük / yarım / tam). Haritada bir işarete
+  dokununca önce kısa bir **önizleme kartı** çıkar; detay panelin içinde açılır, **Listeye dön** ile geri gelinir.
+- **Tasarım:** kurumsal ama özgün: Türk kırmızısı (#E30A17) şerit, keskin köşeler, ince kenarlıklar.
   Yazı tipleri: başlık **Barlow Semi Condensed**, metin **Source Sans 3** (Google Fonts).
   Resmî bir devlet sitesi izlenimi vermemek için "T.C." ibaresi, arma veya kurum logosu **kullanılmaz**.
 - **Dil:** Türkçe / İngilizce; seçim tarayıcıda hatırlanır. Otopark adları ve adresleri veriden geldiği için çevrilmez.
-- **Tema:** güneş düğmesiyle Gündüz (açık) / Gece (koyu). Gece moduna geçerken ay kayarak güneşin önüne gelir
+- **Tema:** yazısız, tek renk güneş düğmesiyle açık / koyu. Koyu temaya geçerken ay kayarak güneşin önüne gelir
   (güneş tutulması). İlk açılışta cihazın teması kullanılır; düğmeye basılırsa seçim hatırlanır.
   Koyu temada harita görselleri CSS filtresiyle koyulaştırılır.
-- **Alt bilgi:** veri kaynakları (OpenStreetMap, İBB, İzmir BB) ve "bazı değerler tahminidir" notu.
+- **Veri kaynakları** (OpenStreetMap, İBB, İzmir BB) haritanın sağ alt köşesinde yazar. Alt bilgi (footer) yoktur.
+- **Renk açıklaması** haritanın sol altında: Boş, Dolmak üzere, Dolu, Kapalı.
 
 ## Site özellikleri
 
+### İl seçici
+
+- Arama çubuğunun solundaki düğmeye basınca **aramalı il listesi** açılır (A→Z, her ilin otopark sayısıyla).
+- İl **adıyla ya da plakasıyla** aranabilir: `6` ya da `06` → Ankara, `bur` → Bursa. Önce plakası tam tutan,
+  sonra adı yazılanla başlayan, en son adında geçen iller gelir. Ok tuşları + Enter ile seçilir, Esc kapatır.
+- En üstteki **Türkiye** satırı bütün illeri birlikte gösterir.
+- Seçilen il tarayıcıda hatırlanır; site bir dahaki açılışta o ille açılır.
+
 ### İl haritası
 
+- **Türkiye** seçiliyken normal dünya haritası görünür, harita Türkiye'ye ortalanır ve serbestçe kaydırılabilir.
 - Bir **il seçilince** sadece o ilin haritası görünür: harita ilin şekline göre kesilir, il dışı sayfa zemin rengindedir,
   harita il dışına kaydırılamaz. 81 ilin sınırı `data/iller.geojson`'da (OpenStreetMap).
 - Konum izni verilirse ve henüz il seçilmediyse kullanıcının **bulunduğu il** kendiliğinden seçilir.
@@ -46,7 +61,7 @@ tarafından sunulur. Önce telefon için tasarlandı; 960 px üstünde masaüst�
 
 ### Canlı veri simgesi
 
-Doluluğu belediye API'sinden gelen **her otoparkta** (İSPARK 233, İzmir 7) adın yanında yazısız bir **yayın dalgası
+Doluluğu belediye API'sinden gelen **her otoparkta** (İSPARK 233, İzmir 6) adın yanında yazısız bir **yayın dalgası
 simgesi** (nokta + titreşen yaylar), haritadaki işaretin köşesinde küçük bir nokta vardır. Anlamı simgenin
 üzerine gelince yazar. "CANLI" yazısı kullanılmaz.
 
@@ -89,7 +104,7 @@ Her otoparkta yıldız (☆/★) düğmesi; **Favorilerim** (sağ üst) favori o
 
 Ad (canlıysa simgesiyle), adres, durum, tür, kapasite, uzaklık; **boş yer sayısı** ve doluluk çubuğu;
 çalışma saatleri; **fiyat tarifesi** (ücretsiz dakika, 1/2/4 saat, günlük, abonman; gerçek mi tahmini mi);
-**Konuma git** ve **Favorilere ekle**. Telefonda alttan açılır, masaüstünde haritanın sağında.
+**Konuma git** ve **Favorilere ekle**. Liste panelinin içinde açılır; **Listeye dön** ile listeye geri dönülür.
 
 ### Açık / kapalı yazıları
 
@@ -108,10 +123,10 @@ Veri 5 dakikada bir, sayfa yenilenmeden tazelenir.
 
 | Dosya | İçerik |
 |-------|--------|
-| `index.html` | Sayfa iskeleti (üst kısım, filtreler, liste, harita, detay paneli) |
+| `index.html` | Sayfa iskeleti (üst kısım, harita, arama çubuğu, il menüsü, liste paneli, önizleme kartı, filtre penceresi) |
 | `css/style.css` | Tasarım. Açık tema renkleri `:root`, koyu tema `:root[data-tema="koyu"]` içinde |
 | `js/dil.js` | **Türkçe / İngilizce metinler.** Yeni metin eklerken iki dile de ekleyin |
-| `js/app.js` | Bütün mantık: veri çekme, harita, filtre/sıralama, favoriler, detay, tema |
+| `js/app.js` | Bütün mantık: veri çekme, harita, il seçici, panel, filtre/sıralama, favoriler, detay, tema |
 | `data/iller.geojson` | 81 ilin sınırları (OpenStreetMap) |
 
 ### Özellikler kodda nerede? (`js/app.js`)
@@ -123,7 +138,11 @@ Veri 5 dakikada bir, sayfa yenilenmeden tazelenir.
 | Canlı veri simgesi | `canliOtopark`, `canliSimge` |
 | Açık/kapalı yazıları | `saatYazi` |
 | Konuma git (iPhone → Apple Haritalar) | `yolTarifiLinki`, `cihazIOS` |
-| Sadece il haritası | `ilHaritasiniGoster` |
+| Sadece il haritası (Türkiye'de dünya haritası) | `ilHaritasiniGoster`, `TURKIYE_SINIRI` |
+| Aramalı il seçici | `ilListesiniDoldur`, `ilMenuAc`, `ilSecimOlaylari`, `ilSec` |
+| Liste paneli (sürükleme, boylar) | `panelAyarla`, `panelSuruklemeBagla` |
+| Hızlı filtreler | `hizliDugmeleriGuncelle` |
+| Haritada işarete dokununca kart | `onizlemeGoster`, `isaretSec` |
 | Filtreler | `filtreDegerleri`, `filtreyeUyar` |
 | Sıralama kuralları | `SIRALAMALAR` |
 | Favoriler | `favoriDegistir`, `favorileriOku`, `favorileriYaz` |

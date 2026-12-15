@@ -42,9 +42,18 @@ Böylece PostgreSQL kurmamış biri de projeyi çalıştırabilir.
 
 ### Veritabanına bağlamak (bir kez)
 
-1. PostgreSQL + PostGIS kurun, `otopark` veritabanını ve `backend` kullanıcısını açın → [database/README.md](../database/README.md#kurulum-her-bilgisayarda-bir-kez)
-2. `backend/.env.example` dosyasını kopyalayıp adını **`.env`** yapın, içine `backend` kullanıcısının şifresini yazın.
-   `.env` GitHub'a gönderilmez; herkes kendi bilgisayarında kendi şifresiyle oluşturur.
+Veritabanı ekibin ortak **Supabase** projesindedir; PostgreSQL kurmak gerekmez.
+
+1. `backend/.env.example` dosyasını kopyalayıp adını **`.env`** yapın.
+2. İçindeki `DATABASE_URL` satırına Supabase'in **Session pooler** adresini yazın
+   ([database/README.md](../database/README.md#supabase-ortak-veritabanı)). Adres ve şifre ekipten öğrenilir.
+3. `.env` GitHub'a gönderilmez; şifre README'ye, koda ya da commit'e **yazılmaz**.
+
+Backend veritabanına bir **bağlantı havuzu** (`psycopg_pool`, en fazla 5 bağlantı) ile bağlanır: her istekte yeni
+bağlantı açılmaz, Supabase'in bağlantı sınırı aşılmaz. Sunucu kapanırken havuz da kapatılır.
+
+İsteyen kendi bilgisayarındaki PostgreSQL'e de bağlanabilir
+([database/README.md](../database/README.md#kurulum-her-bilgisayarda-bir-kez)); o zaman `DATABASE_URL` yerel adresi gösterir.
 
 > **Türkçe Windows'ta PostgreSQL kurulumu** "locale name Turkish_Türkiye.1254 contains non-ASCII characters"
 > hatasıyla veritabanını oluşturamayabilir (programlar kurulur ama hizmet çalışmaz). Çözüm: veritabanını
@@ -63,10 +72,13 @@ Böylece PostgreSQL kurmamış biri de projeyi çalıştırabilir.
 |--------|-------|---------|-------------|
 | İSPARK | `https://api.ibb.gov.tr/ispark/Park` | 233 | Anlık boş yer, çalışma saati, ücretsiz dakika, geçici kapalı (`isOpen`) |
 | İSPARK detay | `https://api.ibb.gov.tr/ispark/ParkDetay?id=…` | 233 | Gerçek tarife ve adres. Otopark başına bir istek (~2 dk) olduğu için **günde bir kez** |
-| İzmir (İZUM) | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | 7 sensörlü | Anlık doluluk, çalışma saati. Ad, ilçe, adres ve tarife İZELMAN açık verisinden (`dis_api.py` içinde) |
+| İzmir (İZUM) | `https://openapi.izmir.bel.tr/api/ibb/izum/otoparklar` | 6 sensörlü | Anlık doluluk, çalışma saati. Ad, ilçe, adres ve tarife İZELMAN açık verisinden (`dis_api.py` içinde) |
 
 - Her otopark veritabanındaki `api_otopark_guncelle()` ile yazılır: yoksa eklenir, varsa güncellenir
   (bkz. [database/README.md](../database/README.md#backend-ile-yapılan-değişiklikler-muratcan)).
+- **Hatay Pazar Yeri Katlı Otoparkı** (İzmir) API'den alınmaz (`IZMIR_ATLA`): belediye 15.12.2026'da yayınlamayı
+  bıraktı. `ege.csv`'de durur, diğer iller gibi simülasyonla çalışır.
+- **Gaziantep**'in otopark API'si sürekli hata verdiği için kullanılmaz; Gaziantep simülasyonla çalışır.
 - Bir kaynak hata verirse diğeri etkilenmez. Son çalışmanın sonucu `/api/durum`'da.
 - Aralık `.env`'de değiştirilebilir: `DIS_API_DAKIKA=10`. `DIS_API_DAKIKA=0` yazılırsa hiç çekilmez.
 - **Sunucu kapalıyken canlı veri güncellenmez**; doluluk en son çekildiği haliyle kalır.
@@ -134,6 +146,6 @@ Veritabanı kapalıysa ya da şifre yanlışsa endpoint'ler **503** döner.
 |-------|--------|
 | `main.py` | Endpoint'ler, kaynak seçimi, CSV modunda açık/kapalı hesabı, 5 dakikalık canlı veri döngüsü |
 | `dis_api.py` | İSPARK ve İzmir API'lerinden veri çekip veritabanına yazma |
-| `veri.py` | İl/bölge listesi; veritabanından (`otopark_durumu`) ya da CSV'den okuma |
+| `veri.py` | İl/bölge listesi; veritabanından (`otopark_durumu`) ya da CSV'den okuma; bağlantı havuzu |
 | `.env.example` | `.env` için şifresiz şablon |
 | `requirements.txt` | Python paketleri |

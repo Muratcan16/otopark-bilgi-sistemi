@@ -287,6 +287,8 @@ function haritaIsaretleriniCiz(otoparklar) {
   }
 }
 
+const TURKIYE_SINIRI = L.latLngBounds([35.8, 25.7], [42.1, 44.8]);
+
 /** Seçilen ilin dışını sayfa zemin rengiyle örter: haritada sadece il görünür. */
 function ilHaritasiniGoster(plaka) {
   if (katmanlar.maske) harita.removeLayer(katmanlar.maske);
@@ -296,13 +298,13 @@ function ilHaritasiniGoster(plaka) {
   harita.setMaxBounds(null);
   harita.setMinZoom(0);
 
-  // İl seçiliyse il, değilse (favoriler hariç) Türkiye: dışı örtülür, harita sınır dışına kaydırılamaz
-  const geo = plaka ? durum.sinirlar.get(plaka) : durum.favoriGorunumu ? null : durum.turkiye;
+  // İl seçiliyse ilin dışı örtülür, harita sınır dışına kaydırılamaz. Türkiye görünümünde dünya haritası serbesttir.
+  const geo = plaka ? durum.sinirlar.get(plaka) : null;
   if (!geo) {
     const liste = gorunenOtoparklar();
     const b = haritaBosluklari();
     if (liste.length && durum.favoriGorunumu) harita.fitBounds(L.latLngBounds(liste.map((o) => [o.enlem, o.boylam])).pad(0.2), { maxZoom: 14, paddingTopLeft: b.solUst, paddingBottomRight: b.sagAlt });
-    else harita.setView([39.0, 35.2], window.innerWidth < 600 ? 5 : 6);
+    else harita.fitBounds(TURKIYE_SINIRI, { paddingTopLeft: b.solUst, paddingBottomRight: b.sagAlt, animate: false });
     return;
   }
 
@@ -932,8 +934,7 @@ async function basla() {
     const [sehirler, sinirlar] = await Promise.all([
       fetch(`${API}/api/sehirler`).then((r) => r.json()),
       fetch("data/iller.geojson").then((r) => (r.ok ? r.json() : { features: [] })).catch(() => ({ features: [] })),
-      fetch("data/turkiye.geojson").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([s, i, tr]) => { durum.turkiye = tr?.geometry ?? null; return [s, i]; });
+    ]);
     durum.sehirler = sehirler;
     for (const f of sinirlar.features) durum.sinirlar.set(f.properties.plaka, f.geometry);
     ilListesiniDoldur();

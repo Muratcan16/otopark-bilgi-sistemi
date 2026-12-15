@@ -1,7 +1,7 @@
 # Otopark Verisi Hazırlama Rehberi
 
 Otopark listelerinin (`database/seed/*.csv`) nasıl hazırlandığını ve yeni otopark eklerken uyulacak kuralları anlatır.
-**7 bölgenin hepsi hazır** (647 otopark); bu rehber yeni otopark eklemek ya da bir satırı düzeltmek içindir.
+**7 bölgenin hepsi hazır** (648 otopark); bu rehber yeni otopark eklemek ya da bir satırı düzeltmek içindir.
 Araç giriş/çıkış (doluluk) verisi bu dosyalarda değil; simülasyon (Berk) ve API'ler (backend) üretir.
 
 > **Bir CSV'yi değiştirdikten sonra:** `python database/araclar/yukle_sql_olustur.py` çalıştırın, oluşan
@@ -16,12 +16,12 @@ Araç giriş/çıkış (doluluk) verisi bu dosyalarda değil; simülasyon (Berk)
 | Dosya | Bölge | Otopark | Hazırlayan | Kaynak |
 |-------|-------|---------|------------|--------|
 | `marmara.csv` | Marmara | 85 | Muratcan | OpenStreetMap |
-| `ege.csv` | Ege | 135 | Muratcan | OpenStreetMap; İzmir'in 75'i İZELMAN açık verisi |
-| `akdeniz.csv` | Akdeniz | 70 | Muratcan (Tunç'un yerine) | OpenStreetMap |
-| `dogu_anadolu.csv` | Doğu Anadolu | 81 | Muratcan (Tunç'un yerine) | OpenStreetMap |
+| `ege.csv` | Ege | 136 | Muratcan | OpenStreetMap; İzmir'in 76'sı İZELMAN açık verisi |
+| `akdeniz.csv` | Akdeniz | 70 | Tunç | OpenStreetMap |
+| `dogu_anadolu.csv` | Doğu Anadolu | 81 | Tunç | OpenStreetMap |
 | `karadeniz.csv` | Karadeniz | 116 | İrfan | OpenStreetMap |
-| `ic_anadolu.csv` | İç Anadolu | 92 | İrfan (Berk'in yerine) | OpenStreetMap |
-| `guneydogu.csv` | Güneydoğu Anadolu | 68 | İrfan (Berk'in yerine) | OpenStreetMap |
+| `ic_anadolu.csv` | İç Anadolu | 92 | Berk | OpenStreetMap |
+| `guneydogu.csv` | Güneydoğu Anadolu | 68 | Berk | OpenStreetMap |
 
 Bir dosyayı aynı anda iki kişi değiştirmesin (Git çakışması). Biçim örneği: `database/seed/ornek.csv`.
 
